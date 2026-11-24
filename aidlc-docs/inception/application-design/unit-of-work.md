@@ -1,6 +1,6 @@
 # CourseCompass Unit of Work
 
-**Status:** Generated for team review.
+**Status:** Team approval confirmed by the team representative. Reviewed revision: 6676822.
 
 [Unit plan](../plans/unit-of-work-plan.md) · [Dependencies and integration](unit-of-work-dependency.md) · [Story ownership](unit-of-work-story-map.md) · [Application design](application-design.md)
 

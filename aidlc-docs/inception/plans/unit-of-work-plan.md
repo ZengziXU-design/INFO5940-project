@@ -1,6 +1,6 @@
 # CourseCompass Unit of Work Plan
 
-**Status:** Planning decisions recorded and artifacts prepared under the team representative's instruction to complete the milestone directly. The generated units are available for team review.
+**Status:** Planning and generation complete. The team representative confirmed approval of the generated units at revision 6676822.
 
 **Inputs:** [Approved design](../application-design/application-design.md), [component responsibilities](../application-design/components.md), [method contracts](../application-design/component-methods.md), [service flows](../application-design/services.md), [component dependencies](../application-design/component-dependency.md), [requirements](../requirements/requirements.md), and [user stories](../user-stories/stories.md).
 
@@ -26,8 +26,8 @@ The team representative authorized direct generation and delegated open decompos
 - [x] Generate [unit-of-work-dependency.md](../application-design/unit-of-work-dependency.md) with internal and external dependencies, sequencing and integration checkpoints.
 - [x] Generate [unit-of-work-story-map.md](../application-design/unit-of-work-story-map.md) and verify each story, functional requirement and planned demo flow is covered.
 - [x] Validate dependency direction, check cross-links and diagram references, and verify that the repository contains Inception documents only.
-- [ ] Record team review and approval of the generated units.
+- [x] Record team review and approval of the generated units.
 
 ## Milestone stop
 
-The generated unit artifacts complete the repository deliverable set. After the team approves the units, record the approval and close Inception. Construction begins separately for the final project.
+The generated unit artifacts complete the repository deliverable set. Team approval was recorded in the audit and Inception is closed. Construction begins separately for the final project.
