@@ -1,0 +1,1 @@
+"""CourseCompass local course planner."""

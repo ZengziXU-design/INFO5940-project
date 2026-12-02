@@ -1,0 +1,25 @@
+# U01 first running classroom build
+
+[Run the app](../../../../README.md) · [Numbered code plan](../../plans/u01-code-generation-plan.md) · [U01 functional model](../functional-design/business-logic-model.md)
+
+One laptop runs the Streamlit timetable, FastAPI service, independent validation and OR-Tools search. The student confirms the extracted profile, sees one feasible schedule and individual alternatives, opens source information, and previews a one-course edit. A preview records its session revision and snapshot. Confirm revalidates and applies it once. A stale, canceled or invalid change leaves the active schedule intact. A newly confirmed hard exclusion can move an incompatible existing schedule to the previous-plan view.
+
+| Module | Implementation | Review focus |
+| --- | --- | --- |
+| M1 | [Cornell roster and fixture](../../../../src/coursecompass/data/catalog.py), [local cache and preferences](../../../../src/coursecompass/data/store.py) | Term scope, dated live/cached data, compatible section groups, TBA and explicitly asynchronous delivery. |
+| M2 | [Conversation, hosted adapter and PDF import](../../../../src/coursecompass/agent/intake.py) | English/Chinese classroom flow, validated patches, privacy and labeled fallback. |
+| M3 | [Search and independent validation](../../../../src/coursecompass/optimizer/engine.py), [preference scoring](../../../../src/coursecompass/scoring/ranking.py) | Actual meeting dates, exact selected credits, preserved pins, solver limits and attributed evidence. |
+| M4 | [Local session service](../../../../src/coursecompass/api/main.py) | Confirmed versus proposed state, per-session guards, duplicate or stale confirmations. |
+| M5 | [Web UI](../../../../src/coursecompass/ui/app.py), [timetable and drag/click component](../../../../src/coursecompass/ui/board.py) | Review both input gestures, selectable conflict cards, confirmed edits, course provenance and manual correction. |
+
+### Executed during Code Generation on December 2
+
+- On the driver's Mac, the locked Python 3.12 environment passed **35 tests** and Ruff reported no issues. Tests cover modules, routes, properties and a Streamlit session.
+- A real Chrome browser sent “我想要12到15学分，保留 DEMO 101，希望周五没课。”, answered the clarification and generated 12 credits. It opened DEMO 315 details, previewed the edit by click, canceled and verified both original 210 meetings, then dragged 315 onto the week and confirmed. Both 315 meetings appeared, both 210 meetings disappeared, and both pinned 101 meetings remained.
+- Actual localhost HTTP timings, one warm-up then five four-course runs, in milliseconds: recommendation 1.08, 1.18, 1.27, 1.13, 1.01; preview 0.78, 0.80, 0.78, 0.73, 0.73. These measure the local API on the synthetic term and exclude browser rendering, Cornell requests and model latency.
+- The running API retrieved 51 published semesters from Cornell. The historical FA24 INFO request returned 68 course records; INFO 1300 contained 15 lecture/discussion packages. The source was labeled Cornell and partial subject scope. This check used the mock conversational mode.
+- The first browser run exposed a repeated clarification after selecting the hard Friday option. The parser now retains a resolved weekday across clauses, and a regression test covers the exact classroom reply. The real browser walkthrough passed after the fix.
+
+### What the team still needs to verify
+
+The hosted model adapter has structured-output, privacy and fallback tests with test doubles. A live paid request requires team-approved access and budget; it was not run during this build. Have a second teammate reproduce installation on their own laptop, run the live interaction before recording, and review the generated code. Source caps and incomplete records limit live search coverage and are surfaced in the application. Formal Build and Test and its stage approval follow the team's code review.

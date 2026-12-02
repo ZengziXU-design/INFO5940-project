@@ -1,0 +1,250 @@
+"""Cornell Class Roster adapter and clearly identified classroom fixture."""
+
+import asyncio
+import hashlib
+import json
+import re
+import time
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal, InvalidOperation
+from itertools import islice, product
+from pathlib import Path
+
+import httpx
+
+from coursecompass.data import store
+from coursecompass.domain import Course, Evidence, Meeting, Package, Snapshot
+
+API = "https://classes.cornell.edu/api/2.0"
+FIXTURE = Path(__file__).resolve().parents[3] / "fixtures" / "demo-term.json"
+DAY_CODES = "MTWRFSU"
+MAX_SUBJECTS = 4
+MAX_COURSES_PER_SUBJECT = 180
+MAX_PACKAGES_PER_COURSE = 32
+
+
+def load_demo() -> Snapshot:
+    return Snapshot.model_validate_json(FIXTURE.read_text(encoding="utf-8"))
+
+
+async def _download(path, params, deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("Cornell roster time budget exhausted.")
+    # wait_for the whole streaming operation as well as bounding individual socket reads.
+    async with asyncio.timeout(remaining):
+        timeout = httpx.Timeout(min(7, remaining), connect=min(3, remaining))
+        async with (
+            httpx.AsyncClient(
+                timeout=timeout, headers={"User-Agent": "Cornell-INFO5940-CourseCompass/1.0"}
+            ) as client,
+            client.stream("GET", API + path, params=params) as response,
+        ):
+            response.raise_for_status()
+            payload = bytearray()
+            async for chunk in response.aiter_bytes():
+                if len(payload) + len(chunk) > 12_000_000:
+                    raise ValueError("Roster response exceeded the supported size.")
+                payload.extend(chunk)
+            return payload
+
+
+def _official(path, params, cache_key, deadline=None):
+    if deadline is None:
+        deadline = time.monotonic() + 30
+    entry = store.cached(cache_key)
+    if entry and datetime.now(UTC) - datetime.fromisoformat(entry[1]) < timedelta(hours=12):
+        return entry[0], entry[1], "cached"
+    try:
+        payload = asyncio.run(_download(path, params, deadline))
+        parsed = json.loads(payload)
+        if parsed.get("status") != "success" or not isinstance(parsed.get("data"), dict):
+            raise ValueError("Cornell did not return a valid roster.")
+        data = parsed["data"]
+        return data, store.put(cache_key, data), "live"
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError) as error:
+        if entry:
+            return entry[0], entry[1], "stale cache after retrieval failure"
+        raise ValueError(
+            "Cornell roster unavailable for the requested scope. Retry or select the synthetic classroom term."
+        ) from error
+
+
+def published_terms() -> list[str]:
+    result, _, _ = _official("/config/rosters.json", {}, "terms-v1")
+    return [
+        r["slug"]
+        for r in reversed(result.get("rosters", []))
+        if re.fullmatch(r"(?:SP|SU|FA|WI)\d{2}", r.get("slug", ""))
+    ]
+
+
+def _date(s):
+    return datetime.strptime(s, "%m/%d/%Y").date() if s else None
+
+
+def _minutes(s):
+    d = datetime.strptime(s.strip(), "%I:%M%p")
+    return d.hour * 60 + d.minute
+
+
+def _slot(record, section):
+    pattern = record.get("pattern", "")
+    if not pattern or any(x not in DAY_CODES for x in pattern):
+        return None
+    try:
+        return Meeting(
+            days=sorted({DAY_CODES.index(day) for day in pattern}),
+            start=_minutes(record["timeStart"]),
+            end=_minutes(record["timeEnd"]),
+            start_date=_date(record.get("startDt") or section.get("startDt")),
+            end_date=_date(record.get("endDt") or section.get("endDt")),
+        )
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+
+
+def _component_packages(group, course_id):
+    required = group.get("componentsRequired") or []
+    sections = group.get("classSections") or []
+    if not required or not sections:
+        return []
+    buckets = [
+        [s for s in sections if s.get("ssrComponent") == component and s.get("classNbr")]
+        for component in required
+    ]
+    if not all(buckets):
+        return []
+    # With multiple choices in two component types this feed does not establish all pairings.
+    if sum(len(options) > 1 for options in buckets) > 1:
+        return []
+    try:
+        lo, hi = (Decimal(str(group[k])) for k in ("unitsMinimum", "unitsMaximum"))
+        if not (lo.is_finite() and hi.is_finite() and 0 <= lo <= hi):
+            return []
+    except (KeyError, InvalidOperation):
+        return []
+    packages = []
+    for parts in islice(product(*buckets), MAX_PACKAGES_PER_COURSE):
+        meetings, unknown = [], False
+        for section in parts:
+            records = section.get("meetings") or []
+            mode = str(section.get("instrModeDescr", "")).casefold()
+            async_declared = bool(re.search(r"\basynchronous\b", mode)) and not re.search(
+                r"\b(?:synchronous|hybrid|mixed|blended|partially|optional)\b", mode
+            )
+            if not records and not async_declared:
+                unknown = True
+            for record in records:
+                slot = _slot(record, section)
+                if slot is not None:
+                    meetings.append(slot)
+                elif not async_declared or any(record.get(k) for k in ("pattern", "timeStart", "timeEnd")):
+                    unknown = True
+        timing = "tba" if unknown else ("scheduled" if meetings else "async")
+        package_id = course_id.replace(" ", "-") + "-" + "+".join(str(s["classNbr"]) for s in parts)
+        packages.append(
+            Package(
+                id=package_id, meetings=meetings, timing=timing, complete=True, credit_min=lo, credit_max=hi
+            )
+        )
+    return packages
+
+
+def _course(raw, term, stamp):
+    subject, number = raw.get("subject", ""), raw.get("catalogNbr", "")
+    if not re.fullmatch(r"[A-Z]{2,8}", subject) or not re.fullmatch(r"[0-9]{4}[A-Z]?", number):
+        return None
+    course_id = f"{subject} {number}"
+    url = f"https://classes.cornell.edu/browse/roster/{term}/class/{subject}/{number}"
+    groups = raw.get("enrollGroups") or []
+    packages = [p for group in groups for p in _component_packages(group, course_id)]
+    unique = {p.id: p for p in packages}
+    sections = [s for group in groups for s in (group.get("classSections") or [])]
+    names = sorted(
+        {
+            name
+            for section in sections
+            for m in section.get("meetings", [])
+            for teacher in m.get("instructors", [])
+            if (name := " ".join(x for x in [teacher.get("firstName"), teacher.get("lastName")] if x))
+        }
+    )
+    description = (raw.get("description") or "").strip()
+    evidence = (
+        [Evidence(label="Official course description", text=description, source=url, date=stamp[:10])]
+        if description
+        else []
+    )
+    restrictions = [
+        str(raw[k]).strip()
+        for k in (
+            "catalogPrereqCoreq",
+            "catalogPrereq",
+            "catalogCoreq",
+            "catalogPermission",
+            "catalogEnrollmentPriority",
+            "catalogForbiddenOverlaps",
+        )
+        if raw.get(k)
+    ]
+    if restrictions:
+        evidence.append(
+            Evidence(
+                label="Published eligibility text",
+                text=" ".join(dict.fromkeys(restrictions)),
+                source=url,
+                date=stamp[:10],
+            )
+        )
+    requires_consent = any(s.get("addConsent") not in (None, "", "N") for s in sections)
+    title = raw.get("titleLong") or raw.get("titleShort") or course_id
+    tags = list(dict.fromkeys([subject.lower()] + re.findall(r"[a-z]{4,}", title.lower())))
+    return Course(
+        id=course_id,
+        title=title,
+        description=description or "Official description unavailable.",
+        instructor=", ".join(names) or "Instructor unavailable",
+        tags=tags,
+        packages=list(unique.values())[:MAX_PACKAGES_PER_COURSE],
+        eligibility="unknown" if restrictions or requires_consent else "eligible",
+        evidence=evidence,
+        source=url,
+    )
+
+
+def load_live(term: str, subjects: list[str]) -> Snapshot:
+    term = term.strip().upper()
+    subjects = sorted({s.strip().upper() for s in subjects if s.strip()})
+    if (
+        not re.fullmatch(r"(?:SP|SU|FA|WI)\d{2}", term)
+        or not 1 <= len(subjects) <= MAX_SUBJECTS
+        or any(not re.fullmatch(r"[A-Z]{2,8}", s) for s in subjects)
+    ):
+        raise ValueError("Choose a published term and one to four subject codes, such as FA24 and INFO.")
+    courses, provenance = {}, []
+    deadline = time.monotonic() + 30
+    for subject in subjects:
+        blob, stamp, mode = _official(
+            "/search/classes.json",
+            {"roster": term, "subject": subject},
+            f"catalog-v1:{term}:{subject}",
+            deadline,
+        )
+        provenance.append(f"{subject}: {mode} {stamp}")
+        for raw in blob.get("classes", [])[:MAX_COURSES_PER_SUBJECT]:
+            if raw.get("subject") == subject:
+                course = _course(raw, term, stamp)
+                if course:
+                    courses.setdefault(course.id, course)
+    if not courses:
+        raise ValueError(f"No published courses returned for {term} and {', '.join(subjects)}.")
+    source = "Cornell Class Roster · partial subject scope · " + " · ".join(provenance)
+    digest = hashlib.sha256("|".join(c.model_dump_json() for c in courses.values()).encode()).hexdigest()[:16]
+    return Snapshot(
+        term=term,
+        courses=list(courses.values()),
+        source=source,
+        complete=False,
+        id=f"{term}-{'-'.join(subjects)}-{digest}",
+    )

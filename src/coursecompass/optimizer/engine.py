@@ -1,0 +1,383 @@
+"""Enumerate feasible CP-SAT assignments and independently validate before publishing."""
+
+from decimal import Decimal
+from itertools import combinations
+
+from ortools.sat.python import cp_model
+
+from coursecompass.domain import Course, Meeting, Package, Pick, Profile, Schedule, Snapshot
+from coursecompass.scoring.ranking import assess, normalized_weights
+
+MAX_PACKAGES = 90
+SEARCH_SECONDS = 3.0
+
+
+def overlaps(a: Meeting, b: Meeting) -> bool:
+    if a.start >= b.end or b.start >= a.end:
+        return False
+    weekdays = set(a.days).intersection(b.days)
+    if not weekdays:
+        return False
+    first = max((d for d in (a.start_date, b.start_date) if d), default=None)
+    last = min((d for d in (a.end_date, b.end_date) if d), default=None)
+    if first is None or last is None:
+        return True
+    return any((last - first).days >= (day - first.weekday()) % 7 for day in weekdays)
+
+
+def _credit(profile: Profile, course: Course, package: Package) -> Decimal | None:
+    low, high = package.credit_min, package.credit_max
+    if low == high:
+        return low
+    chosen = profile.credit_choices.get(course.id)
+    if chosen is None or not (low <= chosen <= high):
+        return None
+    step = package.credit_step
+    if step is None and chosen not in (low, high):
+        # The published endpoints establish those two choices. Intermediate
+        # values need a documented increment before they can be verified.
+        return None
+    if step is not None and (step <= 0 or (chosen - low) % step != 0):
+        return None
+    return chosen
+
+
+def _meeting_valid(meeting: Meeting) -> bool:
+    return (
+        bool(meeting.days)
+        and all(0 <= d < 7 for d in meeting.days)
+        and 0 <= meeting.start < meeting.end <= 1440
+        and (not meeting.start_date or not meeting.end_date or meeting.start_date <= meeting.end_date)
+    )
+
+
+def _problem(profile: Profile, course: Course, package: Package) -> tuple[str, str] | None:
+    if course.id in profile.excluded or course.eligibility == "ineligible":
+        return "blocked", f"{course.id} is excluded or ineligible."
+    if course.eligibility != "eligible" and course.id not in profile.eligible:
+        return "clarification", f"Confirm prerequisite or repeat eligibility for {course.id}."
+    if not package.complete:
+        return "incomplete", f"{course.id} has an unverified required section pairing."
+    known_async = package.timing == "async" and not package.meetings
+    timed = (
+        package.timing == "scheduled"
+        and package.meetings
+        and all(_meeting_valid(m) for m in package.meetings)
+    )
+    if not (known_async or timed):
+        return "incomplete", f"A required meeting time for {course.id} is TBA or incomplete."
+    if _credit(profile, course, package) is None:
+        if package.credit_step is None and course.id in profile.credit_choices:
+            return (
+                "clarification",
+                f"Only the credit endpoints {package.credit_min} and {package.credit_max} are verified for {course.id}. Confirm an allowed increment to use an intermediate amount.",
+            )
+        return (
+            "clarification",
+            f"Select permitted credits for {course.id} ({package.credit_min}–{package.credit_max}).",
+        )
+    if any(overlaps(a, b) for a, b in combinations(package.meetings, 2)):
+        return "blocked", f"Required meetings overlap within {course.id}."
+    if any(overlaps(a, b) for a in package.meetings for b in profile.blocked):
+        return "blocked", f"{course.id} meets during your unavailable time."
+    return None
+
+
+def _clashes(a: Package, b: Package) -> bool:
+    return any(overlaps(x, y) for x in a.meetings for y in b.meetings)
+
+
+def validate(profile: Profile, snapshot: Snapshot, picks: list[Pick]) -> list[str]:
+    errors = []
+    courses = {c.id: c for c in snapshot.courses}
+    seen: set[str] = set()
+    resolved: list[tuple[str, Package]] = []
+    total = Decimal(0)
+    if profile.term != snapshot.term:
+        errors.append("The catalog and profile refer to different terms.")
+    for pick in picks:
+        if pick.course_id in seen:
+            errors.append(f"{pick.course_id} occurs more than once.")
+        seen.add(pick.course_id)
+        course = courses.get(pick.course_id)
+        package = next((p for p in course.packages if p.id == pick.package_id), None) if course else None
+        if course is None or package is None:
+            errors.append(f"{pick.course_id} or section {pick.package_id} is absent from this snapshot.")
+            continue
+        reason = _problem(profile, course, package)
+        if reason:
+            errors.append(reason[1])
+        if _credit(profile, course, package) != pick.credits:
+            errors.append(f"The selected credits for {course.id} do not match the confirmed value.")
+        total += pick.credits
+        for other_id, other in resolved:
+            if _clashes(package, other):
+                errors.append(f"{course.id} overlaps {other_id}.")
+        resolved.append((course.id, package))
+    for pin in sorted(set(profile.pins) - seen):
+        errors.append(f"Pinned course {pin} must remain in the timetable.")
+    if not profile.min_credits <= total <= profile.max_credits:
+        errors.append(
+            f"{total} credits fall outside the confirmed {profile.min_credits}–{profile.max_credits} range."
+        )
+    return errors
+
+
+def _schedule(picks: list[Pick]) -> Schedule:
+    return Schedule(
+        picks=sorted(picks, key=lambda p: (p.course_id, p.package_id)),
+        credits=sum((p.credits for p in picks), Decimal(0)),
+    )
+
+
+def _pick(profile: Profile, course: Course, package: Package) -> Pick:
+    return Pick(course_id=course.id, package_id=package.id, credits=_credit(profile, course, package))
+
+
+def recommend(
+    profile: Profile, snapshot: Snapshot, *, seconds: float | None = None
+) -> tuple[Schedule | None, str, str]:
+    if snapshot.term != profile.term:
+        return None, "incomplete", "Choose a catalog snapshot matching the confirmed term."
+    try:
+        normalized_weights(profile.weights)
+    except ValueError as error:
+        return None, "clarification", str(error)
+    options = []
+    unresolved = []
+    by_id = {c.id: c for c in snapshot.courses}
+    for pin in profile.pins:
+        if pin not in by_id:
+            status = "infeasible" if snapshot.complete else "incomplete"
+            return None, status, f"Pinned course {pin} is absent from this term snapshot."
+    for course in sorted(snapshot.courses, key=lambda c: (c.id not in profile.pins, c.id)):
+        issues = []
+        valid = []
+        for package in sorted(course.packages, key=lambda p: p.id):
+            problem = _problem(profile, course, package)
+            if problem:
+                issues.append(problem)
+            else:
+                valid.append((course, package))
+        if not course.packages:
+            issues.append(("incomplete", f"No complete section data is available for {course.id}."))
+        if not valid and course.id in profile.pins:
+            reason = next((i for i in issues if i[0] in {"clarification", "incomplete"}), issues[0])
+            return (
+                None,
+                ("infeasible" if reason[0] == "blocked" else reason[0]),
+                f"Pinned course {course.id}: {reason[1]}",
+            )
+        if course.id not in profile.excluded and course.eligibility != "ineligible":
+            unresolved.extend(i[1] for i in issues if i[0] in {"clarification", "incomplete"})
+        options.extend(valid)
+    truncated = len(options) > MAX_PACKAGES
+    options = options[:MAX_PACKAGES]
+    model = cp_model.CpModel()
+    variables = [model.new_bool_var(f"p{i}") for i in range(len(options))]
+    by_course: dict[str, list] = {}
+    credits = []
+    for i, (course, package) in enumerate(options):
+        by_course.setdefault(course.id, []).append(variables[i])
+        credits.append(_credit(profile, course, package))
+    for course_id, group in by_course.items():
+        if course_id in profile.pins:
+            model.add_exactly_one(group)
+        else:
+            model.add_at_most_one(group)
+    if set(profile.pins) - by_course.keys():
+        return None, "search_limit", "The package limit excluded at least one pinned offering."
+    for i, (_, a) in enumerate(options):
+        for j in range(i):
+            if options[i][0].id != options[j][0].id and _clashes(a, options[j][1]):
+                model.add(variables[i] + variables[j] <= 1)
+    amounts = [*credits, profile.min_credits, profile.max_credits]
+    places = max(0, *(-v.normalize().as_tuple().exponent for v in amounts))
+    if places > 8 or any(abs(v) > 1_000_000 for v in amounts):
+        return (
+            None,
+            "incomplete",
+            "The credit precision or range exceeds the supported solver representation.",
+        )
+    scale = 10**places
+    total = sum(int(v * scale) * bit for v, bit in zip(credits, variables))
+    model.add(total >= int(profile.min_credits * scale))
+    model.add(total <= int(profile.max_credits * scale))
+
+    class BestVerified(cp_model.CpSolverSolutionCallback):
+        def __init__(self):
+            super().__init__()
+            self.best = None
+            self.key = None
+            self.count = 0
+            self.scored = False
+
+        def on_solution_callback(self):
+            selected = [o for o, v in zip(options, variables) if self.value(v)]
+            result = assess(profile, selected)
+            key = (
+                -(result.score if result.score is not None else -1),
+                -result.coverage,
+                tuple(sorted((c.id, p.id) for c, p in selected)),
+            )
+            self.count += 1
+            if self.key is None or key < self.key:
+                picks = [_pick(profile, c, p) for c, p in selected]
+                if not validate(profile, snapshot, picks):
+                    self.best, self.key, self.scored = _schedule(picks), key, result.score is not None
+
+    solver = cp_model.CpSolver()
+    solver.parameters.enumerate_all_solutions = True
+    solver.parameters.num_search_workers = 1
+    solver.parameters.random_seed = 0
+    solver.parameters.max_time_in_seconds = max(0.0, SEARCH_SECONDS if seconds is None else seconds)
+    callback = BestVerified()
+    status = solver.solve(model, callback)
+    limited = truncated or status not in (cp_model.OPTIMAL, cp_model.INFEASIBLE)
+    if callback.best is not None:
+        msg = (
+            "Verified timetable."
+            if callback.scored
+            else "Verified timetable; no supported preference score was available."
+        )
+        if limited:
+            return (
+                callback.best,
+                "search_limit",
+                msg + " Search stopped at its limit; other choices may score higher.",
+            )
+        if not snapshot.complete or unresolved:
+            msg += " Ranking covers verified offerings in the available catalog."
+        return callback.best, "feasible", msg
+    if limited:
+        return None, "search_limit", "Search reached its time or package limit without a verified timetable."
+    if unresolved or not snapshot.complete:
+        detail = unresolved[0] if unresolved else "The term catalog has partial coverage."
+        return None, "incomplete", f"No verified timetable in the available data. {detail}"
+    return (
+        None,
+        "infeasible",
+        f"No complete combination satisfies the pins, availability and {profile.min_credits}–{profile.max_credits} credits in this catalog.",
+    )
+
+
+def _active_packages(snapshot: Snapshot, schedule: Schedule):
+    selected = {(p.course_id, p.package_id) for p in schedule.picks}
+    return [(c, p) for c in snapshot.courses for p in c.packages if (c.id, p.id) in selected]
+
+
+def preview_edit(
+    profile: Profile,
+    snapshot: Snapshot,
+    schedule: Schedule,
+    course_id: str,
+    package_id: str | None = None,
+    outgoing_id: str | None = None,
+) -> tuple[Schedule | None, list[str], str | None]:
+    course = next((c for c in snapshot.courses if c.id == course_id), None)
+    active_ids = {p.course_id for p in schedule.picks}
+    if not course or course_id in active_ids:
+        return None, ["Choose an available individual course outside the active timetable."], None
+    if outgoing_id in profile.pins:
+        return None, [f"Pinned course {outgoing_id} cannot be replaced."], outgoing_id
+    if outgoing_id and outgoing_id not in active_ids:
+        return None, [f"{outgoing_id} is absent from the active timetable."], outgoing_id
+    packages = sorted(
+        (p for p in course.packages if not package_id or p.id == package_id), key=lambda p: p.id
+    )
+    old = _active_packages(snapshot, schedule)
+    swaps: dict[str, Schedule] = {}
+    reasons = []
+    for package in packages:
+        problem = _problem(profile, course, package)
+        if problem:
+            reasons.append(problem[1])
+            continue
+        incoming = _pick(profile, course, package)
+        collisions = {c.id for c, active in old if _clashes(package, active)}
+        if len(collisions) > 1:
+            reasons.append(
+                f"{course_id} overlaps multiple courses: {', '.join(sorted(collisions))}. One swap cannot resolve them."
+            )
+            continue
+        if collisions & set(profile.pins):
+            reasons.append(f"{course_id} overlaps pinned course {next(iter(collisions))}.")
+            continue
+        direct = schedule.picks + [incoming]
+        direct_errors = validate(profile, snapshot, direct)
+        if outgoing_id is None and not direct_errors:
+            return _schedule(direct), [], None
+        removals = [outgoing_id] if outgoing_id else sorted(collisions or active_ids - set(profile.pins))
+        reasons.extend(direct_errors)
+        for remove in removals:
+            picks = [p for p in schedule.picks if p.course_id != remove] + [incoming]
+            errors = validate(profile, snapshot, picks)
+            if errors:
+                reasons.extend(errors)
+            else:
+                swaps.setdefault(remove, _schedule(picks))
+    if len(swaps) == 1:
+        remove, result = next(iter(swaps.items()))
+        return result, [], remove
+    if swaps:
+        return None, ["Choose one course to replace: " + ", ".join(sorted(swaps)) + "."], None
+    return None, list(dict.fromkeys(reasons)) or ["No supported package can be previewed."], outgoing_id
+
+
+def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> list[dict]:
+    old = _active_packages(snapshot, schedule)
+    active_ids = {p.course_id for p in schedule.picks}
+    cards = []
+    for course in snapshot.courses:
+        if course.id in active_ids or course.id in profile.excluded or course.eligibility == "ineligible":
+            continue
+        choices = []
+        for package in course.packages:
+            conflicts = sorted(c.id for c, p in old if _clashes(package, p))
+            problem = _problem(profile, course, package)
+            rank = assess(profile, [(course, package)])
+            score = rank.score if rank.score is not None else -1
+            choices.append(
+                (
+                    (bool(problem), len(conflicts), -score, -rank.coverage, package.id),
+                    package,
+                    conflicts,
+                    rank,
+                    problem,
+                )
+            )
+        if choices:
+            _, package, conflicts, rank, problem = min(choices, key=lambda entry: entry[0])
+            score = rank.score
+            reason = (
+                problem[1]
+                if problem
+                else (
+                    "Time conflict with " + ", ".join(conflicts)
+                    if conflicts
+                    else "No overlap with current courses."
+                )
+            )
+            card = {
+                "course_id": course.id,
+                "package_id": package.id,
+                "conflicts": conflicts,
+                "reason": reason,
+                "score": score,
+                "coverage": rank.coverage,
+                "dimensions": rank.dimensions,
+            }
+        else:
+            card = {
+                "course_id": course.id,
+                "package_id": None,
+                "conflicts": [],
+                "reason": "Section data is unavailable.",
+                "score": None,
+                "coverage": 0,
+                "dimensions": {},
+            }
+        cards.append(card)
+    return sorted(
+        cards, key=lambda c: (-(c["score"] if c["score"] is not None else -1), -c["coverage"], c["course_id"])
+    )

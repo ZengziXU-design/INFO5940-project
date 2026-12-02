@@ -565,3 +565,13 @@ Q1=A，Q2=A，都按你的建议来。你继续按期中的 Inception 和期末�
 **Action**: Began generation against the approved eight-step plan. The next review is of code run on the local laptop.
 
 ---
+
+## Construction — U01 generated application presented for team code review
+
+**Timestamp**: 2026-12-02T20:41:57Z
+
+**Action**: Executed the approved file-level plan. Integrated catalog, profile, optimizer, service and interface. Verified the locked local runtime, 35 automated tests, Ruff, live Cornell roster retrieval, warm API response budgets and a real Chrome chat-to-schedule-to-swap trace. Corrected the repeated Friday clarification observed during integrated browser testing. See the [code and verification summary](construction/u01/code/code-summary.md).
+
+**Review prompt**: The team can use the README and local launcher to run this revision, inspect the code, and request changes or approve Code Generation. A real paid model call, independent teammate reproduction and formal Build and Test remain outstanding.
+
+---

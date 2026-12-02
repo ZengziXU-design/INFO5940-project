@@ -4,15 +4,15 @@
 - Project: CourseCompass, INFO 5940 Team 15
 - Project Type: Greenfield
 - Start Date: 2026-11-19T19:02:28Z
-- Current Stage: CONSTRUCTION — U01 Code Generation in progress (plan approved)
+- Current Stage: CONSTRUCTION — U01 code generated and run locally; team code review pending
 - AI-DLC version: 1.0.1
 - Base commit after requested pull: ba84f141a04f46003ff1725993ce8e9f71b1dcf5
 - Milestone: 2026-11-24; complete Units Generation and stop before Construction
 
 ## Workspace State
-- Existing application code: No. Source-code examples exist only inside the input Markdown document.
-- Build system: Not created. The planned Python/uv stack is recorded in Technical Environment.
-- Structure: Project documents and installed rules; no application package.
+- Existing application code: Yes. The local CourseCompass API and web UI are implemented under `src/coursecompass/`.
+- Build system: Python 3.12 and uv; the dependency lock, double-click Mac launcher and tests are present.
+- Structure: Product sources, fixtures, tests and launcher at repository root; AI-DLC records under aidlc-docs/.
 - Reverse Engineering Needed: No (greenfield).
 - Workspace Root: /Users/gangmingzhang/Library/Mobile Documents/com~apple~CloudDocs/Documents/INFO-5940/INFO5940-project
 - Existing workflow at start: No aidlc-docs directory or state file.
@@ -80,7 +80,8 @@
 - [x] Team approved the four U01 Functional Design artifacts at `bc18187`.
 - [x] NFR Requirements and stack approved at `bbda2c8` (budget B).
 - [x] NFR Design approved at `7a3b89e`. Separate Infrastructure Design skipped for local-only hosting.
-- [ ] Code Generation. Review the numbered plan, generate and run the code, then review the code as a team.
+- [x] Code Generation plan approved at `cc41a44`; generated and exercised the local application. See the [code summary](construction/u01/code/code-summary.md).
+- [ ] Team to read and run the generated application and record its Code Generation decision.
 - [ ] Build and Test. Record the integrated results and clean-checkout reproduction.
 
 ## Extension Configuration
@@ -98,4 +99,4 @@ The full PBT extension rule was read for Partial mode. PBT-02, PBT-03, PBT-07, P
 - Team-authored inputs remain in docs/.
 
 ## Current Status and Resume
-Read this state, audit.md, the three input documents and inception/requirements/requirement-verification-questions.md before resuming. The previous chat discussion is imported as user-reported context, not as past workflow approvals. Q1–Q10 and explicit team approval of the input documents and Requirements Analysis are recorded. The Requirements Analysis and User Stories baselines and the timetable interaction amendment are approved. The Application Design decisions and the representative's authorization to continue are recorded. The team representative confirmed final approval of the three Units Generation artifacts at revision 6676822. Inception closed at the midterm boundary. For the final project, execute the [approved U01 numbered Code Generation plan](construction/plans/u01-code-generation-plan.md). The team approved NFR Requirements with budget B. Functional Design is approved. The class walkthrough illustrates proposed screens; product code and integrated tests are pending. Do not recreate the removed team-discussion.md. After each future approval gate, reset conversation context as required by the course and resume from these files.
+Inception, Functional Design, NFR Requirements, NFR Design and the U01 Code Generation plan have team approval. The first runnable build is available in this checkout. Resume with the team's review of the generated code after running the [classroom scenario](../README.md). Then proceed to formal Build and Test. Record actual approvals and keep Operations outside the course boundary.

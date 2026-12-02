@@ -5,11 +5,38 @@
 **Coding agent:** OpenAI Codex (using `AGENTS.md` and `.aidlc-rule-details/`)  
 **Product LLM:** OpenAI gpt-4.1-mini via the OpenAI API. The team will confirm the budget and owner before the first paid call during Construction.
 
-## December 3 classroom review
+## Run CourseCompass on a laptop
 
-Download the [CourseCompass design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) and open it in a PDF viewer. Follow the student from profile confirmation to a 12-credit timetable, inspect a conflicting alternative and compare canceling with confirming the swap. The screens use synthetic examples. The working local application is a later Construction deliverable.
+On the prepared classroom Mac, double-click [Start-CourseCompass.command](Start-CourseCompass.command). It opens the web interface at [127.0.0.1:8501](http://127.0.0.1:8501). Leave its Terminal window open while using the app. Press Control-C in that window to stop both local services. If a different app already uses a default port, run `uv run --locked python scripts/run_local.py --api-port 8001 --ui-port 8502`.
 
-The [U01 Functional Design plan](aidlc-docs/construction/plans/u01-functional-design-plan.md) records the classroom scenario, both scheduling decisions and proposed module review leads. Review the [functional flow](aidlc-docs/construction/u01/functional-design/business-logic-model.md), [business rules](aidlc-docs/construction/u01/functional-design/business-rules.md), [domain entities](aidlc-docs/construction/u01/functional-design/domain-entities.md) and [frontend interactions](aidlc-docs/construction/u01/functional-design/frontend-components.md) together before continuing to NFR Requirements.
+On another teammate's laptop, install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+
+```sh
+git clone --branch codex/u01-functional-design https://github.com/ZengziXU-design/INFO5940-project.git
+cd INFO5940-project
+uv python install 3.12
+uv sync --locked
+uv run --locked python scripts/run_local.py
+```
+
+The first installation needs a network connection. After installation, `uv run --locked --offline python scripts/run_local.py` starts the classroom mode without internet or an API key. Run `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` from the project root to check the code. On the prepared Mac the launcher detects the project-specific uv and Python environment automatically.
+
+### Three minutes in the classroom
+
+1. Start in **课堂示例 / 离线模拟**. Type “我想要12到15学分，保留 DEMO 101，希望周五没课。” into chat. When asked, choose **周五必须无课**. Review the interpreted requirements and click **确认需求并生成课表**.
+2. Verify that the week contains DEMO 101, 210 and 240, for 12 credits. Click the individual DEMO 315 alternative to open its course details. Its card names the conflict with DEMO 210.
+3. Click **预览调整**. Read the two affected meetings and the 12-to-12 credit total. Click **取消调整** and verify that 210 remains. Drag the same card into the timetable and click **确认调整**. Tuesday and Thursday now show 315; the pin on 101 and the free Friday remain in force.
+4. Try “Keep my required course but reduce the workload.” Review the proposed profile and any new timetable before accepting it. Try an additional hard Monday exclusion to see the reason it conflicts with the sole Monday section of the pinned course.
+
+The four fictional courses exercise the real solver, validator and session service. The default conversational interpreter is a labeled local fallback. [Classroom design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) · [Code and verification summary](aidlc-docs/construction/u01/code/code-summary.md)
+
+### Cornell data and hosted inference
+
+The sidebar lets the student choose roster source and conversation source independently and start a new session. For official data try `FA24` and `INFO`. Each live request covers one term and up to four selected subjects. The UI labels the scope and cache provenance. Unsupported section pairings, TBA times and unclear prerequisites stay unresolved; the student can confirm eligibility. The app does not automatically fetch community ratings. Where no permitted review, workload or difficulty evidence is available, the detail pane says so.
+
+For the hosted path, the team must agree on the account owner and paid-call budget. Obtain a key on the [OpenAI API keys page](https://platform.openai.com/api-keys), set `OPENAI_API_KEY` privately in the launching shell, set `COURSECOMPASS_ENABLE_LIVE_MODEL=1`, and launch from that shell. Select **OpenAI · 真实模型** in the sidebar and start a new session. The product requests structured interpretation and grounded explanations from `gpt-4.1-mini`. If the provider fails, the response identifies the local fallback. Do not put secrets or transcripts in Git.
+
+The local API binds to 127.0.0.1:8000. Sessions live in memory and end on restart. Dated Cornell records and explicitly saved soft preferences use SQLite under `~/.coursecompass/`. Set `COURSECOMPASS_DATA_DIR` to choose another local directory.
 
 ## Team
 
@@ -64,7 +91,7 @@ All four members participate in operating Codex and reviewing artifacts. The tea
 - [Unit of work](aidlc-docs/inception/application-design/unit-of-work.md), [dependencies](aidlc-docs/inception/application-design/unit-of-work-dependency.md), and [story map](aidlc-docs/inception/application-design/unit-of-work-story-map.md)
 - [Audit](aidlc-docs/audit.md) and [current state](aidlc-docs/aidlc-state.md)
 
-## Mid-semester Workflow Boundary
+## Mid-semester Workflow Boundary (archived Inception instructions)
 
 The course's mid-semester milestone requirements take precedence when choosing AI-DLC stages. The required Inception stages are Requirements Analysis, User Stories, Workflow Planning, Application Design, and Units Generation. Do not omit their required artifacts because the general workflow labels a stage conditional. After the team approves Units Generation, stop before Construction; Operations is not required for this course project.
 

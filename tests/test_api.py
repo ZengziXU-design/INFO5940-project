@@ -1,0 +1,72 @@
+from concurrent.futures import ThreadPoolExecutor
+
+from fastapi.testclient import TestClient
+
+from coursecompass.api.main import app
+
+client = TestClient(app)
+base = "/api/v1"
+
+
+def post(route, view, **extra):
+    return client.post(
+        base + route, json={"session_id": view["session_id"], "revision": view["revision"], **extra}
+    )
+
+
+def start_plan():
+    initial = client.post(base + "/sessions", json={}).json()
+    profile = {**initial["draft"], "pins": ["DEMO 101"], "blocked": [{"days": [4], "start": 0, "end": 1440}]}
+    confirmed = post("/preferences/confirm", initial, profile=profile).json()
+    response = post("/schedules/recommend", confirmed)
+    assert response.status_code == 200
+    result = response.json()
+    assert {p["course_id"] for p in result["schedule"]["picks"]} == {"DEMO 101", "DEMO 210", "DEMO 240"}
+    return result
+
+
+def test_cancel_confirm_duplicate_and_isolation():
+    first = start_plan()
+    other = start_plan()
+    preview = post("/schedules/edits/preview", first, course_id="DEMO 315").json()
+    assert preview["pending"]["outgoing_id"] == "DEMO 210"
+    cancel = post("/schedules/changes/" + preview["pending"]["id"] + "/cancel", preview).json()
+    assert cancel["schedule"] == first["schedule"]
+    new = post("/schedules/edits/preview", cancel, course_id="DEMO 315").json()
+    url = "/schedules/changes/" + new["pending"]["id"] + "/confirm"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        replies = list(pool.map(lambda _: post(url, new), range(2)))
+    assert sorted(r.status_code for r in replies) == [200, 409]
+    actual = next(r.json() for r in replies if r.status_code == 200)
+    assert {p["course_id"] for p in actual["schedule"]["picks"]} == {"DEMO 101", "DEMO 315", "DEMO 240"}
+    assert client.get(base + "/sessions/" + other["session_id"]).json()["schedule"] == first["schedule"]
+
+
+def test_ambiguous_request_and_missing_course():
+    initial = client.post(base + "/sessions", json={}).json()
+    parsed = post(
+        "/preferences/parse", initial, message="I want 12-15 credits and Fridays free. Keep DEMO 101."
+    )
+    assert parsed.status_code == 200
+    draft = parsed.json()
+    assert draft["question"] and draft["schedule"] is None
+    assert post("/schedules/recommend", draft).status_code == 409
+    assert client.get(base + "/courses/NOPE", params={"session_id": initial["session_id"]}).status_code == 404
+
+
+def test_confirmed_hard_change_revalidates():
+    active = start_plan()
+    changed = {**active["profile"], "blocked": [{"days": [0, 4], "start": 0, "end": 1440}]}
+    result = post("/preferences/confirm", active, profile=changed).json()
+    assert result["schedule"] is None
+    assert result["previous"] == active["schedule"]
+    checked = post("/schedules/recommend", result).json()
+    assert checked["schedule"] is None and "101" in checked["message"]
+
+
+def test_superseded_preview_is_stale():
+    active = start_plan()
+    first = post("/schedules/edits/preview", active, course_id="DEMO 315").json()
+    second = post("/schedules/edits/preview", first, course_id="DEMO 315").json()
+    assert first["pending"]["id"] != second["pending"]["id"]
+    assert post("/schedules/changes/" + first["pending"]["id"] + "/confirm", second).status_code == 409
