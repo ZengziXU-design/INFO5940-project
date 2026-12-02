@@ -20,6 +20,8 @@ One laptop runs the Streamlit timetable, FastAPI service, independent validation
 - The running API retrieved 51 published semesters from Cornell. The historical FA24 INFO request returned 68 course records; INFO 1300 contained 15 lecture/discussion packages. The source was labeled Cornell and partial subject scope. This check used the mock conversational mode.
 - The first browser run exposed a repeated clarification after selecting the hard Friday option. The parser now retains a resolved weekday across clauses, and a regression test covers the exact classroom reply. The real browser walkthrough passed after the fix.
 
+A fresh GitHub checkout of product revision `7fc0539` on the same Mac created its own virtual environment from the lockfile and cached wheels. All 35 tests passed (two dependency deprecation warnings on first import). The clean checkout also started both services on temporary ports, served the healthy UI and opened a planning session containing all four synthetic courses. A teammate's independent laptop run remains outstanding.
+
 ### What the team still needs to verify
 
 The hosted model adapter has structured-output, privacy and fallback tests with test doubles. A live paid request requires team-approved access and budget; it was not run during this build. Have a second teammate reproduce installation on their own laptop, run the live interaction before recording, and review the generated code. Source caps and incomplete records limit live search coverage and are surfaced in the application. Formal Build and Test and its stage approval follow the team's code review.
