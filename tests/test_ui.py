@@ -126,40 +126,44 @@ def test_streamlit_intake_screen_boots_and_renders_chat(monkeypatch):
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     assert not at.exception
     requested = client.__enter__.return_value.request.call_args.kwargs["json"]
-    assert requested == {"source_mode": "live", "model_mode": "mock", "term": "SP27", "subjects": ["INFO"]}
+    assert requested == {"source_mode": "live", "model_mode": "cornell", "term": "SP27", "subjects": ["INFO"]}
     assert at.title[0].value == "CourseCompass"
     assert at.chat_input[0].placeholder == "Describe your preferences or request a change"
     assert any(b.label == "Confirm and generate timetable" for b in at.button)
 
 
-def test_classroom_buttons_use_real_session_service(monkeypatch):
+def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
     from contextlib import nullcontext
 
     from fastapi.testclient import TestClient
 
-    from coursecompass.api.main import app as service
+    from coursecompass.agent import intake
+    from coursecompass.api import main
 
-    monkeypatch.setattr("coursecompass.api.main.cornell_status", lambda: unconfigured()["cornell"])
-    client = TestClient(service)
+    ready = {"configured": True, "ready": True, "transport": "codespace", "reason": "connected"}
+    monkeypatch.setattr(main, "cornell_status", lambda: ready)
+    client = TestClient(main.app)
 
     def recorded_roster(term, subjects):
         assert term == "SP27" and subjects == ["INFO"]
         return catalog.load_demo().model_copy(update={"term": term})
 
+    def recorded_reply(message, profile, question, model_mode, snapshot, *args, **kwargs):
+        assert model_mode == "cornell" and "DEMO 101" in message
+        draft = profile.model_copy(update={"pins": ["DEMO 101"]})
+        return draft, None, "Cornell AI Gateway · openai.gpt-4o · Review the interpreted profile before confirmation."
+
     monkeypatch.setattr(catalog, "load_live", recorded_roster)
+    monkeypatch.setattr(intake, "interpret", recorded_reply)
     monkeypatch.setattr("httpx.Client", lambda **kwargs: nullcontext(client))
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
-    assert at.session_state["view"]["source_mode"] == "live"
     at.selectbox(key="language").set_value("zh").run()
-    at.radio(key="source_picker").set_value("demo").run()
     assert at.session_state["view"]["source_mode"] == "live"
-    next(b for b in at.button if b.label == "使用所选来源开始新规划").click().run()
-    assert at.session_state["view"]["source_mode"] == "demo"
-    for label in ("试用示例 · 保留 DEMO 101，周五留空", "周五必须无课", "确认需求并生成课表"):
-        next(b for b in at.button if b.label == label).click().run(timeout=10)
-        assert not at.exception
-        if label.startswith("试用示例"):
-            assert next(b for b in at.button if b.label == "确认需求并生成课表").disabled
+    assert at.session_state["view"]["model_mode"] == "cornell"
+    at.chat_input[0].set_value("我想保留 DEMO 101。").run()
+    assert at.session_state["view"]["draft"]["pins"] == ["DEMO 101"]
+    next(b for b in at.button if b.label == "确认需求并生成课表").click().run()
+    assert not at.exception
     view = at.session_state["view"]
     assert view["schedule"]["credits"] == "12"
     assert {p["course_id"] for p in view["schedule"]["picks"]} == {"DEMO 101", "DEMO 210", "DEMO 240"}
@@ -173,36 +177,32 @@ def test_classroom_buttons_use_real_session_service(monkeypatch):
     }
 
 
-def test_initial_unavailable_roster_keeps_source_choice_explicit(monkeypatch):
+def test_unavailable_roster_retries_real_courses_without_offering_demo(monkeypatch):
     from contextlib import nullcontext
     from unittest.mock import MagicMock
 
     import httpx
 
-    calls = []
+    starts = []
 
-    def response(method, url, *, json=None):
-        if url.endswith("/capabilities"):
-            return httpx.Response(200, request=httpx.Request(method, url), json=unconfigured())
-        if "/subjects?" in url:
-            return httpx.Response(503, request=httpx.Request(method, url), json={"detail": "Cornell unavailable"})
-        calls.append(json["source_mode"])
+    def response(method, url, *, json=None, **kwargs):
         request = httpx.Request(method, url)
-        if json["source_mode"] == "live":
-            return httpx.Response(503, request=request, json={"detail": "Cornell unavailable"})
-        view = classroom_view()
-        view["schedule"] = None
-        return httpx.Response(200, request=request, json=view)
+        if url.endswith("/capabilities"):
+            return httpx.Response(200, request=request, json=unconfigured())
+        if url.endswith("/sessions"):
+            starts.append((json["source_mode"], json["model_mode"]))
+        return httpx.Response(503, request=request, json={"detail": "Cornell unavailable"})
 
     client = MagicMock()
     client.request.side_effect = response
     monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(client))
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     assert not at.exception
-    assert calls == ["live"]
-    next(b for b in at.button if b.label == "Use the offline classroom demo").click().run()
-    assert at.session_state["view"]["source_mode"] == "demo"
-    assert calls == ["live", "demo"]
+    assert starts == [("live", "cornell")]
+    assert not any("demo" in b.label.lower() for b in at.button)
+    next(b for b in at.button if b.label == app.tr("en", "重新载入 Cornell 课程")).click().run()
+    assert not at.exception
+    assert starts == [("live", "cornell"), ("live", "cornell")]
 
 
 def test_unanswered_friday_allows_explicit_manual_resolution():
@@ -288,7 +288,7 @@ def test_connected_first_visit_and_language_switch_preserve_the_plan(monkeypatch
     assert [method for method, _, _ in calls if method == "POST"] == ["POST"]
 
 
-def test_reconnect_switches_the_existing_conversation_to_cornell(monkeypatch):
+def test_reconnect_keeps_the_existing_cornell_conversation(monkeypatch):
     from contextlib import nullcontext
     from unittest.mock import MagicMock
 
@@ -297,7 +297,7 @@ def test_reconnect_switches_the_existing_conversation_to_cornell(monkeypatch):
     statuses = []
     calls = []
     view = classroom_view()
-    view.update(source_mode="live", schedule=None)
+    view.update(source_mode="live", model_mode="cornell", schedule=None)
 
     def respond(method, url, *, json=None):
         path = url.split("/api/v1")[1]
@@ -318,9 +318,7 @@ def test_reconnect_switches_the_existing_conversation_to_cornell(monkeypatch):
         elif path == "/sessions":
             data = view
         else:
-            assert path == "/sessions/model"
-            assert json == {"session_id": "classroom", "revision": 0, "model_mode": "cornell"}
-            data = dict(view, model_mode="cornell", revision=1)
+            raise AssertionError(f"Unexpected operation during reconnect: {path}")
         return httpx.Response(200, request=httpx.Request(method, url), json=data)
 
     client = MagicMock()
@@ -332,7 +330,7 @@ def test_reconnect_switches_the_existing_conversation_to_cornell(monkeypatch):
     assert not screen.exception
     assert screen.session_state["view"]["model_mode"] == "cornell"
     assert screen.session_state["history"] == [("user", "Keep my course.")]
-    assert calls == ["/capabilities", "/sessions", "/capabilities/cornell/reconnect", "/sessions/model"]
+    assert calls == ["/capabilities", "/sessions", "/capabilities/cornell/reconnect"]
 
 
 def test_fallback_exposes_actual_http_status_without_formatting_it_as_success():

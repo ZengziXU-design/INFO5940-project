@@ -7,7 +7,7 @@ import os
 import re
 import time
 from html import escape
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import httpx
 import streamlit as st
@@ -32,7 +32,7 @@ WEIGHTS = {
     "difficulty": "难度",
     "teaching": "教学质量",
 }
-MODEL_LABELS = {"mock": "本地规则解析", "cornell": "Cornell 课程网关", "live": "OpenAI 模型"}
+MODEL_LABELS = {"cornell": "课程提供的 GPT-4o", "live": "自备 OpenAI 密钥"}
 FRIDAY = r"friday|周五|星期五|金曜|금요일|शुक्रवार|viernes"
 DEFAULT_TERM = "SP27"
 DEFAULT_SUBJECTS = ["INFO"]
@@ -80,7 +80,38 @@ def term_name(term):
     return t("课堂示例") if term == "DEMO" else term
 
 
-def api(method, path, **kwargs):
+PROVIDER_ERRORS = {
+    "OPENAI_KEY_REQUIRED": "请在模型设置中输入自己的 OpenAI API 密钥。",
+    "OPENAI_KEY_REJECTED": "OpenAI 未接受此密钥。请在模型设置中更换密钥。",
+    "OPENAI_QUOTA": "OpenAI 的额度或速率受限。请检查自己的账户额度，或稍后重试。",
+    "OPENAI_UNAVAILABLE": "OpenAI 暂时无法回应，请稍后重试。",
+    "CORNELL_KEY_REJECTED": "Cornell 未接受此课程密钥。请检查自己的课程连接。",
+    "CORNELL_QUOTA": "Cornell AI 的额度或速率受限，请稍后重试。",
+    "CORNELL_UNAVAILABLE": "Cornell AI 暂时无法回应，请检查自己的课程连接后重试。",
+}
+
+
+def local_api():
+    url = urlsplit(API)
+    return (url.scheme in {"http", "https"} and url.hostname in {"127.0.0.1", "localhost", "::1"}
+            and not url.username and not url.password and not url.query and not url.fragment)
+
+
+def api(method, path, *, openai_key=None, **kwargs):
+    # Send a tab's key only to the local backend and only for its selected OpenAI operation.
+    body = kwargs.get("json", {})
+    active = st.session_state.get("view", {}).get("model_mode")
+    needs_key = (
+        method == "POST" and path in {"/sessions", "/sessions/model"} and body.get("model_mode") == "live"
+        or active == "live" and (method == "POST" and path == "/preferences/parse"
+                                 or method == "GET" and path.startswith("/courses/"))
+    )
+    if needs_key:
+        key = openai_key if openai_key is not None else st.session_state.get("personal_openai_key")
+        if key:
+            if not local_api():
+                raise httpx.RequestError("Personal keys require a local planning service.")
+            kwargs["headers"] = {"X-CourseCompass-OpenAI-Key": key}
     with httpx.Client(timeout=httpx.Timeout(65, connect=5), trust_env=False) as client:
         response = client.request(method, API + path, **kwargs)
     response.raise_for_status()
@@ -91,11 +122,15 @@ def describe_error(exc):
     if isinstance(exc, httpx.HTTPStatusError):
         try:
             detail = exc.response.json().get("detail")
-            if isinstance(detail, str):
-                return detail
-            if isinstance(detail, list):
-                return "; ".join(str(e.get("msg", t("字段无效"))) for e in detail if isinstance(e, dict))
-        except ValueError:
+            if isinstance(detail, str) and detail in PROVIDER_ERRORS:
+                return t(PROVIDER_ERRORS[detail])
+            # Provider errors must never display untrusted or credential-bearing diagnostics.
+            if "X-CourseCompass-OpenAI-Key" not in exc.request.headers:
+                if isinstance(detail, str):
+                    return detail
+                if isinstance(detail, list):
+                    return "; ".join(str(e.get("msg", t("字段无效"))) for e in detail if isinstance(e, dict))
+        except (ValueError, AttributeError):
             pass
         return t("API 返回 HTTP {status}。", status=exc.response.status_code)
     return t("本机规划服务没有响应。请确认 FastAPI 服务已启动，再重试。")
@@ -106,11 +141,11 @@ def set_view(view):
     return view
 
 
-def mutate(path, **fields):
+def mutate(path, *, openai_key=None, **fields):
     view = st.session_state.view
     body = {"session_id": view["session_id"], "revision": view["revision"], **fields}
     try:
-        return set_view(api("POST", path, json=body))
+        return set_view(api("POST", path, json=body, openai_key=openai_key))
     except httpx.HTTPError as exc:
         st.error(describe_error(exc))
         # A timeout may follow a server-side commit. Re-read before offering a retry.
@@ -189,6 +224,8 @@ def connection_status(reconnect=False):
         else:
             data = api("GET", "/capabilities")
         result = data["cornell"]
+        if not reconnect:
+            st.session_state.launch_openai = data.get("openai", {}).get("configured", False)
     except (httpx.HTTPError, KeyError):
         result = {"reason": "service_down", "ready": False, "configured": False, "transport": "none"}
     st.session_state.cornell_status = result
@@ -197,43 +234,87 @@ def connection_status(reconnect=False):
 
 
 def connection_controls(view, status):
-    reason = status["reason"]
-    copy = t(CONNECTION_MESSAGES.get(reason, CONNECTION_MESSAGES["service_down"]))
-    mode = (view or {}).get("model_mode")
-    if mode == "cornell":
-        copy += " " + t("使用 Cornell AI 的消息将发送至 Cornell 课程网关。")
-    if mode == "mock":
-        copy += " " + t("当前对话使用本地规则。")
-    if mode == "mock" and locale() not in {"en", "zh"}:
-        copy += " " + t("离线规则支持英语和中文；也可使用示例或直接编辑需求。")
+    if (view or {}).get("model_mode", "cornell") != "cornell":
+        return
+    copy = t(CONNECTION_MESSAGES.get(status["reason"], CONNECTION_MESSAGES["service_down"]))
     with st.container(horizontal=True, vertical_alignment="center"):
         if status["ready"]:
             st.caption(copy)
-            if (
-                view
-                and mode != "cornell"
-                and st.button(t("在此规划中使用 Cornell AI"), key="use_cornell")
-                and mutate("/sessions/model", model_mode="cornell")
-            ):
-                st.session_state.model_picker = "cornell"
+        else:
+            st.warning(copy + " " + t("在下方模型设置中连接自己的课程账号。你仍可手动编辑需求和排课。"))
+            if st.button(t("重新连接 Cornell AI"), key="reconnect_cornell"):
+                connection_status(reconnect=True)
+                st.rerun()
+
+
+def model_ready(view):
+    mode = view["model_mode"]
+    if st.session_state.get("model_picker", mode) != mode:
+        return False
+    if mode == "cornell":
+        return st.session_state.get("cornell_status", {}).get("ready", False)
+    return mode == "live" and bool(st.session_state.get("personal_openai_key") or st.session_state.get("launch_openai"))
+
+
+def forget_openai_key():
+    st.session_state.pop("personal_openai_key", None)
+    st.session_state.model_picker = "cornell"
+    st.session_state.provider_changed = True
+
+
+def take_key_input():
+    st.session_state.submitted_openai_key = st.session_state.openai_key_entry.strip()
+    st.session_state.openai_key_entry = ""
+
+
+def provider_controls(view):
+    if st.session_state.get("model_picker") not in MODEL_LABELS:
+        st.session_state.model_picker = "live" if (view or {}).get("model_mode") == "live" else "cornell"
+    model = st.radio(
+        t("对话方式"), list(MODEL_LABELS), format_func={k: t(v) for k, v in MODEL_LABELS.items()}.__getitem__,
+        horizontal=True, key="model_picker", on_change=lambda: st.session_state.update(provider_changed=True),
+    )
+    changed = st.session_state.pop("provider_changed", False)
+    if model == "cornell":
+        st.caption(t("使用 INFO 5940 分发给你的课程密钥，通过 Cornell 调用 GPT-4o。"))
+        if not st.session_state.get("cornell_status", {}).get("ready"):
+            st.info(t("在自己的 Mac 上双击项目里的 Connect-Cornell.command，填入课程发给你的密钥。密钥在 GitHub 时，请连接自己的课程 Codespace。"))
+        if changed and view and view["model_mode"] != "cornell":
+            st.session_state.pop("personal_openai_key", None)
+            if mutate("/sessions/model", model_mode="cornell"):
+                st.session_state.selected = None
                 st.session_state.detail = {}
                 st.rerun()
-        else:
-            if status.get("configured") or reason == "service_down":
-                st.warning(copy)
-            else:
-                st.caption(copy)
-            if st.button(t("重新连接 Cornell AI"), key="reconnect_cornell"):
-                refreshed = connection_status(reconnect=True)
-                if (
-                    refreshed["ready"]
-                    and view
-                    and mode == "mock"
-                    and mutate("/sessions/model", model_mode="cornell")
-                ):
-                    st.session_state.model_picker = "cornell"
-                    st.session_state.detail = {}
-                st.rerun()
+        elif changed:
+            st.session_state.pop("personal_openai_key", None)
+        return
+
+    st.caption(t("使用 GPT-4.1 mini，费用由你自己的 OpenAI API 账户承担。密钥仅用于本次浏览器会话。"))
+    if not local_api():
+        st.warning(t("请在自己的电脑上运行 CourseCompass 后再添加个人密钥。"))
+        return
+    if st.session_state.get("personal_openai_key"):
+        st.caption(t("本次会话已添加个人密钥。首次发送消息时验证。"))
+        st.button(t("移除密钥并切回课程 AI"), key="forget_openai_key", on_click=forget_openai_key)
+    with st.form("openai_key_form", clear_on_submit=True):
+        st.text_input(t("你的 OpenAI API 密钥"), type="password", max_chars=512,
+                              autocomplete="off", key="openai_key_entry")
+        submitted = st.form_submit_button(t("在本次会话使用此密钥"), on_click=take_key_input)
+    if submitted:
+        key = st.session_state.pop("submitted_openai_key", "")
+        if not key or not key.isascii() or not key.isprintable() or any(c.isspace() for c in key):
+            st.error(t("请输入有效的 OpenAI API 密钥。"))
+        elif not view or mutate("/sessions/model", model_mode="live", openai_key=key):
+            st.session_state.personal_openai_key = key
+            st.session_state.selected = None
+            st.session_state.detail = {}
+            st.rerun()
+    elif (st.session_state.get("launch_openai") and not st.session_state.get("personal_openai_key")
+          and view and view["model_mode"] != "live" and st.button(t("使用启动时已配置的 OpenAI 密钥"))
+          and mutate("/sessions/model", model_mode="live")):
+        st.session_state.selected = None
+        st.session_state.detail = {}
+        st.rerun()
 
 
 def subject_picker(term, view, settings_open):
@@ -286,75 +367,48 @@ def subject_picker(term, view, settings_open):
 
 
 def source_controls(view):
-    if "model_picker" not in st.session_state:
-        st.session_state.model_picker = view["model_mode"] if view else "mock"
-    old_source = st.session_state.get("source_picker")
-    if old_source not in {"live", "demo"}:
-        # Already-open tabs may use the original Chinese display text as their value.
-        legacy_sources = {"Cornell 公开课表": "live", "离线课堂示例": "demo"}
-        st.session_state.source_picker = legacy_sources.get(
-            old_source, view["source_mode"] if view else "live"
-        )
     settings = st.expander(
-        t("更改学期与来源"), expanded=view is None, key="source_settings", on_change="rerun"
+        t("学期、院系与模型设置"), expanded=view is None, key="source_settings", on_change="rerun"
     )
     with settings:
         left, right = st.columns(2)
-        source = left.radio(
-            t("课程来源"),
-            ["live", "demo"],
-            format_func={"live": t("Cornell 公开课表"), "demo": t("离线课堂示例")}.__getitem__,
-            horizontal=True,
-            key="source_picker",
-        )
-        model = right.radio(
-            t("对话方式"),
-            list(MODEL_LABELS),
-            format_func={key: t(label) for key, label in MODEL_LABELS.items()}.__getitem__,
-            horizontal=True,
-            key="model_picker",
-        )
-        if model == "cornell" and (view or {}).get("model_mode") != "cornell":
-            st.caption(t("使用 Cornell AI 的消息将发送至 Cornell 课程网关。"))
-        elif model == "live":
-            st.caption(t("需要本地 API 密钥和调用许可。选课消息和必要的规划信息将交给 OpenAI。"))
-        term, subjects = "DEMO", []
-        if source == "live":
-            left, right = st.columns(2)
-            active_term = view["snapshot"]["term"] if view and view["source_mode"] == "live" else DEFAULT_TERM
-            options = list(dict.fromkeys([active_term, DEFAULT_TERM, *st.session_state.get("terms", [])]))
-            term = (
-                left.selectbox(
-                    t("学期代码"),
-                    options,
-                    accept_new_options=True,
-                    help=t("可输入 Cornell 学期代码，例如 FA24 或 SP26。"),
-                    key="term_choice",
-                )
-                .strip()
-                .upper()
+        with left:
+            st.markdown("**" + t("Cornell 公开课表") + "**")
+            st.caption(t("按学期和院系载入 Cornell 官方发布的课程与上课时间。"))
+        with right:
+            provider_controls(view)
+        left, right = st.columns(2)
+        active_term = view["snapshot"]["term"] if view and view["source_mode"] == "live" else DEFAULT_TERM
+        options = list(dict.fromkeys([active_term, DEFAULT_TERM, *st.session_state.get("terms", [])]))
+        term = (
+            left.selectbox(
+                t("学期代码"),
+                options,
+                accept_new_options=True,
+                help=t("可输入 Cornell 学期代码，例如 FA24 或 SP26。"),
+                key="term_choice",
             )
-            with right:
-                subjects = subject_picker(term, view, settings.open)
-            if st.button(t("查看 Cornell 已公布的学期")):
-                try:
-                    st.session_state.terms = api("GET", "/terms")["terms"]
-                    st.rerun()
-                except httpx.HTTPError as exc:
-                    st.error(describe_error(exc))
+            .strip()
+            .upper()
+        )
+        with right:
+            subjects = subject_picker(term, view, settings.open)
+        if st.button(t("查看 Cornell 已公布的学期")):
+            try:
+                st.session_state.terms = api("GET", "/terms")["terms"]
+                st.rerun()
+            except httpx.HTTPError as exc:
+                st.error(describe_error(exc))
         if view and (view.get("schedule") or st.session_state.get("history")):
             st.caption(t("开始新规划会清空当前对话与课表。"))
-        if st.button(t("使用所选来源开始新规划"), disabled=source == "live" and not subjects):
-            if source == "live" and (
-                not re.fullmatch(r"(FA|SP|SU|WI)\d{2}", term) or not 1 <= len(subjects) <= 4
-            ):
+        model = (view or {}).get("model_mode", "cornell")
+        if not view and st.session_state.get("personal_openai_key"):
+            model = "live"
+        pending = st.session_state.model_picker != model and model in MODEL_LABELS
+        if st.button(t("使用所选来源开始新规划"), disabled=not subjects or pending):
+            if not re.fullmatch(r"(FA|SP|SU|WI)\d{2}", term) or not 1 <= len(subjects) <= 4:
                 st.error(t("请输入学期代码和 1 至 4 个院系代码。"))
-            elif new_session(
-                source,
-                model,
-                term,
-                subjects,
-            ):
+            elif new_session("live", model, term, subjects):
                 st.rerun()
         if view and view["source_mode"] == "live":
             st.caption(view["snapshot"]["source"])
@@ -475,6 +529,10 @@ def chat(view):
         f'<div class="cc-chat-heading"><h3>{escape(t("选课对话"))}</h3>'
         f"<small>{escape(chat_provider(mode))}</small></div>"
     )
+    pending = st.session_state.get("model_picker") == "live" and mode != "live"
+    disabled = not model_ready(view)
+    if pending:
+        st.caption(t("在模型设置中添加自己的 OpenAI 密钥以开始对话。"))
     history = st.session_state.history[-6:]
     if history:
         parts = [f'<div class="cc-messages" role="log" aria-label="{escape(t("选课对话记录"))}">']
@@ -491,16 +549,16 @@ def chat(view):
         st.write(t("你想修多少学分？哪些课要保留，哪些时段需要空出来？"))
         is_live = view["source_mode"] == "live"
         label = "试一句：12 到 15 学分，周五留空" if is_live else "试用示例 · 保留 DEMO 101，周五留空"
-        if st.button(t(label)):
+        if st.button(t(label), disabled=disabled):
             send_example(REAL_EXAMPLE if is_live else DEMO_EXAMPLE)
     if view.get("question") and re.search(FRIDAY, view["question"], re.IGNORECASE):
         with st.container(horizontal=True):
-            if st.button(t("周五必须无课")):
+            if st.button(t("周五必须无课"), disabled=disabled):
                 send_example("周五必须没有课。")
-            if st.button(t("尽量留空即可")):
+            if st.button(t("尽量留空即可"), disabled=disabled):
                 send_example("周五尽量留空即可。")
     with st.container():
-        value = st.chat_input(t("输入选课需求或修改意见"), max_chars=3000, key="planning_message")
+        value = st.chat_input(t("输入选课需求或修改意见"), max_chars=3000, key="planning_message", disabled=disabled)
     if value and value.strip():
         send(value)
 
@@ -781,7 +839,7 @@ def workspace(view):
     if (
         selected
         and selected not in st.session_state.detail
-        and (view["model_mode"] == "mock" or st.session_state.selected)
+        and st.session_state.selected and model_ready(view)
     ):
         try:
             st.session_state.detail[selected] = api(
@@ -790,7 +848,10 @@ def workspace(view):
         except httpx.HTTPError:
             st.caption(t("暂时仅显示课表来源中的课程资料。"))
     preview_panel(view)
-    event = show_board(view, selected, st.session_state.detail.get(selected, {}), locale=locale())
+    detail = st.session_state.detail.get(selected, {})
+    if detail.get("reason") in PROVIDER_ERRORS:
+        detail = {**detail, "reason": t(PROVIDER_ERRORS[detail["reason"]])}
+    event = show_board(view, selected, detail, locale=locale())
     if event and event != st.session_state.last_action:
         st.session_state.last_action = event
         if event.get("revision") != view["revision"]:
@@ -854,16 +915,14 @@ def main():
         st.session_state.roster_load_attempted = True
         term, subjects = bookmarked_scope(st.query_params.get("term", DEFAULT_TERM), st.query_params.get_all("subject"))
         with st.spinner(t("正在读取 Cornell 的 {term} 课程…", term=term)):
-            new_session("live", "cornell" if status["ready"] else "mock", term, subjects)
+            new_session("live", "live" if st.session_state.get("personal_openai_key") else "cornell", term, subjects)
     view = st.session_state.get("view")
     connection_controls(view, status)
     if view is None:
-        st.warning(t("未能打开 Cornell 课表。可以重试、选择其他学期，或使用离线课堂示例。"))
+        st.warning(t("未能打开 Cornell 课表。请重试，或选择其他学期和院系。"))
         with st.container(horizontal=True):
             if st.button(t("重新载入 Cornell 课程")):
                 st.session_state.roster_load_attempted = False
-                st.rerun()
-            if st.button(t("使用离线课堂示例")) and new_session("demo", "mock", "DEMO", []):
                 st.rerun()
         source_controls(None)
         st.stop()

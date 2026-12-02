@@ -55,5 +55,5 @@ def test_fresh_session_uses_applied_term_and_subjects_from_bookmark(monkeypatch)
     screen.run()
     assert not screen.exception
     assert starts == [
-        {"model_mode": "mock", "source_mode": "live", "term": "FA26", "subjects": ["CS", "INFO"]}
+        {"model_mode": "cornell", "source_mode": "live", "term": "FA26", "subjects": ["CS", "INFO"]}
     ]

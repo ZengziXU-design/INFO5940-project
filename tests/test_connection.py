@@ -1,4 +1,5 @@
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from coursecompass.agent import codespace
@@ -111,5 +112,5 @@ def test_gateway_quota_feedback_differs_from_tunnel_outage(monkeypatch):
         return httpx.Response(200, json={"error": "http_429"})
 
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", respond)
-    _, _, message = intake.interpret("12–15 credits", Profile(), None, "cornell", load_demo())
-    assert "HTTP 429" in message and "fallback" in message
+    with pytest.raises(intake.ProviderUnavailable, match="CORNELL_QUOTA"):
+        intake.interpret("12–15 credits", Profile(), None, "cornell", load_demo())

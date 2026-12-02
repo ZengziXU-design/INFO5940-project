@@ -48,7 +48,7 @@ def test_preference_and_invalid_bound():
 def test_hosted_uses_validated_change_and_explanation(monkeypatch):
     snap = load_demo()
 
-    def fake(schema, instruction, payload, model_mode):
+    def fake(schema, instruction, payload, model_mode, personal_key):
         assert model_mode == "live"
         if schema is intake._EvidenceChoice:
             return schema(evidence_indices=[0])
@@ -76,7 +76,7 @@ def test_hosted_uses_validated_change_and_explanation(monkeypatch):
     assert "OpenAI" in reason and snap.courses[0].evidence[0].source in reason
 
 
-def test_failed_provider_uses_labeled_local_and_keeps_private_text(monkeypatch):
+def test_failed_provider_preserves_profile_and_keeps_private_text_local(monkeypatch):
     calls = []
 
     def failed(*args):
@@ -85,8 +85,10 @@ def test_failed_provider_uses_labeled_local_and_keeps_private_text(monkeypatch):
 
     monkeypatch.setattr(intake, "_parsed", failed)
     snap = load_demo()
-    profile, _, reply = intake.interpret("Keep DEMO 101", Profile(), None, "live", snap)
-    assert profile.pins == ["DEMO 101"] and "fallback" in reply
+    profile = Profile()
+    with pytest.raises(intake.ProviderUnavailable, match="OPENAI_UNAVAILABLE"):
+        intake.interpret("Keep DEMO 101", profile, None, "live", snap)
+    assert not profile.pins
     intact, _, reply = intake.interpret("Official transcript: GPA...", profile, None, "live", snap)
     assert len(calls) == 1 and intact == profile and "privacy" in reply
 
@@ -206,13 +208,12 @@ def test_cornell_rejects_bad_results_and_never_follows_redirects(monkeypatch, st
         )
 
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", handle_request)
-    draft, _, message = intake.interpret("12 to 15 credits", Profile(), None, "cornell", load_demo())
-    assert calls == ["api.ai.it.cornell.edu"]
-    assert message.startswith("Local demo fallback (Cornell AI Gateway") and not draft.interests
-    assert (draft.min_credits, draft.max_credits) == (12, 15)
-    if status == 401:
-        assert "401" in message and "sensitive response text" not in message
-    assert "course-test-only" not in message
+    original = Profile()
+    with pytest.raises(intake.ProviderUnavailable) as failure:
+        intake.interpret("12 to 15 credits", original, None, "cornell", load_demo())
+    assert str(failure.value) == ("CORNELL_KEY_REJECTED" if status == 401 else "CORNELL_UNAVAILABLE")
+    assert calls == ["api.ai.it.cornell.edu"] and original == Profile()
+
 
 
 @pytest.mark.parametrize("message", [

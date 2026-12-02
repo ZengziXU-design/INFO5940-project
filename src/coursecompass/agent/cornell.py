@@ -102,7 +102,7 @@ def main(args=None):
     except (OSError, UnicodeError, getpass.GetPassWarning):
         print("无法读取或保存密钥。请检查文件路径和访问权限。", file=sys.stderr)
         return 1
-    print("已在本机保存 Cornell 密钥。在 CourseCompass 中选择「Cornell 课程网关」并开始新规划，即可试用。")
+    print("已在本机保存 Cornell 密钥。打开 CourseCompass，或返回页面重新连接课程提供的 GPT-4o。")
     return 0
 
 

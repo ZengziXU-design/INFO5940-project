@@ -3,7 +3,7 @@
 **Course:** INFO 5940, Fall 2026  
 **AI-driven development methodology:** AWS AI-DLC **v1.0.1**  
 **Coding agent:** OpenAI Codex (using `AGENTS.md` and `.aidlc-rule-details/`)  
-**Product LLM:** GPT-4o through the INFO 5940 Cornell AI API Gateway. Direct OpenAI `gpt-4.1-mini` is also available for a team with an approved account and budget.
+**Product LLM:** GPT-4o through the INFO 5940 Cornell AI API Gateway. Students can also use GPT-4.1 mini with their own OpenAI API key.
 
 ## Run CourseCompass on a laptop
 
@@ -19,32 +19,38 @@ uv sync --locked
 uv run --locked python scripts/run_local.py
 ```
 
-The first installation and the first request for a Cornell roster need a network connection. Subsequent requests can use the labeled local roster cache. The four-course synthetic exercise is available offline. Run `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` in the project root to check the build.
+The first installation and first load of a Cornell roster need a network connection. Subsequent requests can use the dated local roster cache. Automated tests use a synthetic four-course fixture. Run `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` in the project root to check the build.
 
 ### Try a real Cornell swap
 
-1. New tabs open in English with the Cornell Class Roster for Spring 2027 (SP27), INFO. The language menu offers English, 简体中文 (Simplified Chinese) and Español (Spanish). Changing language keeps your current plan and conversation. Cornell course titles, catalog descriptions and attributed source material keep their published wording. A ready Cornell connection is selected on a fresh start. If it is unavailable, the page identifies the local rules and provides connection status. Loading the roster does not call a model.
+1. New tabs open in English with the Cornell Class Roster for Spring 2027 (SP27), INFO. The language menu offers English, 简体中文 (Simplified Chinese) and Español (Spanish). Changing language keeps your current plan and conversation. Cornell course titles, catalog descriptions and attributed source material keep their published wording. The course-provided GPT-4o is selected by default. If your course connection needs setup, you can still browse the roster and enter your preferences manually. Loading courses and computing a timetable run independently of AI chat.
 2. Enter “I want 12 to 15 credits. Friday must be free all day.” Check the credit range and Friday block, then click **Confirm and generate timetable**.
 3. In the December 2 snapshot, the initial 12-credit week contains INFO 1340, 2770, 3200 and 3561. Find **INFO 6120 · Ubiquitous Computing** in the alternative-course search. Open the course detail to inspect its published section and Cornell source.
 4. Click **Preview swap**. Read the proposed removal of **INFO 3561 · Computing Cultures** and the before/after credits. Click **Cancel change** to keep 3561. Try again by dragging 6120 onto the timetable or by clicking the preview action, then **Confirm change**. Both Monday and Wednesday 10:10–11:25 meetings switch, the total stays at 12 and Friday stays empty. If the published roster changes, select a card marked as eligible for a swap and use its actual preview.
-5. Sources are independent. To run the earlier fictional classroom scenario, use **Term, course source and AI**, select **Offline classroom demo** and explicitly start the new plan. Its four courses and DEMO 210/315 swap remain available. [Design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) · [Validation record](aidlc-docs/construction/u01/code/code-summary.md)
+
+The team recorded the course data, browser interaction and test results in the [validation record](aidlc-docs/construction/u01/code/code-summary.md).
 
 ### Cornell data and hosted inference
 
-The source controls on the main page let the student choose the term, subjects, dataset and conversational mode independently before starting a new session. Open the source settings, search by an official subject name or code (for example, Computer Science or CS), and pick up to four tags. Remove a tag to change the draft. Starting the new plan applies the selected subjects and term and adds those public filters to the page URL for a later visit. Each roster request covers one term. The UI labels the scope and cache provenance. Unsupported section pairings, TBA times and unclear prerequisites stay unresolved; the student can confirm eligibility. The app does not automatically fetch community ratings. Where no permitted review, workload or difficulty evidence is available, the detail pane says so.
+CourseCompass uses Cornell’s published Class Roster. In the planner settings, choose one term and up to four subjects. Search by subject name or code, such as Computer Science or CS. Starting a new plan applies those filters and adds them to the page URL. The page identifies the source and date of cached records. Unresolved prerequisites and meeting times are flagged. The course detail pane identifies missing review, workload or difficulty evidence.
 
-If your course key is already in GitHub, use the [private Codespaces connection](#use-the-course-key-already-saved-in-github-codespaces).
+### Connecting a teammate
 
-**Use a course-issued key on your Mac**
+For a group demo on one Mac, everyone can take turns in the planner on that Mac. The host’s existing course connection handles the model requests. A teammate running a separate copy on their own laptop uses their own credential. The local launch URL only opens the copy running on that computer.
 
-1. Double-click [Connect-Cornell.command](Connect-Cornell.command) and paste the key at its hidden Terminal prompt. If you downloaded a file containing only the token, run `./Connect-Cornell.command "/path/to/your-key.txt"` instead. Other systems can set the private `CORNELL_AI_API_KEY` environment variable in the launching shell.
-2. Open CourseCompass. A fresh plan uses the configured Cornell provider. An existing plan can switch with **Use Cornell AI in this plan**. The conversation heading identifies the selected model. The connection check itself sends no planning message.
-3. Send “我想修 12 到 15 学分，周五必须全天无课。” The conversation heading shows the model once. Successful turns return a draft or clarification, and any switch to local processing is marked on that specific reply. A local fallback is labeled. The gateway accepts planning messages and selected course evidence. Uploaded transcript PDFs are processed locally.
-4. Staff distribute individual keys by Cornell Secure File Transfer. If a download has expired and you have no copy, request a replacement from course staff. The gateway address and model come from the [class development environment](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/.devcontainer/devcontainer.json) and [class test notebook](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/test.ipynb).
+| Where is your key? | How to connect |
+| --- | --- |
+| You have the key file from INFO 5940 | On your Mac, double-click [Connect-Cornell.command](Connect-Cornell.command) and paste your individual course key into the hidden prompt. You can also run `./Connect-Cornell.command "/path/to/your-key.txt"` with a file containing only the token. Open the planner with the default course-provided GPT-4o. Other systems can set `CORNELL_AI_API_KEY` privately in the launching shell. |
+| Your course key is already in your own Codespace | Follow the [private Codespace steps](#use-the-course-key-already-saved-in-github-codespaces) with your own GitHub login and course Codespace. Your key stays there. |
+| You want to use a personal OpenAI account | In the AI settings, select the personal OpenAI option, enter your key in the masked field and confirm. Planning messages and requests for course explanations use GPT-4.1 mini and are billed to the account behind that key. |
 
-For direct OpenAI, the team must agree on the account owner and paid-call budget. Obtain a key on the [OpenAI API keys page](https://platform.openai.com/api-keys), set `OPENAI_API_KEY` privately in the launching shell, set `COURSECOMPASS_ENABLE_LIVE_MODEL=1`, and launch from that shell. Select **OpenAI 模型** in the main source controls and start a new session. The product requests structured interpretation and grounded explanations from `gpt-4.1-mini`. If the provider fails, the response identifies the local fallback. Do not put secrets or transcripts in Git.
+The personal OpenAI key stays in the running app’s memory for that browser session. You can remove it in the AI settings. A new browser session needs its own key. Adding a key and switching the AI for an existing plan preserves the conversation and timetable. Personal keys are available from the [OpenAI API keys page](https://platform.openai.com/api-keys).
 
-The local API binds to 127.0.0.1:8000. Sessions live in memory and end on restart. Dated Cornell records and explicitly saved soft preferences use SQLite under `~/.coursecompass/`. Set `COURSECOMPASS_DATA_DIR` to choose another local directory.
+Course staff distribute individual Cornell keys by Cornell Secure File Transfer. If your download expired and you cannot use an existing course connection, request a replacement from course staff. The gateway URL and model identifier come from the [class development environment](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/.devcontainer/devcontainer.json) and [class test notebook](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/test.ipynb).
+
+After connecting, try “我想修 12 到 15 学分，周五必须全天无课。” The conversation heading identifies the selected model. The model receives planning messages and selected course evidence. Uploaded transcript PDFs are processed locally.
+
+The local API binds to the loopback interface. Planning sessions live in memory and end when the service restarts. Dated Cornell records and explicitly saved soft preferences use SQLite under `~/.coursecompass/`. Set `COURSECOMPASS_DATA_DIR` to choose another local directory.
 
 ### Use the course key already saved in GitHub Codespaces
 
@@ -67,7 +73,7 @@ mkdir -p "$HOME/Library/Application Support/CourseCompass"
 printf '%s\n' 'your-exact-codespace-name' > "$HOME/Library/Application Support/CourseCompass/cornell-codespace"
 ```
 
-**Run a session.** On the Mac, double-click [Forward-Cornell.command](Forward-Cornell.command) and leave its Terminal window open. It forwards local `127.0.0.1:18767` to port `18766` in the selected Codespace. Double-click [Start-CourseCompass.command](Start-CourseCompass.command). The app checks the selected private connection and uses Cornell for a new plan when the helper responds. If only the local forward has stopped, click **Reconnect Cornell AI** to restart it from the app. The chat heading shows `Cornell AI · GPT-4o` for this mode.
+**Run a session.** On the Mac, double-click [Forward-Cornell.command](Forward-Cornell.command) and leave its Terminal window open. It forwards local `127.0.0.1:18767` to port `18766` in the selected Codespace. Double-click [Start-CourseCompass.command](Start-CourseCompass.command). The app checks whether the private connection is ready for GPT-4o requests. If only the local forward has stopped, click **Reconnect Cornell AI** to restart it from the app. The chat heading shows `Cornell AI · GPT-4o` for this mode.
 
 If GitHub stopped the Codespace, reopen it, run the remote `python3 "$HOME/.local/share/coursecompass/gateway_request.py" --serve` command if the helper stopped, then click **Reconnect Cornell AI** on your Mac. If GitHub deletes the Codespace, repeat the preparation for a new one. A saved Codespace takes precedence over a Mac-installed course key. Set `COURSECOMPASS_CORNELL_CODESPACE` to an empty string in the launching shell to select that local key.
 

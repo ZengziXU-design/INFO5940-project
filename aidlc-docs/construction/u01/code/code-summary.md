@@ -55,3 +55,11 @@ In a new browser session on the prepared Mac, English appeared by default and an
 Version 0.4.1 uses Cornell's subject directory for the selected term, with a per-term cache for outages. Source settings support searching by name or code and selecting up to four removable tags. Draft changes leave the active conversation and timetable intact. Applying the scope writes only the public term and subject codes to the URL. The chat heading displays the selected provider and model once. Replies identify a local fallback or a different provider when applicable.
 
 A browser check on the prepared Mac found CS by searching for Computer Science, selected it alongside INFO, and applied the new SP27 scope. The app loaded 170 offerings and restored the two subject codes after refreshing the bookmarked URL. A live Cornell chat response displayed the reply text separately from the model label. Automated checks cover stale and unavailable directories, term switching, label localization, and historical or fallback messages.
+
+### Team access and student-facing defaults
+
+The student planner opens on Cornell’s published roster with course-provided GPT-4o selected. Course lookup and local schedule validation work independently of the AI connection. A teammate running the planner on another laptop can use their own course-issued key or the key in their own private Codespace. For a shared-laptop demo the host’s connection serves the planner on that laptop.
+
+The optional OpenAI mode accepts the student’s own key for GPT-4.1 mini in a masked field. Its lifetime is the current browser session, with an explicit removal control. Model selection applies to the current plan. A new term or subject scope starts a new plan. The synthetic roster and deterministic parser remain available to the automated regression suite.
+
+For 0.5.0, all 110 regression tests passed on the prepared Mac, including isolated personal-key requests for chat and course details, error handling and manual course replacement. An interactive browser check loaded 170 SP27 INFO and CS offerings, showed the default Cornell model, and exposed the masked OpenAI field only when selected. Personal OpenAI requests used a test transport for this release check.

@@ -28,3 +28,7 @@ Check the selected Cornell connection on entry, display the active provider, and
 ### Subject selection and conversation readability
 
 Replace comma-delimited subject entry with a searchable, term-specific Cornell directory. Keep the active plan separate from picker changes and remember the applied public scope on refresh. Display the active conversation model once, with exceptional turn-level labels for fallback or a different provider. Verify both controls in the browser.
+
+### Team access and student-facing defaults
+
+Open the student planner on the published Cornell roster with course-provided GPT-4o selected. Explain course access beside the model control, including the student’s own course key or private Codespace. Offer an optional password field for a personal OpenAI key scoped to the running browser session. Keep provider switches separate from term and subject changes. Retain the synthetic term and local parser for developer regression tests. Check first use with and without a course connection, key removal and isolation between sessions.

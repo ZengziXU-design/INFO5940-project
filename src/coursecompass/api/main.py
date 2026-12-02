@@ -1,13 +1,12 @@
 """Local session authority. Only this service can commit a checked timetable."""
 
-import os
 from dataclasses import dataclass, field
 from threading import RLock
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import FastAPI, Header, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from coursecompass.agent import codespace, intake
 from coursecompass.agent.cornell import load_course_key
@@ -15,8 +14,11 @@ from coursecompass.data import catalog, store
 from coursecompass.domain import Course, Profile, Schedule, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.4.1")
+app = FastAPI(title="CourseCompass", version="0.5.0")
 PREFIX = "/api/v1"
+OpenAIKeyHeader = Annotated[
+    SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)
+]
 
 
 class Payload(BaseModel):
@@ -83,6 +85,7 @@ class Session:
     model_mode: str
     profile: Profile
     draft: Profile
+    personal_key_only: bool = False
     session_id: str = field(default_factory=lambda: uuid4().hex)
     revision: int = 0
     confirmed: bool = False
@@ -174,7 +177,7 @@ def cornell_status(reconnect=False):
 
 @app.get(PREFIX + "/capabilities")
 def capabilities():
-    return {"cornell": cornell_status()}
+    return {"cornell": cornell_status(), "openai": {"configured": bool(intake.configured_openai_key())}}
 
 
 @app.post(PREFIX + "/capabilities/cornell/reconnect")
@@ -187,7 +190,7 @@ def terms():
     try:
         return {"terms": catalog.published_terms()}
     except Exception as exc:
-        raise HTTPException(503, "Cornell terms are unavailable. Retry or start the labeled demo.") from exc
+        raise HTTPException(503, "Cornell terms are unavailable. Retry the roster request.") from exc
 
 
 @app.get(PREFIX + "/subjects")
@@ -198,55 +201,51 @@ def subjects(term: str = Query(pattern=r"^(?:SP|SU|FA|WI)[0-9]{2}$", max_length=
         raise HTTPException(503, "Cornell subject directory unavailable for this term.") from exc
 
 
-def check_model_config(model_mode):
-    if model_mode == "cornell":
-        try:
-            name = codespace.configured_name()
-            if name:
-                codespace.gh_executable()
-            elif not load_course_key():
-                raise HTTPException(422, "请先双击 Connect-Cornell.command，在本机配置 Cornell 课程密钥，然后重试。")
-        except ValueError as exc:
-            raise HTTPException(422, "请检查已选择的 Codespace 名称和本机 GitHub CLI。") from exc
-    if model_mode == "live" and not (
-        os.getenv("COURSECOMPASS_ENABLE_LIVE_MODEL") == "1" and os.getenv("OPENAI_API_KEY")
-    ):
-        raise HTTPException(
-            422,
-            "Hosted inference requires a local API key and explicit live-model permission. Choose the labeled offline mode to continue.",
-        )
+def personal_openai_key(mode, header, *, personal_only=False):
+    if mode != "live":
+        return None
+    if header is not None:
+        key = header.get_secret_value().strip()
+        if key and len(key) <= 4096 and key.isascii() and key.isprintable() and " " not in key:
+            return key
+        raise HTTPException(422, "OPENAI_KEY_REJECTED")
+    if personal_only or not intake.configured_openai_key():
+        raise HTTPException(422, "OPENAI_KEY_REQUIRED")
+    return None
 
 
 @app.post(PREFIX + "/sessions/model", response_model=View)
-def select_model(req: SelectModel):
+def select_model(req: SelectModel, openai_key: OpenAIKeyHeader = None):
     session = session_for(req.session_id)
-    check_model_config(req.model_mode)
-    if req.model_mode == "cornell" and not cornell_status()["ready"]:
-        raise HTTPException(503, "Cornell connection unavailable. Reconnect and try again.")
     with session.lock:
         session.guard(req.revision)
-        if session.model_mode != req.model_mode:
+        key = personal_openai_key(req.model_mode, openai_key, personal_only=session.personal_key_only)
+        if session.model_mode != req.model_mode or session.personal_key_only != bool(key):
             session.model_mode = req.model_mode
+            session.personal_key_only = bool(key)
             session.pending = None
             session.revision += 1
         return session.view()
 
 
 @app.post(PREFIX + "/sessions", response_model=View)
-def new_session(req: Start):
-    check_model_config(req.model_mode)
+def new_session(req: Start, openai_key: OpenAIKeyHeader = None):
+    key = personal_openai_key(req.model_mode, openai_key)
     try:
         snapshot = (
             catalog.load_demo() if req.source_mode == "demo" else catalog.load_live(req.term, req.subjects)
         )
     except Exception as exc:
         raise HTTPException(
-            503, "Could not load the selected roster. Retry or explicitly select the demo term."
+            503, "Could not load the selected roster. Retry or select another term or subject."
         ) from exc
     if req.source_mode == "live" and snapshot.term != req.term:
         raise HTTPException(502, "Catalog term mismatch.")
     profile = Profile(term=snapshot.term)
-    session = Session(snapshot, req.source_mode, req.model_mode, profile, profile.model_copy(deep=True))
+    session = Session(
+        snapshot, req.source_mode, req.model_mode, profile, profile.model_copy(deep=True),
+        personal_key_only=bool(key),
+    )
     with registry_lock:
         sessions[session.session_id] = session
     return session.view()
@@ -260,16 +259,20 @@ def read_session(session_id: str):
 
 
 @app.post(PREFIX + "/preferences/parse", response_model=View)
-def parse(req: Utterance):
+def parse(req: Utterance, openai_key: OpenAIKeyHeader = None):
     s = session_for(req.session_id)
     with s.lock:
         s.guard(req.revision)
+        model_mode = s.model_mode
+        key = personal_openai_key(model_mode, openai_key, personal_only=s.personal_key_only)
         draft, question = s.draft.model_copy(deep=True), s.question
     try:
         updated, question, reply = intake.interpret(
-            req.message.strip(), draft, question, s.model_mode, s.snapshot
+            req.message.strip(), draft, question, model_mode, s.snapshot, key
         )
         updated = Profile.model_validate(updated.model_dump() if isinstance(updated, Profile) else updated)
+    except intake.ProviderUnavailable as exc:
+        raise HTTPException(503, str(exc)) from None
     except Exception as exc:
         raise HTTPException(
             422, "Could not interpret that request. Try a shorter message or edit the profile fields."
@@ -383,15 +386,20 @@ def cancel_edit(preview_id: str, req: Mutation):
 
 
 @app.get(PREFIX + "/courses/{course_id}", response_model=Detail)
-def course_detail(course_id: str, session_id: str):
+def course_detail(course_id: str, session_id: str, openai_key: OpenAIKeyHeader = None):
     s = session_for(session_id)
     course = next((c for c in s.snapshot.courses if c.id == course_id), None)
     if course is None:
         raise HTTPException(404, "Course is outside this session's roster.")
     with s.lock:
-        profile = s.profile
+        profile, model_mode, personal_only = s.profile, s.model_mode, s.personal_key_only
     try:
-        reason = intake.explain(course, profile, s.model_mode)
+        key = personal_openai_key(model_mode, openai_key, personal_only=personal_only)
+        reason = intake.explain(course, profile, model_mode, key)
+    except HTTPException as exc:
+        reason = exc.detail
+    except intake.ProviderUnavailable as exc:
+        reason = str(exc)
     except (ValueError, RuntimeError, OSError):
         reason = "Explanation unavailable. Inspect the attributed course facts."
     return {"course": course, "reason": reason}

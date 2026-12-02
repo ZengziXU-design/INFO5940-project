@@ -1,4 +1,4 @@
-from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -45,7 +45,8 @@ def test_chat_shows_model_once_and_escapes_user_and_assistant_text(monkeypatch):
         ("assistant", {"feedback": CORNELL + "<script>ask</script>", "question": "<script>ask</script>"}),
         ("assistant", {"feedback": CORNELL + "Another answer.", "question": "Another answer."}),
     ]
-    monkeypatch.setattr(app.st, "session_state", SimpleNamespace(history=history))
+    state = {"model_picker": "cornell", "cornell_status": {"ready": True}}
+    monkeypatch.setattr(app.st, "session_state", Mock(history=history, get=state.get))
     markup = []
     monkeypatch.setattr(app.st, "html", markup.append)
     monkeypatch.setattr(app.st, "chat_input", lambda *a, **kw: None)

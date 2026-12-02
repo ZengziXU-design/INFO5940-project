@@ -625,3 +625,11 @@ The student clarified that their initial list of languages was illustrative. The
 **Timestamp**: 2026-12-02T22:27:13Z
 
 The student requested selectable, remembered subjects and a quieter model label in chat. The Mac release replaces comma-delimited subject entry with a searchable Cornell directory and shows normal provenance in the conversation heading. Verified applying and restoring SP27 INFO + CS in a browser and sending a live Cornell message. See the [code summary](construction/u01/code/code-summary.md).
+
+---
+
+## U01 Code Generation review — team access to real course planning
+
+**Timestamp**: 2026-12-02T22:39:30+00:00
+
+The student requested a Cornell roster and course-provided GPT-4o by default, concise guidance for teammates, and a way to supply their own OpenAI key on the page. They asked to remove both classroom-only choices from the student interface. This iteration keeps the synthetic fixture for automated regression tests. Separate computers use separate course credentials; an existing plan can also select the browser session’s personal OpenAI credential. See the [code summary](construction/u01/code/code-summary.md).

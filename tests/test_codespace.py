@@ -29,7 +29,10 @@ def test_valid_name_and_no_shell_injection(monkeypatch):
     with pytest.raises(ValueError):
         codespace.configured_name()
     response = TestClient(main.app).post(main.PREFIX + "/sessions", json={"model_mode": "cornell"})
-    assert response.status_code == 422
+    assert response.status_code == 200
+    assert main.cornell_status()["reason"] == "invalid_config"
+    with pytest.raises(intake.ProviderUnavailable, match="CORNELL_UNAVAILABLE"):
+        intake.interpret("12 credits", Profile(), None, "cornell", load_demo())
 
 
 def test_session_and_both_remote_model_operations(monkeypatch, helper):

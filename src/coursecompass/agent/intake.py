@@ -7,7 +7,7 @@ import re
 from typing import Literal
 
 import httpx
-from openai import APIStatusError, OpenAI, OpenAIError
+from openai import OpenAI, OpenAIError
 from openai.types.chat import ChatCompletion
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pypdf import PdfReader
@@ -238,25 +238,40 @@ class _Patch(_Schema):
     clarification: str | None
 
 
-def _client(model_mode):
+class ProviderUnavailable(RuntimeError):
+    """Safe code for the UI. Never include remote response text or credentials."""
+
+    def __init__(self, mode, error):
+        status = getattr(error, "status_code", None)
+        provider = "CORNELL" if mode == "cornell" else "OPENAI"
+        reason = {401: "KEY_REJECTED", 403: "KEY_REJECTED", 429: "QUOTA"}.get(status, "UNAVAILABLE")
+        super().__init__(f"{provider}_{reason}")
+
+
+def configured_openai_key():
+    if os.environ.get("COURSECOMPASS_ENABLE_LIVE_MODEL") == "1":
+        return os.environ.get("OPENAI_API_KEY") or None
+    return None
+
+
+def _client(model_mode, personal_key=None):
     if model_mode == "cornell":
         key = load_course_key()
         if not key:
             raise ValueError("Cornell credential unavailable.")
-        return OpenAI(
-            base_url=GATEWAY_URL,
-            api_key=key,
-            timeout=12,
-            max_retries=0,
-            http_client=httpx.Client(follow_redirects=False, trust_env=False),
-        )
-    key = os.environ.get("OPENAI_API_KEY")
-    if os.environ.get("COURSECOMPASS_ENABLE_LIVE_MODEL") != "1" or not key:
-        raise ValueError("Hosted model is disabled or missing credentials.")
-    return OpenAI(base_url="https://api.openai.com/v1", api_key=key, timeout=12, max_retries=0)
+        base_url = GATEWAY_URL
+    else:
+        key = personal_key or configured_openai_key()
+        if not key:
+            raise ValueError("OpenAI key unavailable.")
+        base_url = "https://api.openai.com/v1"
+    return OpenAI(
+        base_url=base_url, api_key=key, timeout=12, max_retries=0,
+        http_client=httpx.Client(follow_redirects=False, trust_env=False),
+    )
 
 
-def _parsed(schema, instruction, content, model_mode):
+def _parsed(schema, instruction, content, model_mode, personal_key=None):
     if model_mode == "cornell":
         name = codespace.configured_name()
         if name:
@@ -268,7 +283,7 @@ def _parsed(schema, instruction, content, model_mode):
             + json.dumps(schema.model_json_schema(), separators=(",", ":"))
         )
     messages = [{"role": "system", "content": instruction}, {"role": "user", "content": content}]
-    with _client(model_mode) as client:
+    with _client(model_mode, personal_key) as client:
         if model_mode == "cornell":
             response = client.chat.completions.create(
                 model=COURSE_MODEL, messages=messages, temperature=0, max_tokens=750
@@ -288,7 +303,7 @@ def _parsed(schema, instruction, content, model_mode):
     return parsed
 
 
-def _hosted(message, profile, pending, snapshot, model_mode):
+def _hosted(message, profile, pending, snapshot, model_mode, personal_key):
     ids = [course.id for course in snapshot.courses if course.id in _codes(message)]
     context = json.dumps(
         {
@@ -308,6 +323,7 @@ def _hosted(message, profile, pending, snapshot, model_mode):
         "Do not send personal details back. Return a short clarification only if needed.",
         context,
         model_mode,
+        personal_key,
     )
     data = profile.model_dump()
     for key in ("min_credits", "max_credits", "weekly_hours"):
@@ -342,13 +358,10 @@ def _hosted(message, profile, pending, snapshot, model_mode):
     )
 
 
-def _provider_failure(mode, error):
-    if isinstance(error, (APIStatusError, codespace.GatewayHTTPError)):
-        return f"{HOSTED_LABELS[mode]} HTTP {error.status_code}"
-    return f"{HOSTED_LABELS[mode]} unavailable"
-
-
-def interpret(message: str, profile: Profile, pending: str | None, model_mode: str, snapshot: Snapshot):
+def interpret(
+    message: str, profile: Profile, pending: str | None, model_mode: str, snapshot: Snapshot,
+    personal_key: str | None = None,
+):
     if not message.strip() or len(message) > 3000:
         raise ValueError("Use a message between 1 and 3,000 characters.")
     if model_mode in HOSTED_LABELS:
@@ -365,12 +378,11 @@ def interpret(message: str, profile: Profile, pending: str | None, model_mode: s
                 "Local privacy check: use the local PDF importer or enter completed course IDs.",
             )
         try:
-            draft, question, response = _hosted(message, profile, pending, snapshot, model_mode)
+            draft, question, response = _hosted(message, profile, pending, snapshot, model_mode, personal_key)
             return draft, question, f"{HOSTED_LABELS[model_mode]} · {response}"
         except (OpenAIError, ValueError, KeyError, IndexError) as exc:
-            label = f"Local demo fallback ({_provider_failure(model_mode, exc)})"
-    else:
-        label = "Local demo parser"
+            raise ProviderUnavailable(model_mode, exc) from None
+    label = "Local demo parser"
     try:
         draft, question, response = _local(message, profile, pending, snapshot)
     except ValidationError:
@@ -386,7 +398,7 @@ class _EvidenceChoice(_Schema):
     evidence_indices: list[int]
 
 
-def explain(course: Course, profile: Profile, model_mode: str) -> str:
+def explain(course: Course, profile: Profile, model_mode: str, personal_key: str | None = None) -> str:
     facts = [e for e in course.evidence if e.text.strip()]
     available = list(range(len(facts)))[:3]
     label = "Local demo explanation"
@@ -405,13 +417,14 @@ def explain(course: Course, profile: Profile, model_mode: str) -> str:
                 "Return only supported indices. Never supply ratings, claims or personal information.",
                 json.dumps(context, ensure_ascii=False),
                 model_mode,
+                personal_key,
             )
             selected = list(dict.fromkeys(choice.evidence_indices))
             if any(i not in available for i in selected):
                 raise ValueError("Invalid evidence index.")
             available, label = selected, f"{HOSTED_LABELS[model_mode]} · evidence selection"
         except (OpenAIError, ValueError, KeyError, IndexError) as exc:
-            label = f"Local explanation fallback ({_provider_failure(model_mode, exc)})"
+            raise ProviderUnavailable(model_mode, exc) from None
     matched = [
         t
         for t in profile.interests + profile.goals

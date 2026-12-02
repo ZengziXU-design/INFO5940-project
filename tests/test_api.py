@@ -80,7 +80,7 @@ def test_cornell_and_personal_openai_credentials_are_independent(monkeypatch):
     monkeypatch.setenv("COURSECOMPASS_ENABLE_LIVE_MODEL", "1")
     monkeypatch.setattr(main, "load_course_key", lambda: None)
     missing = client.post(base + "/sessions", json={"model_mode": "cornell"})
-    assert missing.status_code == 422 and "Connect-Cornell.command" in missing.json()["detail"]
+    assert missing.status_code == 200 and missing.json()["model_mode"] == "cornell"
     assert client.post(base + "/sessions", json={"model_mode": "live"}).status_code == 200
 
     monkeypatch.delenv("OPENAI_API_KEY")
