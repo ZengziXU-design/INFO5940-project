@@ -174,3 +174,28 @@ def test_unanswered_friday_allows_explicit_manual_resolution():
     assert not app.unresolved_friday(
         "Friday free?", {**draft, "blocked": [{"days": [4], "start": 0, "end": 1440}]}
     )
+
+
+def test_select_course_gateway_from_roster_controls(monkeypatch):
+    from contextlib import nullcontext
+    from unittest.mock import MagicMock
+
+    import httpx
+
+    requests = []
+
+    def response(method, url, *, json):
+        requests.append(json)
+        view = classroom_view()
+        view.update(model_mode=json["model_mode"], source_mode=json["source_mode"], schedule=None)
+        return httpx.Response(200, request=httpx.Request(method, url), json=view)
+
+    client = MagicMock()
+    client.request.side_effect = response
+    monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(client))
+    screen = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
+    screen.radio(key="model_picker").set_value("cornell").run()
+    next(b for b in screen.button if b.label == "使用所选来源开始新规划").click().run()
+    assert not screen.exception
+    assert requests[-1]["model_mode"] == "cornell" and requests[-1]["source_mode"] == "live"
+    assert screen.session_state["view"]["model_mode"] == "cornell"

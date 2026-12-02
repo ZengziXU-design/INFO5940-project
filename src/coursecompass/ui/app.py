@@ -22,6 +22,7 @@ WEIGHTS = {
     "difficulty": "难度",
     "teaching": "教学质量",
 }
+MODEL_LABELS = {"mock": "本地规则解析", "cornell": "Cornell 课程网关", "live": "OpenAI 模型"}
 DEFAULT_TERM = "SP27"
 DEFAULT_SUBJECTS = ["INFO"]
 REAL_EXAMPLE = "我想修 12 到 15 学分，希望周五没课。"
@@ -128,8 +129,15 @@ def source_controls(view):
         source = left.radio(
             "课程来源", ["Cornell 公开课表", "离线课堂示例"], horizontal=True, key="source_picker"
         )
-        model = right.radio("对话方式", ["本地规则解析", "OpenAI 模型"], horizontal=True, key="model_picker")
-        if model == "OpenAI 模型":
+        model = right.radio(
+            "对话方式", list(MODEL_LABELS), format_func=MODEL_LABELS.__getitem__, horizontal=True, key="model_picker"
+        )
+        if model == "cornell":
+            st.caption(
+                "首次使用请双击项目里的 Connect-Cornell.command，在终端输入课程密钥。"
+                "开始新规划后，选课消息将通过 Cornell 网关发送给 GPT-4o。"
+            )
+        elif model == "live":
             st.caption("需要本地 API 密钥和调用许可。选课消息和必要的规划信息将交给 OpenAI。")
         term, subjects = "DEMO", []
         if source == "Cornell 公开课表":
@@ -166,7 +174,7 @@ def source_controls(view):
                 st.error("请输入学期代码和 1 至 4 个院系代码。")
             elif new_session(
                 "live" if source == "Cornell 公开课表" else "demo",
-                "live" if model == "OpenAI 模型" else "mock",
+                model,
                 term,
                 subjects,
             ):
@@ -186,7 +194,7 @@ def source_context(view):
     scope = "、".join(st.session_state.get("active_subjects", []))
     if real and not scope:
         scope = "、".join(sorted({c["id"].split()[0] for c in snap["courses"]}))
-    mode = "本地规则解析" if view["model_mode"] == "mock" else "OpenAI 模型"
+    mode = MODEL_LABELS[view["model_mode"]]
     details = [term_name(snap["term"]), scope, f"{len(snap['courses'])} 门课程", mode]
     st.html(
         '<div class="cc-source"><b>'
@@ -198,7 +206,7 @@ def source_context(view):
     if (
         not real
         and st.button("用 Cornell 真实课程开始新规划")
-        and new_session("live", "mock", DEFAULT_TERM, DEFAULT_SUBJECTS)
+        and new_session("live", view["model_mode"], DEFAULT_TERM, DEFAULT_SUBJECTS)
     ):
         st.rerun()
 
@@ -221,6 +229,10 @@ def send(message):
             reply = feedback.removeprefix("Local demo parser · ") or "请核对选课需求。"
         if "fallback" in feedback.casefold() or "降级" in feedback:
             reply = "模型暂时无法连接，已使用本地规则。 " + reply
+        elif feedback.startswith("Cornell AI Gateway · ") and reply != feedback:
+            # A clarification replaces the response text, but keep its actual source visible.
+            provider = feedback.split(" · ", 2)[:2]
+            reply = " · ".join([*provider, reply])
         st.session_state.history.append(("assistant", reply))
         st.rerun()
 
@@ -588,7 +600,7 @@ def main():
     if (
         message
         and view.get("status") not in ("intake", "confirmed")
-        and not message.startswith(("Local demo", "OpenAI ", "Local privacy"))
+        and not message.startswith(("Local demo", "OpenAI ", "Cornell ", "Local privacy"))
     ):
         translations = {
             "Timetable updated.": "已更新课表，可以继续查看或调整课程。",

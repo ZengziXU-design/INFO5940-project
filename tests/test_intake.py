@@ -1,5 +1,7 @@
 import io
+import json
 
+import httpx
 import pytest
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
@@ -46,7 +48,8 @@ def test_preference_and_invalid_bound():
 def test_hosted_uses_validated_change_and_explanation(monkeypatch):
     snap = load_demo()
 
-    def fake(schema, instruction, payload):
+    def fake(schema, instruction, payload, model_mode):
+        assert model_mode == "live"
         if schema is intake._EvidenceChoice:
             return schema(evidence_indices=[0])
         return schema(
@@ -109,3 +112,102 @@ def test_transcript_parser_reads_text_locally():
     assert intake.extract_ids(buffer.getvalue()) == ["INFO 1300", "CS 1110"]
     with pytest.raises(ValueError, match="manually"):
         intake.extract_ids(b"unreadable file")
+
+
+def test_cornell_gateway_validates_replies_for_both_features(monkeypatch):
+    seen = []
+    monkeypatch.setattr(intake, "load_course_key", lambda: "course-test-only")
+    monkeypatch.setenv("OPENAI_API_KEY", "commercial-test-only")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://unrelated.invalid")
+
+    def handle_request(self, request):
+        assert str(request.url) == "https://api.ai.it.cornell.edu/chat/completions"
+        assert request.headers["authorization"] == "Bearer course-test-only"
+        payload = json.loads(request.content)
+        assert payload["model"] == "openai.gpt-4o" and payload["max_tokens"] > 0
+        system = payload["messages"][0]["content"]
+        assert "JSON schema" in system
+        if "evidence_indices" in system:
+            output = {"evidence_indices": [0]}
+        else:
+            output = {
+                "min_credits": 12,
+                "max_credits": 15,
+                "pins_to_add": [],
+                "pins_to_remove": [],
+                "exclusions_to_add": [],
+                "completed_to_add": [],
+                "interests_to_add": ["human-centered design"],
+                "goals_to_add": [],
+                "mandatory_free_days": [4],
+                "preferred_free_days": [],
+                "unavailable_to_add": [],
+                "weights_to_set": [],
+                "weekly_hours": None,
+                "clarification": None,
+            }
+        seen.append(request.url.host)
+        return httpx.Response(
+            200,
+            json={
+                "id": "test",
+                "model": "openai.gpt-4o",
+                "object": "chat.completion",
+                "created": 1,
+                "choices": [
+                    {
+                        "index": 0,
+                        "finish_reason": "stop",
+                        "message": {"role": "assistant", "content": json.dumps(output)},
+                    }
+                ],
+            },
+        )
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", handle_request)
+    snap = load_demo()
+    draft, _, reply = intake.interpret("请帮我规划设计方向的课程", Profile(), None, "cornell", snap)
+    assert reply.startswith("Cornell AI Gateway · openai.gpt-4o") and "fallback" not in reply
+    assert draft.interests == ["human-centered design"] and draft.blocked[0].days == [4]
+    evidence = intake.explain(snap.courses[0], draft, "cornell")
+    assert evidence.startswith("Cornell AI Gateway") and snap.courses[0].evidence[0].source in evidence
+    assert "privacy" in intake.interpret("Official transcript: GPA", draft, None, "cornell", snap)[2]
+    assert len(seen) == 2
+
+
+@pytest.mark.parametrize("status", [200, 307, 401])
+def test_cornell_rejects_bad_results_and_never_follows_redirects(monkeypatch, status):
+    monkeypatch.setattr(intake, "load_course_key", lambda: "course-test-only")
+    calls = []
+
+    def handle_request(self, request):
+        calls.append(request.url.host)
+        if status == 307:
+            return httpx.Response(307, headers={"location": "https://unrelated.invalid/chat/completions"})
+        if status == 401:
+            return httpx.Response(401, json={"error": {"message": "sensitive response text"}})
+        return httpx.Response(
+            200,
+            json={
+                "id": "bad",
+                "model": "openai.gpt-4o",
+                "object": "chat.completion",
+                "created": 1,
+                "choices": [
+                    {
+                        "index": 0,
+                        "finish_reason": "stop",
+                        "message": {"role": "assistant", "content": '{"interests_to_add":["invalid"]}'},
+                    }
+                ],
+            },
+        )
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", handle_request)
+    draft, _, message = intake.interpret("12 to 15 credits", Profile(), None, "cornell", load_demo())
+    assert calls == ["api.ai.it.cornell.edu"]
+    assert message.startswith("Local demo fallback (Cornell AI Gateway") and not draft.interests
+    assert (draft.min_credits, draft.max_credits) == (12, 15)
+    if status == 401:
+        assert "401" in message and "sensitive response text" not in message
+    assert "course-test-only" not in message

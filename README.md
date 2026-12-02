@@ -3,11 +3,11 @@
 **Course:** INFO 5940, Fall 2026  
 **AI-driven development methodology:** AWS AI-DLC **v1.0.1**  
 **Coding agent:** OpenAI Codex (using `AGENTS.md` and `.aidlc-rule-details/`)  
-**Product LLM:** OpenAI gpt-4.1-mini via the OpenAI API. The team will confirm the budget and owner before the first paid call during Construction.
+**Product LLM:** GPT-4o through the INFO 5940 Cornell AI API Gateway. Direct OpenAI `gpt-4.1-mini` is also available for a team with an approved account and budget.
 
 ## Run CourseCompass on a laptop
 
-On the prepared Mac, double-click [Start-CourseCompass.command](Start-CourseCompass.command). Open the local URL printed in Terminal; the default is [127.0.0.1:8501](http://127.0.0.1:8501). If the previous CourseCompass release is still using that port, the launcher opens the new release at [127.0.0.1:8502](http://127.0.0.1:8502) to preserve the open timetable. Leave that Terminal window open while planning. Control-C stops the two services it launched.
+On the prepared Mac, double-click [Start-CourseCompass.command](Start-CourseCompass.command). Open the local URL printed in Terminal; the default is [127.0.0.1:8501](http://127.0.0.1:8501). If older CourseCompass releases are running, the launcher selects the next available pair of local ports and prints the new address. Leave that Terminal window open while planning. Control-C stops the two services it launched.
 
 On another teammate's laptop, install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
@@ -33,7 +33,14 @@ The first installation and the first request for a Cornell roster need a network
 
 The source controls on the main page let the student choose the term, subjects, dataset and conversational mode independently before starting a new session. Each live request covers one term and up to four selected subjects. The UI labels the scope and cache provenance. Unsupported section pairings, TBA times and unclear prerequisites stay unresolved; the student can confirm eligibility. The app does not automatically fetch community ratings. Where no permitted review, workload or difficulty evidence is available, the detail pane says so.
 
-For the hosted path, the team must agree on the account owner and paid-call budget. Obtain a key on the [OpenAI API keys page](https://platform.openai.com/api-keys), set `OPENAI_API_KEY` privately in the launching shell, set `COURSECOMPASS_ENABLE_LIVE_MODEL=1`, and launch from that shell. Select **OpenAI 模型** in the main source controls and start a new session. The product requests structured interpretation and grounded explanations from `gpt-4.1-mini`. If the provider fails, the response identifies the local fallback. Do not put secrets or transcripts in Git.
+**Use a course-issued key on your Mac**
+
+1. Double-click [Connect-Cornell.command](Connect-Cornell.command) and paste the key at its hidden Terminal prompt. If you downloaded a file containing only the token, run `./Connect-Cornell.command "/path/to/your-key.txt"` instead. Other systems can set the private `CORNELL_AI_API_KEY` environment variable in the launching shell.
+2. Open CourseCompass. Under **更改学期与来源 → 对话方式**, select **Cornell 课程网关**, then **使用所选来源开始新规划**. Installing a key on the Mac takes effect the next time this mode is selected. The local rules remain the startup default.
+3. Send “我想修 12 到 15 学分，周五必须全天无课。” A successful gateway turn names the Cornell model in the conversation and returns a draft you can inspect. A local fallback is labeled. The gateway accepts planning messages and selected course evidence. Uploaded transcript PDFs are processed locally.
+4. Staff distribute individual keys by Cornell Secure File Transfer. If a download has expired and you have no copy, request a replacement from course staff. The gateway address and model come from the [class development environment](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/.devcontainer/devcontainer.json) and [class test notebook](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/test.ipynb).
+
+For direct OpenAI, the team must agree on the account owner and paid-call budget. Obtain a key on the [OpenAI API keys page](https://platform.openai.com/api-keys), set `OPENAI_API_KEY` privately in the launching shell, set `COURSECOMPASS_ENABLE_LIVE_MODEL=1`, and launch from that shell. Select **OpenAI 模型** in the main source controls and start a new session. The product requests structured interpretation and grounded explanations from `gpt-4.1-mini`. If the provider fails, the response identifies the local fallback. Do not put secrets or transcripts in Git.
 
 The local API binds to 127.0.0.1:8000. Sessions live in memory and end on restart. Dated Cornell records and explicitly saved soft preferences use SQLite under `~/.coursecompass/`. Set `COURSECOMPASS_DATA_DIR` to choose another local directory.
 

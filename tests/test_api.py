@@ -70,3 +70,21 @@ def test_superseded_preview_is_stale():
     second = post("/schedules/edits/preview", first, course_id="DEMO 315").json()
     assert first["pending"]["id"] != second["pending"]["id"]
     assert post("/schedules/changes/" + first["pending"]["id"] + "/confirm", second).status_code == 409
+
+
+def test_cornell_and_personal_openai_credentials_are_independent(monkeypatch):
+    from coursecompass.api import main
+
+    monkeypatch.setenv("OPENAI_API_KEY", "personal-test-only")
+    monkeypatch.setenv("COURSECOMPASS_ENABLE_LIVE_MODEL", "1")
+    monkeypatch.setattr(main, "load_course_key", lambda: None)
+    missing = client.post(base + "/sessions", json={"model_mode": "cornell"})
+    assert missing.status_code == 422 and "Connect-Cornell.command" in missing.json()["detail"]
+    assert client.post(base + "/sessions", json={"model_mode": "live"}).status_code == 200
+
+    monkeypatch.delenv("OPENAI_API_KEY")
+    monkeypatch.setattr(main, "load_course_key", lambda: "course-test-only")
+    ready = client.post(base + "/sessions", json={"model_mode": "cornell"})
+    assert ready.status_code == 200 and ready.json()["model_mode"] == "cornell"
+    assert "course-test-only" not in ready.text
+    assert client.post(base + "/sessions", json={"model_mode": "live"}).status_code == 422

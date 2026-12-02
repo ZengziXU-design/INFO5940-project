@@ -63,10 +63,12 @@ def main():
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     release = installed_release(args.api_port, args.ui_port)
-    if release and release != version and (args.api_port, args.ui_port) == (8000, 8501):
-        # Keep an existing student's in-memory timetable available during the upgrade.
-        args.api_port, args.ui_port = 8001, 8502
-        release = installed_release(args.api_port, args.ui_port)
+    if (args.api_port, args.ui_port) == (8000, 8501):
+        # Each older running release may still hold an in-memory student timetable.
+        while release and release != version and args.ui_port < 8510:
+            args.api_port += 1
+            args.ui_port += 1
+            release = installed_release(args.api_port, args.ui_port)
     api = f"http://127.0.0.1:{args.api_port}"
     ui = f"http://127.0.0.1:{args.ui_port}"
     if port_in_use(args.api_port) or port_in_use(args.ui_port):

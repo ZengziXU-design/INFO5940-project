@@ -16,3 +16,7 @@ Steps 2–4 and interface rendering can be drafted against Step 1's shared contr
 ### Requested revision during code review
 
 Revise the source entry and contrast in `src/coursecompass/ui/app.py`, the weekly view in `src/coursecompass/ui/board.py`, the Streamlit theme in `.streamlit/config.toml` and the alternative classifications in `src/coursecompass/optimizer/engine.py`. Keep click and drag on the same validated preview. Update the engine and UI regression tests. Identify the release in the launcher and API so an open local timetable can survive the upgrade. Verify one complete flow against published Cornell data in a browser and update the README with that example.
+
+### Course gateway connection requested during code review
+
+Add an explicit Cornell model choice alongside local rules and direct OpenAI. Use the course notebook's HTTPS gateway and model. Keep the course credential on the student's computer, scoped to the Cornell client. Test the SDK request and validated result using a synthetic credential, then check a real intake turn when the student's course credential is available.

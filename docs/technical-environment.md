@@ -27,17 +27,17 @@
 | Optimization | OR-Tools CP-SAT | Feasible course/section combination search |
 | Data processing | Python standard library; `pandas` only if needed | Normalize records and display tables |
 | Storage | SQLite via standard-library `sqlite3` | Local cache of course records and approved evidence, no account needed |
-| LLM inside product | OpenAI `gpt-4.1-mini` via official Python SDK | Preference parsing, clarification, and evidence-based explanations. Integrate during Construction, with budget and owner confirmed before the first paid call. |
+| LLM inside product | Cornell AI API Gateway `openai.gpt-4o` or direct OpenAI `gpt-4.1-mini` via the OpenAI Python SDK | Preference parsing, clarification, and evidence-based explanations. Integrate during Construction, with budget and owner confirmed before the first paid call. |
 | Agent orchestration | Small custom finite-state workflow + validated tool calls | Predictable behavior and testability; no need for heavyweight agent platform |
 | Test framework | `pytest`, `pytest-cov`, FastAPI `TestClient` | Unit and integration coverage |
 
-The planned inference service is OpenAI gpt-4.1-mini. Construction will verify runtime access and confirm the budget and owner before any paid call.
+The Cornell course path uses the class notebook’s `openai.gpt-4o` on Cornell’s HTTPS gateway. Course keys are supplied individually. The direct OpenAI path uses `gpt-4.1-mini` and requires agreement on the account owner and budget. Both providers return data validated against the local schema.
 
 ## 3. Cloud Provider and Deployment Model
 
-**No cloud infrastructure or hosting is required.** The app runs on a team's laptop. Start the API using Uvicorn on `127.0.0.1:8000`, then the Streamlit UI on `127.0.0.1:8501`. SQLite data and curated fixtures live locally. The app can call a hosted OpenAI model through HTTPS using a user-supplied environment variable. No student Cornell account or university sign-in is needed.
+**No cloud infrastructure or hosting is required.** The app runs on a team's laptop. Start the API using Uvicorn on `127.0.0.1:8000`, then the Streamlit UI on `127.0.0.1:8501`. SQLite data and curated fixtures live locally. Public roster data and local planning need no university sign-in. Hosted conversations use either the student’s Cornell gateway credential or a separately configured OpenAI key.
 
-**Allowed external services:** Cornell Class Roster published data (subject to API rate limits and terms), OpenAI API for model inference, and publicly accessible official Cornell program and course pages where use is permitted. **Disallowed:** unapproved web scraping, external telemetry, cloud databases, automatic enrollment APIs, and remote upload of student transcripts.
+**Allowed external services:** Cornell Class Roster published data (subject to API rate limits and terms), Cornell AI API Gateway and the direct OpenAI API for model inference, and publicly accessible official Cornell program and course pages where use is permitted. **Disallowed:** unapproved web scraping, external telemetry, cloud databases, automatic enrollment APIs, and remote upload of student transcripts.
 
 ## 4. Proposed Project Structure
 
@@ -181,7 +181,7 @@ def test_overlapping_and_back_to_back_meetings() -> None:
 - [Cornell Class Roster](https://classes.cornell.edu/) provides course descriptions, published offerings, and section details for the selected term.
 - [Cornell Programs of Study and Graduate Fields](https://catalog.cornell.edu/programs/) and corresponding official program pages provide published degree and program requirements. Use them as references for requirements the student confirms. The app checks the supported scheduling constraints for the semester.
 - Coverage targets all accessible subjects in published Cornell terms. Each request uses one chosen term. Historical terms may provide context. Verify actual data coverage during Construction.
-- Preferred inference provider: OpenAI API and model `gpt-4.1-mini`, requiring a team-controlled key; mock all inference for CI/tests.
+- Class gateway model: `openai.gpt-4o` with an individual course key. Direct OpenAI model: `gpt-4.1-mini` with a separately configured key. Automated tests mock inference.
 - Restrict review data to demonstrably permitted sources; label any manually created illustrative cases as synthetic.
 - Always record source provenance, and do not represent estimated course difficulty or quality as verified Cornell information.
 
