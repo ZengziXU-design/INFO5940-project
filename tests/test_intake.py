@@ -116,6 +116,7 @@ def test_transcript_parser_reads_text_locally():
 
 def test_cornell_gateway_validates_replies_for_both_features(monkeypatch):
     seen = []
+    monkeypatch.setenv("COURSECOMPASS_CORNELL_CODESPACE", "")
     monkeypatch.setattr(intake, "load_course_key", lambda: "course-test-only")
     monkeypatch.setenv("OPENAI_API_KEY", "commercial-test-only")
     monkeypatch.setenv("OPENAI_BASE_URL", "https://unrelated.invalid")
@@ -177,6 +178,7 @@ def test_cornell_gateway_validates_replies_for_both_features(monkeypatch):
 
 @pytest.mark.parametrize("status", [200, 307, 401])
 def test_cornell_rejects_bad_results_and_never_follows_redirects(monkeypatch, status):
+    monkeypatch.setenv("COURSECOMPASS_CORNELL_CODESPACE", "")
     monkeypatch.setattr(intake, "load_course_key", lambda: "course-test-only")
     calls = []
 

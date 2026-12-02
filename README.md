@@ -33,6 +33,8 @@ The first installation and the first request for a Cornell roster need a network
 
 The source controls on the main page let the student choose the term, subjects, dataset and conversational mode independently before starting a new session. Each live request covers one term and up to four selected subjects. The UI labels the scope and cache provenance. Unsupported section pairings, TBA times and unclear prerequisites stay unresolved; the student can confirm eligibility. The app does not automatically fetch community ratings. Where no permitted review, workload or difficulty evidence is available, the detail pane says so.
 
+If your course key is already in GitHub, use the [private Codespaces connection](#use-the-course-key-already-saved-in-github-codespaces).
+
 **Use a course-issued key on your Mac**
 
 1. Double-click [Connect-Cornell.command](Connect-Cornell.command) and paste the key at its hidden Terminal prompt. If you downloaded a file containing only the token, run `./Connect-Cornell.command "/path/to/your-key.txt"` instead. Other systems can set the private `CORNELL_AI_API_KEY` environment variable in the launching shell.
@@ -43,6 +45,31 @@ The source controls on the main page let the student choose the term, subjects, 
 For direct OpenAI, the team must agree on the account owner and paid-call budget. Obtain a key on the [OpenAI API keys page](https://platform.openai.com/api-keys), set `OPENAI_API_KEY` privately in the launching shell, set `COURSECOMPASS_ENABLE_LIVE_MODEL=1`, and launch from that shell. Select **OpenAI 模型** in the main source controls and start a new session. The product requests structured interpretation and grounded explanations from `gpt-4.1-mini`. If the provider fails, the response identifies the local fallback. Do not put secrets or transcripts in Git.
 
 The local API binds to 127.0.0.1:8000. Sessions live in memory and end on restart. Dated Cornell records and explicitly saved soft preferences use SQLite under `~/.coursecompass/`. Set `COURSECOMPASS_DATA_DIR` to choose another local directory.
+
+### Use the course key already saved in GitHub Codespaces
+
+CourseCompass runs on the Mac. A private GitHub port forward sends a planning message or selected course evidence to a helper in your authorized course Codespace. The helper calls Cornell with the course key and returns the model’s result. The timetable and transcript processing stay on your Mac.
+
+**Prepare the Codespace once.** In the browser editor for your course fork, drag [codespace_gateway.py](scripts/codespace_gateway.py) from your Mac into the root folder in VS Code’s **Explorer**, or right-click the folder and choose **Upload**. In the Codespace terminal, run these commands from the course repository root:
+
+```sh
+mkdir -p "$HOME/.local/share/coursecompass"
+mv codespace_gateway.py "$HOME/.local/share/coursecompass/gateway_request.py"
+python3 "$HOME/.local/share/coursecompass/gateway_request.py" --serve
+```
+
+Leave the helper running. If port **18766** appears in VS Code’s **Ports** tab, keep its visibility **Private**.
+
+**Prepare your Mac once.** Install [GitHub CLI](https://cli.github.com/), sign in with `gh auth login --scopes codespace`, and run `gh codespace list`. Store the name of the Codespace you just prepared:
+
+```sh
+mkdir -p "$HOME/Library/Application Support/CourseCompass"
+printf '%s\n' 'your-exact-codespace-name' > "$HOME/Library/Application Support/CourseCompass/cornell-codespace"
+```
+
+**Run a session.** On the Mac, double-click [Forward-Cornell.command](Forward-Cornell.command) and leave its Terminal window open. It forwards local `127.0.0.1:18767` to port `18766` in the selected Codespace. Double-click [Start-CourseCompass.command](Start-CourseCompass.command), open **更改学期与来源 → 对话方式**, select **Cornell 课程网关**, and click **使用所选来源开始新规划**. A successful model reply is labeled `Cornell AI Gateway · openai.gpt-4o`.
+
+After stopping or resuming the Codespace, rerun the remote `python3 ... --serve` command above and reopen **Forward-Cornell.command**. If GitHub deletes the Codespace, repeat the preparation for a new one. A saved Codespace takes precedence over a Mac-installed course key. Set `COURSECOMPASS_CORNELL_CODESPACE` to an empty string in the launching shell to select that local key.
 
 ## Team
 

@@ -12,6 +12,7 @@ from openai.types.chat import ChatCompletion
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pypdf import PdfReader
 
+from coursecompass.agent import codespace
 from coursecompass.agent.cornell import COURSE_MODEL, GATEWAY_URL, load_course_key
 from coursecompass.domain import Course, Profile, Snapshot
 
@@ -257,6 +258,10 @@ def _client(model_mode):
 
 def _parsed(schema, instruction, content, model_mode):
     if model_mode == "cornell":
+        name = codespace.configured_name()
+        if name:
+            operation = {_Patch: "preferences", _EvidenceChoice: "evidence"}[schema]
+            return schema.model_validate(codespace.request(name, operation, content))
         instruction += (
             " Return exactly one JSON object, with every field required by the following JSON schema. "
             "Return no Markdown, commentary, or extra fields. "

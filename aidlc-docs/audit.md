@@ -593,3 +593,11 @@ Q1=A，Q2=A，都按你的建议来。你继续按期中的 Inception 和期末�
 **User input**: Requested connection to the course-issued Cornell AI API Gateway. Private transfer details omitted.
 **Action**: Connected the course notebook's host and GPT-4o model to the existing intake and evidence paths, added a private local setup and labeled the provider in the UI. The 48-test suite and Ruff passed. The gateway responded to an unauthenticated connectivity check. Authenticated inference awaits a course credential.
 **Context**: Requested revision during code review. The team's approval of the generated code is pending.
+
+---
+
+## U01 Code Generation review — private Codespace course inference
+
+**Timestamp**: 2026-12-02T22:00:37Z
+
+The student requested a new personal course Codespace, an authenticated credential check and local CourseCompass integration, then confirmed GitHub CLI authorization. The Cornell gateway returned HTTP 200. The Mac used authenticated private forwarding to interpret a Chinese request, generate a 12-credit timetable and confirm a replacement while preserving a free Friday. The course credential stayed in the Codespace. See the [code and verification summary](construction/u01/code/code-summary.md). Team code review remains pending.

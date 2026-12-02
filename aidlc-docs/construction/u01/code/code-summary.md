@@ -37,3 +37,9 @@ The updated checkout passed all 39 automated tests and Ruff. The local app loade
 The gateway uses the INFO 5940 notebook's GPT-4o model for intake and evidence selection after the student selects the Cornell mode. The local setup imports an individual course key outside the repository. The SDK validates model responses against the same schemas as the direct OpenAI integration. If a provider call fails, the conversation identifies the local fallback.
 
 All 48 automated tests passed, including course mode selection, private credential setup, provider isolation, request shape and response validation on a simulated HTTP transport. Ruff passed. The Mac reached Cornell's model directory, which returned HTTP 401 to an anonymous request. A successful generation with a course-issued credential remains to be demonstrated.
+
+### Private Codespace connection
+
+Version 0.3.1 supports a course-issued key already configured for the student's Codespace. The Mac keeps the Codespace name in local application settings. The GitHub CLI forwards a private loopback port. The remote helper uses the injected credential for Cornell's GPT-4o, and the Mac checks the structured reply and validates each schedule edit locally.
+
+On December 2, 2026, the Mac's running API used 72 Cornell SP27 INFO offerings from the dated roster cache. With Cornell mode selected, a Chinese request for 12–15 credits and a mandatory free Friday produced the correct credit range and an all-day Friday block. The initial timetable included INFO 1340, 2770, 3200 and 3561. The test previewed and confirmed INFO 3561 → INFO 6120. Both schedules had 12 credits and no Friday meetings. GitHub reported the inference port as private. All 60 automated tests and Ruff passed. This test covered the live Cornell intake and local schedule-edit APIs. Team code review and formal Build and Test are pending.

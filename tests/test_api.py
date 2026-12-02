@@ -75,6 +75,7 @@ def test_superseded_preview_is_stale():
 def test_cornell_and_personal_openai_credentials_are_independent(monkeypatch):
     from coursecompass.api import main
 
+    monkeypatch.setenv("COURSECOMPASS_CORNELL_CODESPACE", "")
     monkeypatch.setenv("OPENAI_API_KEY", "personal-test-only")
     monkeypatch.setenv("COURSECOMPASS_ENABLE_LIVE_MODEL", "1")
     monkeypatch.setattr(main, "load_course_key", lambda: None)

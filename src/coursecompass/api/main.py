@@ -9,13 +9,13 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from coursecompass.agent import intake
+from coursecompass.agent import codespace, intake
 from coursecompass.agent.cornell import load_course_key
 from coursecompass.data import catalog, store
 from coursecompass.domain import Course, Profile, Schedule, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.3.0")
+app = FastAPI(title="CourseCompass", version="0.3.1")
 PREFIX = "/api/v1"
 
 
@@ -158,8 +158,15 @@ def terms():
 
 @app.post(PREFIX + "/sessions", response_model=View)
 def new_session(req: Start):
-    if req.model_mode == "cornell" and not load_course_key():
-        raise HTTPException(422, "请先双击 Connect-Cornell.command，在本机配置 Cornell 课程密钥，然后重试。")
+    if req.model_mode == "cornell":
+        try:
+            name = codespace.configured_name()
+            if name:
+                codespace.gh_executable()
+            elif not load_course_key():
+                raise HTTPException(422, "请先双击 Connect-Cornell.command，在本机配置 Cornell 课程密钥，然后重试。")
+        except ValueError as exc:
+            raise HTTPException(422, "请检查已选择的 Codespace 名称和本机 GitHub CLI。") from exc
     if req.model_mode == "live" and not (
         os.getenv("COURSECOMPASS_ENABLE_LIVE_MODEL") == "1" and os.getenv("OPENAI_API_KEY")
     ):

@@ -134,7 +134,7 @@ def source_controls(view):
         )
         if model == "cornell":
             st.caption(
-                "首次使用请双击项目里的 Connect-Cornell.command，在终端输入课程密钥。"
+                "可使用已连接的课程 Codespace，或双击 Connect-Cornell.command 在本机配置课程密钥。"
                 "开始新规划后，选课消息将通过 Cornell 网关发送给 GPT-4o。"
             )
         elif model == "live":
