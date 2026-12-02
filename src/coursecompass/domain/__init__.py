@@ -83,6 +83,11 @@ class Snapshot(Record):
 
 
 class Profile(Record):
+    major: str | None = Field(default=None, max_length=100)
+    degree_level: Literal["undergraduate", "masters", "doctoral"] | None = None
+    degree_program: str | None = Field(default=None, max_length=100)
+    college: str | None = Field(default=None, max_length=100)
+    campus: str | None = Field(default=None, max_length=100)
     term: str = "DEMO"
     min_credits: Credit | None = None
     max_credits: Credit | None = None

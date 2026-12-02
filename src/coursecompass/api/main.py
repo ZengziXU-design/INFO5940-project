@@ -1,5 +1,6 @@
 """Local session authority. Only this service can commit a checked timetable."""
 
+import re
 from dataclasses import dataclass, field
 from threading import RLock
 from typing import Annotated, Literal
@@ -8,13 +9,13 @@ from uuid import uuid4
 from fastapi import FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 
-from coursecompass.agent import codespace, intake, subject_intent
+from coursecompass.agent import academic, codespace, intake, subject_intent
 from coursecompass.agent.cornell import load_course_key
-from coursecompass.data import catalog, store
+from coursecompass.data import catalog, program_requirements, store
 from coursecompass.domain import Course, Profile, Schedule, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.7.0")
+app = FastAPI(title="CourseCompass", version="0.8.0")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)
@@ -52,7 +53,9 @@ class SelectScope(Mutation):
 
 class Utterance(Mutation):
     profile: Profile | None = None
-    message: str = Field(min_length=1, max_length=4000)
+    message: str = Field(min_length=1, max_length=3000)
+    language: Literal["en", "zh", "es"] = "en"
+    reference_only: bool = False
 
 
 class ConfirmProfile(Mutation):
@@ -63,6 +66,21 @@ class Edit(Mutation):
     course_id: str
     package_id: str | None = None
     outgoing_id: str | None = None
+
+
+class ProgramSource(Payload):
+    title: str
+    url: str
+
+
+class ProgramAdvice(Payload):
+    text: str
+    sources: list[ProgramSource]
+    status: Literal["verified", "clarify", "partial", "unavailable"]
+    as_of: str | None = None
+    basis: Literal["reviewed", "live", "cached"] | None = None
+    directory_origin: Literal["live", "cached", "unavailable"] | None = None
+    directory_as_of: str | None = None
 
 
 class View(Payload):
@@ -82,6 +100,7 @@ class View(Payload):
     source_mode: str
     model_mode: str
     subjects: list[str]
+    program_advice: ProgramAdvice | None = None
 
 
 class Detail(Payload):
@@ -108,6 +127,8 @@ class Session:
     alternatives: list = field(default_factory=list)
     pending: dict | None = None
     previous: Schedule | None = None
+    program_advice: ProgramAdvice | None = None
+    lookup_query: str | None = None
     lock: RLock = field(default_factory=RLock)
 
     def view(self):
@@ -130,6 +151,7 @@ class Session:
                 "source_mode",
                 "model_mode",
                 "subjects",
+                "program_advice",
             )
         }
 
@@ -277,6 +299,8 @@ def new_session(req: Start, openai_key: OpenAIKeyHeader = None):
 
 
 def apply_scope(session, snapshot, subjects):
+    if snapshot.term != session.snapshot.term:
+        session.lookup_query, session.program_advice = None, None
     session.snapshot, session.subjects = snapshot, subjects
     session.profile = session.profile.model_copy(update={"term": snapshot.term})
     session.draft = session.draft.model_copy(update={"term": snapshot.term})
@@ -310,47 +334,97 @@ def read_session(session_id: str):
         return s.view()
 
 
+def parse_preferences(message, draft, question, snapshot, model_mode, personal_only, openai_key):
+    try:
+        key = personal_openai_key(model_mode, openai_key, personal_only=personal_only)
+        updated, question, reply = intake.interpret(message, draft, question, model_mode, snapshot, key)
+        return Profile.model_validate(updated.model_dump() if isinstance(updated, Profile) else updated), question, reply
+    except intake.ProviderUnavailable as exc:
+        raise HTTPException(503, str(exc)) from None
+    except HTTPException:
+        raise
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(422, "Could not interpret that request. Try a shorter message or edit the profile fields.") from exc
+
+
+def stated_planning_requests(message):
+    """Separate a student's own instructions from the credit policy they are asking about."""
+    clauses = re.split(r"(?<=[.!?])\s+|(?<=[。！？;；])|[,，]\s*(?=I |my |我|quiero|mi )", message, flags=re.IGNORECASE)
+    return " ".join(
+        clause.strip() for clause in clauses
+        if re.match(r"(?:i (?:want|need|prefer|plan)\b|i['’]d like|my (?:goal|target)\b|我(?:想修|想选|计划|希望|要修|打算)|"
+                    r"quiero |(?:mi meta|mi objetivo) )", clause.strip(), re.IGNORECASE)
+        and not re.search(r"[?？]|\b(?:whether|if|know|check|find out)\b|是否|如果|查询|知道", clause, re.IGNORECASE)
+        and not program_requirements.asks_about_requirements(clause)
+    )
+
+
+LOCAL_BACKGROUND_REPLY = "Academic background updated locally. Other preferences in this message may need review."
+
+
 @app.post(PREFIX + "/preferences/parse", response_model=View)
 def parse(req: Utterance, openai_key: OpenAIKeyHeader = None):
     s = session_for(req.session_id)
+    message = req.message.strip()
+    if not message:
+        raise HTTPException(422, "Enter a planning message.")
     with s.lock:
         s.guard(req.revision)
-        model_mode = s.model_mode
-        key = personal_openai_key(model_mode, openai_key, personal_only=s.personal_key_only)
+        model_mode, personal_only = s.model_mode, s.personal_key_only
         base = req.profile or s.draft
         if base.term != s.snapshot.term:
             raise HTTPException(422, "The requirements and selected term must agree.")
         draft, question, snapshot = base.model_copy(deep=True), s.question, s.snapshot
         original_subjects = list(s.subjects)
         live = s.source_mode == "live"
-    selection, scope_names = original_subjects, set()
-    if live:
+        pending_lookup = s.lookup_query
+
+    followup = pending_lookup and program_requirements.is_lookup_followup(message)
+    query = (pending_lookup + "\n" + message)[-6000:] if followup else message
+    background = academic.extract_background(message, draft)
+    selection = original_subjects
+    advice = next_query = None
+    if followup or program_requirements.asks_about_requirements(message):
+        # Looking up a policy is independent of both the model and the student's credit target.
+        advice = ProgramAdvice.model_validate(program_requirements.lookup_requirements(query, background, req.language))
+        updated, reply = background, ""
+        personal_request = stated_planning_requests(message)
+        if personal_request:
+            # Run only the separately stated planning clauses through the local parser.
+            # The official rule and numbers inside the question must never become a target.
+            updated, question, _ = intake.interpret(personal_request, background, question, "mock", snapshot)
+        if advice.status == "clarify":
+            next_query = query
+    elif req.reference_only:
+        if background == draft:
+            raise HTTPException(503, "AI_CONNECTION_REQUIRED")
+        updated, reply = background, LOCAL_BACKGROUND_REPLY
+    else:
+        scope_names = set()
+        if live:
+            try:
+                selection, scope_names = subject_intent.requested_subjects(message, original_subjects, snapshot.term)
+            except subject_intent.SubjectError as exc:
+                raise HTTPException(503 if str(exc) == "SUBJECT_DIRECTORY_UNAVAILABLE" else 422, str(exc)) from None
+            if selection != original_subjects:
+                snapshot = load_roster(snapshot.term, selection)
         try:
-            selection, scope_names = subject_intent.requested_subjects(req.message, original_subjects, snapshot.term)
-        except subject_intent.SubjectError as exc:
-            raise HTTPException(503 if str(exc) == "SUBJECT_DIRECTORY_UNAVAILABLE" else 422, str(exc)) from None
-        if selection != original_subjects:
-            snapshot = load_roster(snapshot.term, selection)
-    try:
-        updated, question, reply = intake.interpret(
-            req.message.strip(), draft, question, model_mode, snapshot, key
-        )
-        updated = Profile.model_validate(updated.model_dump() if isinstance(updated, Profile) else updated)
+            updated, question, reply = parse_preferences(message, draft, question, snapshot, model_mode, personal_only, openai_key)
+        except HTTPException as exc:
+            if background == draft or (exc.status_code != 503 and exc.detail != "OPENAI_KEY_REQUIRED"):
+                raise
+            updated, selection, reply = background, original_subjects, LOCAL_BACKGROUND_REPLY
         if scope_names:
             updated.interests = [
                 topic for topic in updated.interests if topic in draft.interests or topic.strip().casefold() not in scope_names
             ]
-    except intake.ProviderUnavailable as exc:
-        raise HTTPException(503, str(exc)) from None
-    except Exception as exc:
-        raise HTTPException(
-            422, "Could not interpret that request. Try a shorter message or edit the profile fields."
-        ) from exc
+
     with s.lock:
         s.guard(req.revision)
         if selection != original_subjects and not reply.startswith("Local privacy check:"):
             apply_scope(s, snapshot, selection)
         s.draft, s.question, s.message = updated, question, reply
+        s.program_advice, s.lookup_query = advice, next_query
         s.pending = None
         s.revision += 1
         return s.view()

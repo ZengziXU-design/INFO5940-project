@@ -56,3 +56,38 @@ def test_chat_shows_model_once_and_escapes_user_and_assistant_text(monkeypatch):
     assert rendered.count(CORNELL) == 1  # in the user's own message
     assert "&lt;img src=x&gt;" in rendered and "&lt;script&gt;ask&lt;/script&gt;" in rendered
     assert "<script>" not in rendered
+
+
+def test_official_guidance_replies_have_escaped_sources_and_independent_turns(monkeypatch):
+    monkeypatch.setattr(app, "locale", lambda: "en")
+    advice = {"status": "verified", "text": "See the minimum.", "as_of": "2026-12-02",
+              "sources": [{"title": "Policy <page>", "url": "https://courses.cornell.edu/policies/"},
+                          {"title": "External", "url": "https://cornell.edu.evil.example/path"},
+                          {"title": "Untrusted", "url": "https://cornell.edu@elsewhere.org/"}]}
+    history = [("user", f"Earlier question {i}") for i in range(6)]
+    history += [("user", "How many credits?"), ("assistant", {"feedback": "", "program_advice": advice})]
+    state = {"model_picker": "cornell", "cornell_status": {"ready": True}}
+    monkeypatch.setattr(app.st, "session_state", Mock(history=history, get=state.get))
+    markup = []
+    monkeypatch.setattr(app.st, "html", markup.append)
+    monkeypatch.setattr(app.st, "chat_input", lambda *a, **kw: None)
+    app.chat({"model_mode": "cornell", "source_mode": "live"})
+    rendered = "".join(markup)
+    assert rendered.count(advice["text"]) == 1 and "Earlier question 0" in rendered and "<details>" in rendered
+    assert 'href="https://courses.cornell.edu/policies/"' in rendered and "Policy &lt;page&gt;" in rendered
+    assert "Source date: 2026-12-02" in rendered and "evil.example" not in rendered and "elsewhere" not in rendered
+
+
+@pytest.mark.parametrize(("basis", "origin", "status", "expected"), [
+    ("reviewed", "live", "verified", "Reviewed Cornell policy · Source date: 2026-11-01"),
+    ("live", "cached", "partial", "Live Cornell catalog · Source date: 2026-11-01"),
+    ("cached", "live", "partial", "Cached Cornell catalog · Source date: 2026-11-01"),
+    ("reviewed", "cached", "clarify", "More program details needed · Cached program directory · Source date: 2026-12-02"),
+    ("reviewed", "unavailable", "unavailable", "Program requirements unverified · Program directory unavailable"),
+])
+def test_program_provenance_describes_the_rule_separately_from_discovery(monkeypatch, basis, origin, status, expected):
+    monkeypatch.setattr(app, "locale", lambda: "en")
+    html = app.program_source_links({"sources": [], "as_of": "2026-11-01", "status": status,
+                                     "basis": basis, "directory_origin": origin,
+                                     "directory_as_of": None if origin == "unavailable" else "2026-12-02"})
+    assert f"<small>{expected}</small>" in html

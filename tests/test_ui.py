@@ -201,6 +201,19 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
     view = at.session_state["view"]
     assert view["schedule"]["credits"] == "12"
     assert {p["course_id"] for p in view["schedule"]["picks"]} == {"DEMO 101", "DEMO 210", "DEMO 240"}
+    saved_history = list(at.session_state["history"])
+    revision = view["revision"]
+    at.button(key="back_to_conversation").click().run()
+    assert at.chat_input and at.session_state["history"] == saved_history
+    assert at.session_state["view"]["revision"] == revision
+    at.text_input(key=f"profile_{view['session_id']}_{revision}_major").set_value("Information Science").run()
+    at.button(key="show_current_timetable").click().run()
+    assert not at.chat_input and at.session_state["view"]["schedule"] == view["schedule"]
+    at.button(key="back_to_conversation").click().run()
+    assert at.text_input(key=f"profile_{view['session_id']}_{revision}_major").value == "Information Science"
+    at.button(key="confirm_profile").click().run()
+    assert not at.exception and at.button(key="back_to_conversation")
+    assert at.session_state["view"]["profile"]["major"] == "Information Science"
     for label in ("预览指定调整", "取消调整", "预览指定调整", "确认调整"):
         next(b for b in at.button if b.label == label).click().run(timeout=10)
         assert not at.exception

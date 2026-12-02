@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pypdf import PdfReader
 
 from coursecompass.agent import codespace
+from coursecompass.agent.academic import extract_background
 from coursecompass.agent.cornell import COURSE_MODEL, GATEWAY_URL, load_course_key
 from coursecompass.domain import Course, Profile, Snapshot
 
@@ -412,13 +413,13 @@ def interpret(
                 "Local privacy check: enter only completed course IDs in the requirements editor.",
             )
         try:
-            draft, question, response = _hosted(message, profile, pending, snapshot, model_mode, personal_key)
+            draft, question, response = _hosted(message, extract_background(message, profile), pending, snapshot, model_mode, personal_key)
             return draft, question, f"{HOSTED_LABELS[model_mode]} · {response}"
         except (OpenAIError, ValueError, KeyError, IndexError) as exc:
             raise ProviderUnavailable(model_mode, exc) from None
     label = "Local demo parser"
     try:
-        draft, question, response = _local(message, profile, pending, snapshot)
+        draft, question, response = _local(message, extract_background(message, profile), pending, snapshot)
     except ValidationError:
         return (
             profile,

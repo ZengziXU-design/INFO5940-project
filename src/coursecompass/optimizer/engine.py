@@ -2,11 +2,12 @@
 
 from decimal import Decimal
 from itertools import combinations, islice, zip_longest
+from time import monotonic
 
 from ortools.sat.python import cp_model
 
 from coursecompass.domain import Course, Meeting, Package, Pick, Profile, Schedule, Snapshot
-from coursecompass.scoring.ranking import assess, normalized_weights
+from coursecompass.scoring.ranking import assess, level_penalty, normalized_weights
 
 MAX_PACKAGES = 90
 SEARCH_SECONDS = 3.0
@@ -157,7 +158,8 @@ def recommend(
         if pin not in by_id:
             status = "infeasible" if snapshot.complete else "incomplete"
             return None, status, f"Pinned course {pin} is absent from this term snapshot."
-    for course in sorted(snapshot.courses, key=lambda c: (c.id not in profile.pins, c.id)):
+    by_priority = sorted(snapshot.courses, key=lambda c: (c.id not in profile.pins, level_penalty(profile.degree_level, c.id), c.id))
+    for course in by_priority:
         issues = []
         valid = []
         for package in sorted(course.packages, key=lambda p: p.id):
@@ -221,6 +223,8 @@ def recommend(
     if profile.max_credits is not None:
         model.add(total <= int(profile.max_credits * scale))
 
+    penalties = {course.id: level_penalty(profile.degree_level, course.id) for course, _ in options}
+
     class BestVerified(cp_model.CpSolverSolutionCallback):
         def __init__(self):
             super().__init__()
@@ -231,8 +235,12 @@ def recommend(
 
         def on_solution_callback(self):
             selected = [o for o, v in zip(options, variables) if self.value(v)]
+            self.consider(selected)
+
+        def consider(self, selected):
             result = assess(profile, selected)
             key = (
+                sum(penalties[c.id] for c, _ in selected),
                 -(result.score if result.score is not None else -1),
                 -result.coverage,
                 tuple(sorted((c.id, p.id) for c, p in selected)),
@@ -241,14 +249,28 @@ def recommend(
             if self.key is None or key < self.key:
                 picks = [_pick(profile, c, p) for c, p in selected]
                 if not validate(profile, snapshot, picks):
-                    self.best, self.key, self.scored = _schedule(picks), key, result.score is not None
+                    self.best, self.key = _schedule(picks), key
+                    self.scored = result.score is not None or bool(profile.degree_level)
 
     solver = cp_model.CpSolver()
-    solver.parameters.enumerate_all_solutions = True
     solver.parameters.num_search_workers = 1
     solver.parameters.random_seed = 0
-    solver.parameters.max_time_in_seconds = max(0.0, SEARCH_SECONDS if seconds is None else seconds)
+    budget = max(0.0, SEARCH_SECONDS if seconds is None else seconds)
+    deadline = monotonic() + budget
     callback = BestVerified()
+    if any(penalties.values()):
+        # Seed the bounded enumeration with a feasible week containing the fewest
+        # level mismatches. Otherwise early search can visit junior courses only.
+        distance = sum(penalties[c.id] * bit for (c, _), bit in zip(options, variables))
+        model.minimize(distance)
+        solver.parameters.max_time_in_seconds = min(.5, budget / 3)
+        if solver.solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            selected = [o for o, bit in zip(options, variables) if solver.value(bit)]
+            callback.consider(selected)
+            model.add(distance <= sum(penalties[c.id] for c, _ in selected))
+        model.clear_objective()
+    solver.parameters.enumerate_all_solutions = True
+    solver.parameters.max_time_in_seconds = max(0.0, deadline - monotonic())
     status = solver.solve(model, callback)
     limited = truncated or status not in (cp_model.OPTIMAL, cp_model.INFEASIBLE)
     if callback.best is not None:
@@ -381,9 +403,10 @@ def preview_edit(
 ACTION_ORDER = {"add": 0, "swap": 0, "choose": 1, "blocked": 2}
 
 
-def _card_key(card):
+def _card_key(card, degree_level=None):
     return (
         ACTION_ORDER[card["action"]],
+        level_penalty(degree_level, card["course_id"]),
         -(card["score"] if card["score"] is not None else -1),
         -card["coverage"],
         card["course_id"],
@@ -432,4 +455,4 @@ def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> li
                     "dimensions": {},
                 }
             )
-    return sorted(cards, key=_card_key)
+    return sorted(cards, key=lambda card: _card_key(card, profile.degree_level))

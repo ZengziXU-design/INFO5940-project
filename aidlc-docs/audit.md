@@ -651,3 +651,13 @@ The student requested automatically populated terms, immediate application of se
 **User input**: 嗯，我觉得就是这个院士这个东西也甚至不能给他增加预设。他也不需要预设是一个info或者是什么其他的专业。他可能也是会作为一个需求确认的信息才对吧？你觉得呢？然后同时我觉得你可以优化一下整体的一个前端，让它更美观一点
 
 Treat subject scope as a planning requirement and redesign the planner hierarchy. This is a revision during U01 review.
+
+---
+
+## U01 Code Generation review — academic background, credit references and navigation
+
+**Timestamp**: 2026-12-02T23:43:12+00:00
+
+**User input**: 我发现我在Chat里面提到我是某个专业的学生，它并不会在右边的需求中更新 从我发现只要我点到了点到了这个生成课表这个按钮之后，我就配不到上个页面了然后是我发现你默认采取的是中文，默认应该是英文然后主要是这些问题吧其次是无法在 chat中让它去搜寻某一个项目方向它的一个学期的修学分需求。比如说我提到我是某个专业的这个本科学生，它就会去选一些本科的课程。或者说我是某一个专业的硕士学生，它就去选一些硕士课程。这个是达不到的。可能这是没法联网导致的，但可能这是一个限制吧你可以看一下有什么其他可以优化的地方吗？这是我看到的一些不足
+
+The student requested a visible academic profile, degree-aware course selection, a way to revisit the planning conversation and sourced information on semester requirements. The previous local link specifically selected Chinese. This review requests an English entry link.

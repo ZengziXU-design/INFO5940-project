@@ -41,3 +41,9 @@ Load published semesters in the term picker and apply roster changes to the curr
 
 - [x] Open a live planning session with empty subjects and credits, support chat and manual subject selection, and retain explicit term and subject bookmarks.
 - [x] Review the conversation, requirements and weekly timetable layouts at desktop and mobile widths, then exercise selection and clearing against the running app.
+
+### Academic background, catalog questions and return navigation
+
+- [x] Capture explicit major and degree in chat and the editor; use the degree level in course selection and explain the limits of number-based ranking.
+- [x] Answer credit questions using attributable Cornell sources, including ambiguities, historical coverage and unavailable evidence. Keep the student's credit target and subject choices explicit.
+- [x] Verify English entry and navigation between intake, an existing timetable and regeneration on the prepared Mac.

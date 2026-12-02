@@ -25,6 +25,26 @@ def normalized_weights(weights: dict[str, float]) -> dict[str, float]:
     return {key: weights.get(key, 0) / total for key in DIMENSIONS}
 
 
+def level_penalty(degree_level: str | None, course_id: str) -> int:
+    """Prefer courses at the student's level. Course numbering does not grant permission."""
+    if not degree_level:
+        return 0
+    suffix = re.search(r"(?:^|\s)(\d{4})[A-Z]?$", course_id)
+    if not suffix:
+        return 1
+    number = int(suffix[1])
+    # Cornell Registrar, University Catalog / General Information / Course Numbering.
+    # 5000s also serve some advanced five-year undergraduates. The matching is soft.
+    if 1100 <= number < 5000:
+        return 0 if degree_level == "undergraduate" else 2
+    if 5000 <= number < 8000:
+        return 0 if degree_level in {"masters", "doctoral"} else 2
+    if 8000 <= number < 10000:
+        research_level = "masters" if number < 9000 else "doctoral"
+        return 0 if degree_level == research_level else 2
+    return 3
+
+
 def topic_fit(course: Course, targets: list[str]) -> float | None:
     def words(text):
         return set(re.findall(r"\w+", text.casefold()))

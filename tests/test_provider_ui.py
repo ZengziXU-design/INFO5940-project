@@ -66,11 +66,11 @@ def planning_screen(monkeypatch):
 
 def test_personal_key_controls_switch_current_plan_and_forget(monkeypatch):
     page, calls = planning_screen(monkeypatch)
-    assert not page.exception and page.chat_input[0].disabled
+    assert not page.exception and not page.chat_input[0].disabled
     assert page.radio(key="model_picker").options == ["Course-provided GPT-4o", "Use my OpenAI key"]
     page.session_state["history"] = [("user", "Keep my original plan")]
     page.radio(key="model_picker").set_value("live").run()
-    assert page.chat_input[0].disabled
+    assert not page.chat_input[0].disabled
     assert not any(path == "/sessions/model" for path, _ in calls)
     page.text_input(key="openai_key_entry").set_value(TEST_KEY)
     next(b for b in page.button if b.label == "Use this key for this session").click().run()
@@ -84,7 +84,7 @@ def test_personal_key_controls_switch_current_plan_and_forget(monkeypatch):
     assert any("did not accept this key" in err.value and TEST_KEY not in err.value for err in page.error)
     assert page.session_state["history"] == [("user", "Keep my original plan")]
     page.button(key="forget_openai_key").click().run()
-    assert not page.exception and page.chat_input[0].disabled
+    assert not page.exception and not page.chat_input[0].disabled
     assert page.session_state["model_picker"] == page.session_state["view"]["model_mode"] == "cornell"
     assert calls[-1] == ("/sessions/model", None)
     assert "personal_openai_key" not in page.session_state
@@ -108,6 +108,9 @@ def test_browser_key_is_scoped_to_direct_model_operations_on_loopback(monkeypatc
     with pytest.raises(httpx.RequestError):
         app.api("POST", "/preferences/parse", json={"message": "hi"})
     assert client.request.call_count == 4
+    monkeypatch.setattr(app, "API", "http://127.0.0.1:8000/api/v1")
+    app.api("POST", "/preferences/parse", json={"message": "Program credits?", "reference_only": True})
+    assert "headers" not in client.request.call_args.kwargs
     state["view"]["model_mode"] = "cornell"
     app.api("POST", "/preferences/parse", json={"message": "hi"})
     assert "headers" not in client.request.call_args.kwargs

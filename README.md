@@ -30,6 +30,14 @@ The first installation and first load of a Cornell roster need a network connect
 
 The team recorded the course data, browser interaction and test results in the [validation record](aidlc-docs/construction/u01/code/code-summary.md).
 
+### Plan with your academic background
+
+A plain local URL opens in English. Language-specific links such as `?lang=zh` reopen the requested language. Tell the assistant your major and degree level, for example “I’m a Computer Science undergraduate,” or enter them in the requirements editor. Review your background on the right and select subjects for this search. Where Cornell offers a matching subject, the panel provides a shortcut. Recommendations favor courses at the declared level using the [Cornell course numbering guide](https://catalog.cornell.edu/general-information/course-numbering/). Prerequisites, time conflicts and explicit course selections still apply.
+
+Ask “What is the semester credit requirement for my program?” or use the credit lookup in the panel. Specify the exact degree and campus when the assistant asks for clarification. The response identifies its official sources, distinguishes term enrollment from credits for the degree, and reports when it cannot verify a rule. Set your personal target separately. Reference lookup and manual planning can operate independently of the AI gateway.
+
+After generating a timetable, use **Back to conversation and preferences** to revise your inputs or ask a follow-up. Return to the current timetable to continue adjusting it, or confirm the edited requirements to generate a new recommendation.
+
 ### Cornell data and hosted inference
 
 CourseCompass uses Cornell’s published Class Roster. Choose a term in settings. Under planning requirements, search by name or code for up to four subjects. You can also tell the assistant which subjects to search, for example “Show me CS and INFO courses.” A major or a broad interest can inform recommendations without narrowing the search to one department. An empty selection keeps the conversation and requirements available. Choose at least one subject and enter a credit target to generate a timetable. Subject changes update the roster and the page URL automatically. Your conversation and planning requirements carry over. Generate a new timetable for the new scope. The roster summary links to the corresponding Cornell page. The page identifies the source and date of cached records. Unresolved prerequisites and meeting times are flagged. The course detail pane identifies missing review, workload or difficulty evidence.
