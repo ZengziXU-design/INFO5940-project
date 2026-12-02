@@ -15,7 +15,7 @@ from coursecompass.data import catalog, store
 from coursecompass.domain import Course, Profile, Schedule, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.3.1")
+app = FastAPI(title="CourseCompass", version="0.4.0")
 PREFIX = "/api/v1"
 
 
@@ -33,6 +33,10 @@ class Start(Payload):
 class Mutation(Payload):
     session_id: str
     revision: int = Field(ge=0)
+
+
+class SelectModel(Mutation):
+    model_mode: Literal["mock", "live", "cornell"]
 
 
 class Utterance(Mutation):
@@ -148,6 +152,36 @@ def require_active(session):
         raise HTTPException(409, "Generate a verified timetable first.")
 
 
+def cornell_status(reconnect=False):
+    try:
+        name = codespace.configured_name()
+    except ValueError:
+        return {"configured": True, "ready": False, "transport": "codespace", "reason": "invalid_config"}
+    if not name:
+        configured = bool(load_course_key())
+        return {
+            "configured": configured, "ready": configured, "transport": "direct" if configured else "none",
+            "reason": "key_configured" if configured else "not_configured",
+        }
+    reason = codespace.forwarder.reconnect(name) if reconnect else codespace.tunnel_status(name)
+    if reason == "tunnel_down":
+        try:
+            codespace.gh_executable()
+        except ValueError:
+            reason = "missing_cli"
+    return {"configured": True, "ready": reason == "connected", "transport": "codespace", "reason": reason}
+
+
+@app.get(PREFIX + "/capabilities")
+def capabilities():
+    return {"cornell": cornell_status()}
+
+
+@app.post(PREFIX + "/capabilities/cornell/reconnect")
+def reconnect_cornell(req: Payload):
+    return {"cornell": cornell_status(reconnect=True)}
+
+
 @app.get(PREFIX + "/terms")
 def terms():
     try:
@@ -156,9 +190,8 @@ def terms():
         raise HTTPException(503, "Cornell terms are unavailable. Retry or start the labeled demo.") from exc
 
 
-@app.post(PREFIX + "/sessions", response_model=View)
-def new_session(req: Start):
-    if req.model_mode == "cornell":
+def check_model_config(model_mode):
+    if model_mode == "cornell":
         try:
             name = codespace.configured_name()
             if name:
@@ -167,13 +200,33 @@ def new_session(req: Start):
                 raise HTTPException(422, "请先双击 Connect-Cornell.command，在本机配置 Cornell 课程密钥，然后重试。")
         except ValueError as exc:
             raise HTTPException(422, "请检查已选择的 Codespace 名称和本机 GitHub CLI。") from exc
-    if req.model_mode == "live" and not (
+    if model_mode == "live" and not (
         os.getenv("COURSECOMPASS_ENABLE_LIVE_MODEL") == "1" and os.getenv("OPENAI_API_KEY")
     ):
         raise HTTPException(
             422,
             "Hosted inference requires a local API key and explicit live-model permission. Choose the labeled offline mode to continue.",
         )
+
+
+@app.post(PREFIX + "/sessions/model", response_model=View)
+def select_model(req: SelectModel):
+    session = session_for(req.session_id)
+    check_model_config(req.model_mode)
+    if req.model_mode == "cornell" and not cornell_status()["ready"]:
+        raise HTTPException(503, "Cornell connection unavailable. Reconnect and try again.")
+    with session.lock:
+        session.guard(req.revision)
+        if session.model_mode != req.model_mode:
+            session.model_mode = req.model_mode
+            session.pending = None
+            session.revision += 1
+        return session.view()
+
+
+@app.post(PREFIX + "/sessions", response_model=View)
+def new_session(req: Start):
+    check_model_config(req.model_mode)
     try:
         snapshot = (
             catalog.load_demo() if req.source_mode == "demo" else catalog.load_live(req.term, req.subjects)

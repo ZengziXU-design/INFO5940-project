@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import math
+from functools import partial
 from html import escape
 from urllib.parse import urlsplit
 
 import streamlit as st
+
+from coursecompass.ui.board_i18n import LOCALES, explanation_lines, label, localize_reason, weekdays
 
 DAYS = ("一", "二", "三", "四", "五", "六", "日")
 COLORS = ("sage", "blue", "clay", "mauve", "olive")
@@ -67,6 +70,7 @@ button.try:hover {color:white;background:#842139}
 .facts summary {color:#284b62;font-size:14px;font-weight:650}
 .facts a {color:#16536e;text-underline-offset:2px}
 .facts ul {padding-left:18px}
+.facts .reason {white-space:pre-line}
 .facts .parallel {font-size:13px;color:var(--muted)}
 @container (max-width:890px){.board{grid-template-columns:minmax(202px,1fr) minmax(0,2fr)}.facts{grid-column:1/-1}.facts .body{max-height:420px}}
 @container (max-width:620px){.board{display:flex;flex-direction:column;gap:10px}.panel{width:100%}.week{order:-1}.candidate-results{max-height:300px}.facts .body{max-height:none}}
@@ -108,7 +112,9 @@ export default function({parentElement, data, setTriggerValue}) {
     const card = byId.get(id);
     const select = card?.querySelector('select');
     if (type === 'preview' && select && !select.value) {
+      select.setCustomValidity(select.dataset.required);
       select.reportValidity();
+      select.setCustomValidity('');
       select.focus();
       return;
     }
@@ -152,7 +158,7 @@ def time_label(minutes: int) -> str:
 
 def date_span(meeting):
     start, end = meeting.get("start_date"), meeting.get("end_date")
-    return f" · {start or '…'} 至 {end or '…'}" if start or end else ""
+    return f" · {start or '…'} – {end or '…'}" if start or end else ""
 
 
 def source_link(source) -> str:
@@ -174,6 +180,19 @@ def display_credits(value) -> str:
     return f"{value:g}" if isinstance(value, (float, int)) else str(value)
 
 
+def credit_label(value, locale):
+    display = display_credits(value)
+    try:
+        singular = float(display) == 1
+    except ValueError:
+        singular = False  # Section detail may specify a credit range.
+    return label(locale, "{n} credit" if singular else "{n} credits", n=display)
+
+
+def course_count(count, locale):
+    return label(locale, "{n} course" if count == 1 else "{n} courses", n=count)
+
+
 def package_for(course, package_id):
     return next((p for p in course.get("packages", []) if p["id"] == package_id), {})
 
@@ -185,7 +204,8 @@ def course_button(course_id, label, *, css="", action="detail", package_id="", t
     )
 
 
-def alternative_list(view, courses, selected):
+def alternative_list(view, courses, selected, locale):
+    t = partial(label, locale)
     cards = []
     for alt in view.get("alternatives", []):
         course_id = alt["course_id"]
@@ -196,22 +216,27 @@ def alternative_list(view, courses, selected):
         action = alt.get("action") or ("swap" if len(conflicts) == 1 else "add")
         editable = action != "blocked"
         classes = "card" + (" conflict" if conflicts else "") + (" blocked" if not editable else "")
-        label = f'<span class="code">{h(course_id)}</span><span class="name">{h(title)}</span>'
+        course_label = f'<span class="code">{h(course_id)}</span><span class="name">{h(title)}</span>'
         status = (
-            f'<p class="status conflicttext">时间冲突 · {h("、".join(conflicts))}</p>' if conflicts else ""
+            f'<p class="status conflicttext">{h(t("Time conflict · {courses}", courses=", ".join(conflicts)))}</p>'
+            if conflicts
+            else ""
         )
         choose = ""
         if action == "choose":
             options = "".join(f'<option value="{h(other)}">{h(other)}</option>' for other in outgoing)
             choose = (
-                f'<label class="field-label">换下哪门课<select required aria-label="{h(course_id)} 换下哪门课">'
-                f'<option value="">选择已排课程</option>{options}</select></label>'
+                f'<label class="field-label">{h(t("Course to replace"))}<select required '
+                f'aria-label="{h(t("Course to replace with {course}", course=course_id))}" '
+                f'data-required="{h(t("Select a scheduled course"))}">'
+                f'<option value="">{h(t("Select a scheduled course"))}</option>{options}</select></label>'
             )
         if action == "swap" and outgoing and not conflicts:
-            status = f'<p class="status">可替换 {h(outgoing[0])}</p>'
+            status = f'<p class="status">{h(t("Can replace {course}", course=outgoing[0]))}</p>'
         if action == "blocked":
-            status += f'<p class="status">暂不能调整。{h(alt.get("reason") or "查看课程详情。")}</p>'
-        button_text = "预览加入" if action == "add" else "预览换课"
+            reason = localize_reason(alt.get("reason") or "See course details.", locale)
+            status += f'<p class="status">{h(t("Change unavailable."))} {h(reason)}</p>'
+        button_text = h(t("Preview addition" if action == "add" else "Preview swap"))
         button = (
             course_button(course_id, button_text, css="try", action="preview", package_id=package)
             if editable
@@ -222,39 +247,50 @@ def alternative_list(view, courses, selected):
             f'data-id="{h(course_id)}" data-pkg="{h(package)}" data-editable="{str(editable).lower()}" '
             f'data-out="{h(outgoing[0] if action == "swap" and len(outgoing) == 1 else "")}" '
             f'data-search="{h((course_id + " " + title).lower())}">'
-            + course_button(course_id, label, css="open", tooltip="查看课程详情")
+            + course_button(course_id, course_label, css="open", tooltip=t("View course details"))
             + status
             + choose
             + button
             + "</article>"
         )
     controls = (
-        '<div class="candidate-controls"><input class="course-search" type="search" aria-label="搜索候补课程" '
-        'placeholder="搜索课程编号或名称"></div>'
+        f'<div class="candidate-controls"><input class="course-search" type="search" '
+        f'aria-label="{h(t("Search alternative courses"))}" placeholder="{h(t("Search by code or title"))}"></div>'
         if len(cards) > 5
         else ""
     )
-    empty = '<p class="empty matches-empty" hidden>没有匹配的候补课。试试另一个编号或名称。</p>'
+    empty = (
+        f'<p class="empty matches-empty" hidden>{h(t("No matches. Try another course code or title."))}</p>'
+    )
+    hint = t(
+        "Select a course to see its details. Drag it onto the timetable or use a preview button to try a change."
+    )
     return (
-        f'<aside class="panel candidates"><div class="panelhead"><h2>候补课程</h2><span class="meta">{len(cards)} 门</span></div>'
-        '<p class="hint">点击课程查看详情，拖入课表或点预览按钮试排。</p>'
+        f'<aside class="panel candidates"><div class="panelhead"><h2>{h(t("Alternative courses"))}</h2>'
+        f'<span class="meta">{h(course_count(len(cards), locale))}</span></div><p class="hint">{h(hint)}</p>'
         + controls
         + '<div class="candidate-results">'
-        + ("".join(cards) + empty if cards else '<p class="empty">当前没有其他推荐课程。</p>')
+        + (
+            "".join(cards) + empty
+            if cards
+            else f'<p class="empty">{h(t("No other recommended courses."))}</p>'
+        )
         + "</div></aside>"
     )
 
 
-def timetable(view, courses):
+def timetable(view, courses, locale):
+    t = partial(label, locale)
+    day_names = weekdays(locale)
     schedule = view.get("schedule") or {"picks": [], "credits": 0}
     meetings, untimed, legend = [], [], []
     pins = (view.get("profile") or {}).get("pins", [])
     for index, pick in enumerate(schedule["picks"]):
         ident = pick["course_id"]
         pkg = package_for(courses.get(ident, {}), pick["package_id"])
-        legend.append(course_button(ident, h(ident + (" · 固定" if ident in pins else ""))))
+        legend.append(course_button(ident, h(ident + (" · " + t("Pinned") if ident in pins else ""))))
         if not pkg.get("meetings") and "async" in str(pkg.get("timing", "")).lower():
-            untimed.append(course_button(ident, f"{h(ident)} · {h(display_credits(pick['credits']))} 学分"))
+            untimed.append(course_button(ident, f"{h(ident)} · {h(credit_label(pick['credits'], locale))}"))
         for meeting in pkg.get("meetings", []):
             for day in meeting["days"]:
                 meetings.append((day, meeting["start"], meeting["end"], ident, index, date_span(meeting)))
@@ -264,7 +300,7 @@ def timetable(view, courses):
     hours = max(1, last - first)
     height = max(340, hours * 54)
     header = '<div class="dow"></div>' + "".join(
-        f'<div class="dow">周{day}</div>' for day in DAYS[:day_count]
+        f'<div class="dow">{h(day)}</div>' for day in day_names[:day_count]
     )
     times = "".join(
         f'<span style="top:{(hr - first) / hours * 100:.2f}%">{hr}:00</span>' for hr in range(first, last)
@@ -286,7 +322,7 @@ def timetable(view, courses):
                 if len(overlap) > 1
                 else ""
             )
-            title = f"{ident} 周{DAYS[d]} {span_label}{dates}"
+            title = f"{ident} · {day_names[d]} {span_label}{dates}"
             blocks.append(
                 f'<button class="slot {COLORS[index % len(COLORS)]}" style="top:{top:.3f}%;height:{span:.3f}%;{lane}" '
                 f'data-action="detail" data-id="{h(ident)}" aria-label="{h(title)}" title="{h(title)}">'
@@ -294,12 +330,15 @@ def timetable(view, courses):
             )
         columns.append('<div class="day">' + "".join(blocks) + "</div>")
     return (
-        '<section class="panel week" aria-label="每周课表">'
-        f'<div class="panelhead"><h2>每周课表</h2><span class="meta">{h(display_credits(schedule["credits"]))} 学分 · {len(schedule["picks"])} 门</span></div>'
+        f'<section class="panel week" aria-label="{h(t("Weekly timetable"))}">'
+        f'<div class="panelhead"><h2>{h(t("Weekly timetable"))}</h2><span class="meta">'
+        f"{h(credit_label(schedule['credits'], locale))} · {h(course_count(len(schedule['picks']), locale))}</span></div>"
         f'<div class="calendar-scroll"><div class="cal" style="--days:{day_count};--height:{height}px;--hour:{height / hours:.2f}px">{header}'
         f'<div class="times">{times}</div>{"".join(columns)}</div></div>'
         + (
-            '<div class="untimed"><b>异步课程 · 无固定时间</b> ' + "".join(untimed) + "</div>"
+            f'<div class="untimed"><b>{h(t("Asynchronous · No fixed time"))}</b> '
+            + "".join(untimed)
+            + "</div>"
             if untimed
             else ""
         )
@@ -309,71 +348,112 @@ def timetable(view, courses):
     )
 
 
-def package_summary(package):
+def package_summary(package, locale):
+    t = partial(label, locale)
+    day_names = weekdays(locale)
     meetings = []
     for m in package.get("meetings", []):
-        days = "、".join("周" + DAYS[d] for d in m["days"])
+        days = ", ".join(day_names[d] for d in m["days"])
         meetings.append(f"{days} {time_label(m['start'])}–{time_label(m['end'])}{date_span(m)}")
     timing = package.get("timing")
     if timing == "tba":
-        meetings.append("有尚未确定的上课时间")
+        meetings.append(t("Some meeting times are still to be announced."))
     elif timing == "async" and not meetings:
-        meetings.append("明确异步，无固定上课时间")
+        meetings.append(t("Asynchronous with no fixed meeting time."))
     bounds = [display_credits(package.get(k)) for k in ("credit_min", "credit_max")]
     credit = bounds[0] if bounds[0] == bounds[1] else "–".join(bounds)
-    return f"<strong>{h(credit)} 学分</strong><ul>" + "".join(f"<li>{h(m)}</li>" for m in meetings) + "</ul>"
+    return (
+        f"<strong>{h(credit_label(credit, locale))}</strong><ul>"
+        + "".join(f"<li>{h(m)}</li>" for m in meetings)
+        + "</ul>"
+    )
 
 
-def course_details(course, reason, package_id=None, *, active=False):
-    panel = '<aside class="panel facts" aria-label="课程详情"><div class="panelhead"><h2>课程详情</h2></div>'
+def course_details(course, reason, package_id=None, *, active=False, locale="en"):
+    t = partial(label, locale)
+    heading = h(t("Course details"))
+    panel = (
+        f'<aside class="panel facts" aria-label="{heading}"><div class="panelhead"><h2>{heading}</h2></div>'
+    )
     if not course:
-        return panel + '<p class="hint">点课程编号查看授课时间与来源。</p></aside>'
+        return (
+            panel
+            + f'<p class="hint">{h(t("Select a course code to see meeting times and sources."))}</p></aside>'
+        )
     packages = course.get("packages") or []
     package = package_for(course, package_id) or (packages[0] if packages else None)
     others = [p for p in packages if package and p["id"] != package["id"]]
-    selected = ""
     if package:
-        heading = "课表中的教学班" if active else "推荐教学班" if package_id else "教学班示例"
-        selected = f'<section><h3>{heading}</h3><p class="parallel">{h(package["id"])}</p>{package_summary(package)}</section>'
+        heading = (
+            "Scheduled sections" if active else "Recommended sections" if package_id else "Example sections"
+        )
+        selected = (
+            f'<section><h3>{h(t(heading))}</h3><p class="parallel">{h(package["id"])}</p>'
+            + package_summary(package, locale)
+            + "</section>"
+        )
+    else:
+        selected = (
+            f"<section><h3>{h(t('Meeting times'))}</h3>"
+            f"<p>{h(t('No verified section combination is available.'))}</p></section>"
+        )
     if others:
-        selected += f"<details><summary>其他教学班组合（{len(others)}）</summary><ul>"
+        selected += (
+            f"<details><summary>{h(t('Other section combinations ({n})', n=len(others)))}</summary><ul>"
+        )
         selected += (
             "".join(
-                f'<li><span class="parallel">{h(p["id"])}</span>{package_summary(p)}</li>' for p in others
+                f'<li><span class="parallel">{h(p["id"])}</span>{package_summary(p, locale)}</li>'
+                for p in others
             )
             + "</ul></details>"
         )
-    if not package:
-        selected = "<section><h3>上课安排</h3><p>尚无可核实的教学班组合。</p></section>"
-    description = course.get("description") or "尚无课程简介。"
+    description = course.get("description")
+    if not description or description == "Official description unavailable.":
+        description = t("Course description unavailable.")
     if len(description) > 240:
-        desc = f"<details><summary>课程简介</summary><p>{h(description)}</p></details>"
+        desc = f"<details><summary>{h(t('Course description'))}</summary><p>{h(description)}</p></details>"
     else:
         desc = f"<p>{h(description)}</p>"
     evidence = course.get("evidence") or []
     items = "".join(
-        f"<li>{h(e.get('label') or '资料')} · {h(e.get('text'))} {source_link(e.get('source'))} {h(e.get('date') or '')}</li>"
+        f"<li>{h(localize_reason(e.get('label') or 'Source', locale))} · {h(e.get('text'))} "
+        f"{source_link(e.get('source'))} {h(e.get('date') or '')}</li>"
         for e in evidence
     )
     hours = course.get("workload_hours")
-    workload = f"课外投入估计：每周 {h(hours)} 小时。" if hours is not None else "每周课外投入暂无可靠数据。"
+    workload = (
+        t("Estimated out-of-class study: {n} hours per week.", n=hours)
+        if hours is not None
+        else t("No reliable estimate of weekly out-of-class study is available.")
+    )
     has_review = any(
         any(tag in e.get("label", "").lower() for tag in ("review", "rating", "评价")) for e in evidence
     )
-    review = "" if has_review else "<p>暂无可引用的教学或难度评价。</p>"
-    provenance = source_link(course.get("source")) or "暂无来源记录"
+    review = (
+        "" if has_review else f"<p>{h(t('No sourced reviews of teaching or difficulty are available.'))}</p>"
+    )
+    provenance = source_link(course.get("source")) or h(t("Source unavailable"))
+    instructor = course.get("instructor")
+    if not instructor or instructor == "Instructor unavailable":
+        instructor = t("To be announced")
     return (
         panel
         + '<div class="body">'
         + f'<span class="detail-code">{h(course["id"])}</span><div class="title">{h(course.get("title"))}</div>'
-        + f'<p class="parallel">教师 · {h(course.get("instructor") or "待公布")}</p>'
-        + f'<p class="parallel">课程来源 · {provenance}</p>'
+        + f'<p class="parallel">{h(t("Instructor"))} · {h(instructor)}</p>'
+        + f'<p class="parallel">{h(t("Course source"))} · {provenance}</p>'
         + selected
         + desc
-        + (f"<details><summary>推荐依据</summary><p>{h(reason)}</p></details>" if reason else "")
-        + f"<details><summary>评价与课外投入</summary><p>{workload}</p>{review}</details>"
         + (
-            f"<details><summary>参考资料（{len(evidence)}）</summary><ul>{items}</ul></details>"
+            f"<details><summary>{h(t('Why this course'))}</summary>"
+            f'<p class="reason">{h(explanation_lines(reason, locale))}</p></details>'
+            if reason
+            else ""
+        )
+        + f"<details><summary>{h(t('Reviews and workload'))}</summary><p>{h(workload)}</p>{review}</details>"
+        + (
+            f"<details><summary>{h(t('Sources ({n})', n=len(evidence)))}</summary><ul>{items}</ul></details>"
             if evidence
             else ""
         )
@@ -381,7 +461,8 @@ def course_details(course, reason, package_id=None, *, active=False):
     )
 
 
-def board_markup(view, selected, detail=None):
+def board_markup(view, selected, detail=None, locale="en"):
+    locale = locale if locale in LOCALES else "en"
     courses = {c["id"]: c for c in view["snapshot"]["courses"]}
     detail = detail or {}
     picked = (view.get("schedule") or {}).get("picks", [])
@@ -392,23 +473,27 @@ def board_markup(view, selected, detail=None):
             (c.get("package_id") for c in view.get("alternatives", []) if c["course_id"] == selected), None
         )
     return (
-        '<div class="board">'
-        + alternative_list(view, courses, selected)
-        + timetable(view, courses)
+        f'<div class="board" lang="{locale}">'
+        + alternative_list(view, courses, selected, locale)
+        + timetable(view, courses, locale)
         + course_details(
-            detail.get("course") or courses.get(selected), detail.get("reason"), pkg, active=active
+            detail.get("course") or courses.get(selected),
+            detail.get("reason"),
+            pkg,
+            active=active,
+            locale=locale,
         )
         + "</div>"
     )
 
 
-def show_board(view, selected, detail):
+def show_board(view, selected, detail, locale="en"):
     board = st.components.v2.component(
         "weekly_course_board", html='<div class="mount"></div>', css=CSS, js=JAVASCRIPT
     )
     result = board(
         data={
-            "markup": board_markup(view, selected, detail),
+            "markup": board_markup(view, selected, detail, locale),
             "revision": view["revision"],
             "session": view["session_id"],
         },

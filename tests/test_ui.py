@@ -46,7 +46,7 @@ def classroom_view():
 
 def test_board_has_matching_edit_and_inspection_targets():
     view = classroom_view()
-    html = board_markup(view, "DEMO 101")
+    html = board_markup(view, "DEMO 101", locale="zh")
     assert 'draggable="true"' in html
     assert 'data-action="preview" data-id="DEMO 315"' in html
     assert 'data-action="detail" data-id="DEMO 315"' in html
@@ -75,12 +75,44 @@ def test_explicit_async_credit_appears_without_inventing_meeting():
     pkg = course["packages"][0]
     pkg.update(timing="async", meetings=[])
     html = board_markup(view, course["id"])
-    assert "异步课程 · 无固定时间" in html
+    assert "Asynchronous · No fixed time" in html
     assert html.count('class="slot ') == 4
+
+
+def test_board_localizes_all_controls_but_retains_roster_evidence():
+    from string import Formatter
+
+    from coursecompass.ui.board_i18n import LOCALES, _catalog, localize_reason, weekdays
+
+    def fields(template):
+        return sorted(name for _, name, _, _ in Formatter().parse(template) if name is not None)
+
+    view = classroom_view()
+    course = view["snapshot"]["courses"][0]
+    # Catalog content is untrusted and should be displayed verbatim in every language.
+    course.update(description="Cornell source <original>", instructor="Professor Díaz")
+    alt = view["alternatives"][0]
+    alt.update(action="blocked", reason="Confirm prerequisite or repeat eligibility for DEMO 315.")
+    for locale in LOCALES:
+        messages = _catalog(locale)
+        assert messages.keys() == _catalog("en").keys()
+        for key, translated in messages.items():
+            assert translated and fields(key) == fields(translated), (locale, key)
+        html = board_markup(view, course["id"], locale=locale)
+        assert f'lang="{locale}"' in html and weekdays(locale)[4] in html
+        for key in ("Alternative courses", "Weekly timetable", "Course details", "Change unavailable."):
+            assert messages[key] in html
+        assert localize_reason(alt["reason"], locale) in html
+        assert "Cornell source &lt;original&gt;" in html and "Professor Díaz" in html
+    assert board_markup(view, course["id"]) == board_markup(view, course["id"], locale="en")
 
 
 def test_text_fields_support_chinese_delimiters_and_do_not_split_course_codes():
     assert app.words("info 1300，cs 1110; INFO 1300", True) == ["INFO 1300", "CS 1110"]
+
+
+def unconfigured():
+    return {"cornell": {"configured": False, "ready": False, "transport": "none", "reason": "not_configured"}}
 
 
 def test_streamlit_intake_screen_boots_and_renders_chat(monkeypatch):
@@ -90,14 +122,14 @@ def test_streamlit_intake_screen_boots_and_renders_chat(monkeypatch):
     monkeypatch.setattr("httpx.Client", lambda **kwargs: client)
     view = classroom_view()
     view["schedule"] = None
-    client.__enter__.return_value.request.return_value.json.return_value = view
+    client.__enter__.return_value.request.return_value.json.side_effect = [unconfigured(), view]
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     assert not at.exception
     requested = client.__enter__.return_value.request.call_args.kwargs["json"]
     assert requested == {"source_mode": "live", "model_mode": "mock", "term": "SP27", "subjects": ["INFO"]}
     assert at.title[0].value == "CourseCompass"
-    assert at.chat_input[0].placeholder == "输入选课需求或修改意见"
-    assert any(b.label == "确认需求并生成课表" for b in at.button)
+    assert at.chat_input[0].placeholder == "Describe your preferences or request a change"
+    assert any(b.label == "Confirm and generate timetable" for b in at.button)
 
 
 def test_classroom_buttons_use_real_session_service(monkeypatch):
@@ -107,6 +139,7 @@ def test_classroom_buttons_use_real_session_service(monkeypatch):
 
     from coursecompass.api.main import app as service
 
+    monkeypatch.setattr("coursecompass.api.main.cornell_status", lambda: unconfigured()["cornell"])
     client = TestClient(service)
 
     def recorded_roster(term, subjects):
@@ -117,7 +150,8 @@ def test_classroom_buttons_use_real_session_service(monkeypatch):
     monkeypatch.setattr("httpx.Client", lambda **kwargs: nullcontext(client))
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     assert at.session_state["view"]["source_mode"] == "live"
-    next(r for r in at.radio if r.label == "课程来源").set_value("离线课堂示例").run()
+    at.selectbox(key="language").set_value("zh").run()
+    at.radio(key="source_picker").set_value("demo").run()
     assert at.session_state["view"]["source_mode"] == "live"
     next(b for b in at.button if b.label == "使用所选来源开始新规划").click().run()
     assert at.session_state["view"]["source_mode"] == "demo"
@@ -147,7 +181,9 @@ def test_initial_unavailable_roster_keeps_source_choice_explicit(monkeypatch):
 
     calls = []
 
-    def response(method, url, *, json):
+    def response(method, url, *, json=None):
+        if url.endswith("/capabilities"):
+            return httpx.Response(200, request=httpx.Request(method, url), json=unconfigured())
         calls.append(json["source_mode"])
         request = httpx.Request(method, url)
         if json["source_mode"] == "live":
@@ -162,7 +198,7 @@ def test_initial_unavailable_roster_keeps_source_choice_explicit(monkeypatch):
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     assert not at.exception
     assert calls == ["live"]
-    next(b for b in at.button if b.label == "使用离线课堂示例").click().run()
+    next(b for b in at.button if b.label == "Use the offline classroom demo").click().run()
     assert at.session_state["view"]["source_mode"] == "demo"
     assert calls == ["live", "demo"]
 
@@ -184,7 +220,9 @@ def test_select_course_gateway_from_roster_controls(monkeypatch):
 
     requests = []
 
-    def response(method, url, *, json):
+    def response(method, url, *, json=None):
+        if url.endswith("/capabilities"):
+            return httpx.Response(200, request=httpx.Request(method, url), json=unconfigured())
         requests.append(json)
         view = classroom_view()
         view.update(model_mode=json["model_mode"], source_mode=json["source_mode"], schedule=None)
@@ -195,7 +233,105 @@ def test_select_course_gateway_from_roster_controls(monkeypatch):
     monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(client))
     screen = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     screen.radio(key="model_picker").set_value("cornell").run()
-    next(b for b in screen.button if b.label == "使用所选来源开始新规划").click().run()
+    next(b for b in screen.button if b.label == "Start a new plan with these settings").click().run()
     assert not screen.exception
     assert requests[-1]["model_mode"] == "cornell" and requests[-1]["source_mode"] == "live"
     assert screen.session_state["view"]["model_mode"] == "cornell"
+
+
+def test_connected_first_visit_and_language_switch_preserve_the_plan(monkeypatch):
+    from contextlib import nullcontext
+    from unittest.mock import MagicMock
+
+    import httpx
+
+    calls = []
+    view = classroom_view()
+    view.update(model_mode="cornell", source_mode="live", schedule=None)
+
+    def respond(method, url, *, json=None):
+        calls.append((method, url, json))
+        if url.endswith("/capabilities"):
+            data = {
+                "cornell": {
+                    "configured": True,
+                    "ready": True,
+                    "transport": "codespace",
+                    "reason": "connected",
+                }
+            }
+        else:
+            assert url.endswith("/sessions") and json["model_mode"] == "cornell"
+            data = view
+        return httpx.Response(200, request=httpx.Request(method, url), json=data)
+
+    client = MagicMock()
+    client.request.side_effect = respond
+    monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(client))
+    screen = AppTest.from_file(str(Path(app.__file__))).run()
+    screen.number_input(key="profile_classroom_0_lo").set_value(13.0).run()
+    for lang in app.LANGUAGES:
+        screen.selectbox(key="language").set_value(lang).run()
+        assert not screen.exception
+        assert screen.chat_input[0].placeholder == app.tr(lang, "输入选课需求或修改意见")
+        assert screen.number_input(key="profile_classroom_0_lo").value == 13.0
+        assert screen.session_state["view"]["session_id"] == "classroom"
+        assert screen.radio(key="model_picker").value == "cornell"
+    assert [method for method, _, _ in calls if method == "POST"] == ["POST"]
+
+
+def test_reconnect_switches_the_existing_conversation_to_cornell(monkeypatch):
+    from contextlib import nullcontext
+    from unittest.mock import MagicMock
+
+    import httpx
+
+    statuses = []
+    calls = []
+    view = classroom_view()
+    view.update(source_mode="live", schedule=None)
+
+    def respond(method, url, *, json=None):
+        path = url.split("/api/v1")[1]
+        calls.append(path)
+        if path.startswith("/capabilities"):
+            ready = bool(statuses)
+            statuses.append(ready)
+            data = {
+                "cornell": {
+                    "configured": True,
+                    "ready": ready,
+                    "transport": "codespace",
+                    "reason": "connected" if ready else "tunnel_down",
+                }
+            }
+            if path.endswith("/reconnect"):
+                assert method == "POST" and json == {}
+        elif path == "/sessions":
+            data = view
+        else:
+            assert path == "/sessions/model"
+            assert json == {"session_id": "classroom", "revision": 0, "model_mode": "cornell"}
+            data = dict(view, model_mode="cornell", revision=1)
+        return httpx.Response(200, request=httpx.Request(method, url), json=data)
+
+    client = MagicMock()
+    client.request.side_effect = respond
+    monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(client))
+    screen = AppTest.from_file(str(Path(app.__file__))).run()
+    screen.session_state["history"] = [("user", "Keep my course.")]
+    screen.button(key="reconnect_cornell").click().run()
+    assert not screen.exception
+    assert screen.session_state["view"]["model_mode"] == "cornell"
+    assert screen.session_state["history"] == [("user", "Keep my course.")]
+    assert calls == ["/capabilities", "/sessions", "/capabilities/cornell/reconnect", "/sessions/model"]
+
+
+def test_fallback_exposes_actual_http_status_without_formatting_it_as_success():
+    text = app.assistant_message(
+        {
+            "question": None,
+            "feedback": "Local demo fallback (Cornell AI Gateway · openai.gpt-4o HTTP 429) · Review the proposed profile",
+        }
+    )
+    assert "HTTP 429" in text and "Offline rules" in text

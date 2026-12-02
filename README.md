@@ -23,11 +23,11 @@ The first installation and the first request for a Cornell roster need a network
 
 ### Try a real Cornell swap
 
-1. On a fresh start the source shown above the conversation is **Cornell Class Roster · 2027 春季（SP27） · INFO**. To explore another term or subject open **更改学期与来源**. The conversation uses local rules by default. Loading official courses requires no model key.
-2. Enter “我想修 12 到 15 学分，希望周五没课。” Choose **周五必须无课**, check the displayed conditions, then click **确认需求并生成课表**.
+1. New tabs open in English with the Cornell Class Roster for Spring 2027 (SP27), INFO. The language menu also offers 中文, 日本語, 한국어, हिन्दी and Español. Changing language keeps your current plan and conversation. Cornell course titles, catalog descriptions and attributed source material keep their published wording. A ready Cornell connection is selected on a fresh start. If it is unavailable, the page identifies the local rules and provides connection status. Loading the roster does not call a model.
+2. Enter “I want 12 to 15 credits. Friday must be free all day.” Check the credit range and Friday block, then click **Confirm and generate timetable**.
 3. In the December 2 snapshot, the initial 12-credit week contains INFO 1340, 2770, 3200 and 3561. Find **INFO 6120 · Ubiquitous Computing** in the alternative-course search. Open the course detail to inspect its published section and Cornell source.
-4. Click **预览换课**. Read the proposed removal of **INFO 3561 · Computing Cultures** and the before/after credits. Click **取消调整** to keep 3561. Try again by dragging 6120 onto the timetable or by clicking the preview action, then **确认调整**. Both Monday and Wednesday 10:10–11:25 meetings switch, the total stays at 12 and Friday stays empty. If the published roster changes, select a card marked as eligible for a swap and use its actual preview.
-5. Sources are independent. To run the earlier fictional classroom scenario, use **更改学期与来源**, select **离线课堂示例** and explicitly start the new plan. Its four courses and DEMO 210/315 swap remain available. [Design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) · [Validation record](aidlc-docs/construction/u01/code/code-summary.md)
+4. Click **Preview swap**. Read the proposed removal of **INFO 3561 · Computing Cultures** and the before/after credits. Click **Cancel change** to keep 3561. Try again by dragging 6120 onto the timetable or by clicking the preview action, then **Confirm change**. Both Monday and Wednesday 10:10–11:25 meetings switch, the total stays at 12 and Friday stays empty. If the published roster changes, select a card marked as eligible for a swap and use its actual preview.
+5. Sources are independent. To run the earlier fictional classroom scenario, use **Term, course source and AI**, select **Offline classroom demo** and explicitly start the new plan. Its four courses and DEMO 210/315 swap remain available. [Design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) · [Validation record](aidlc-docs/construction/u01/code/code-summary.md)
 
 ### Cornell data and hosted inference
 
@@ -38,7 +38,7 @@ If your course key is already in GitHub, use the [private Codespaces connection]
 **Use a course-issued key on your Mac**
 
 1. Double-click [Connect-Cornell.command](Connect-Cornell.command) and paste the key at its hidden Terminal prompt. If you downloaded a file containing only the token, run `./Connect-Cornell.command "/path/to/your-key.txt"` instead. Other systems can set the private `CORNELL_AI_API_KEY` environment variable in the launching shell.
-2. Open CourseCompass. Under **更改学期与来源 → 对话方式**, select **Cornell 课程网关**, then **使用所选来源开始新规划**. Installing a key on the Mac takes effect the next time this mode is selected. The local rules remain the startup default.
+2. Open CourseCompass. A fresh plan uses the configured Cornell provider. An existing plan can switch with **Use Cornell AI in this plan**. The first successful reply identifies the model. The connection check itself sends no planning message.
 3. Send “我想修 12 到 15 学分，周五必须全天无课。” A successful gateway turn names the Cornell model in the conversation and returns a draft you can inspect. A local fallback is labeled. The gateway accepts planning messages and selected course evidence. Uploaded transcript PDFs are processed locally.
 4. Staff distribute individual keys by Cornell Secure File Transfer. If a download has expired and you have no copy, request a replacement from course staff. The gateway address and model come from the [class development environment](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/.devcontainer/devcontainer.json) and [class test notebook](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/test.ipynb).
 
@@ -67,9 +67,9 @@ mkdir -p "$HOME/Library/Application Support/CourseCompass"
 printf '%s\n' 'your-exact-codespace-name' > "$HOME/Library/Application Support/CourseCompass/cornell-codespace"
 ```
 
-**Run a session.** On the Mac, double-click [Forward-Cornell.command](Forward-Cornell.command) and leave its Terminal window open. It forwards local `127.0.0.1:18767` to port `18766` in the selected Codespace. Double-click [Start-CourseCompass.command](Start-CourseCompass.command), open **更改学期与来源 → 对话方式**, select **Cornell 课程网关**, and click **使用所选来源开始新规划**. A successful model reply is labeled `Cornell AI Gateway · openai.gpt-4o`.
+**Run a session.** On the Mac, double-click [Forward-Cornell.command](Forward-Cornell.command) and leave its Terminal window open. It forwards local `127.0.0.1:18767` to port `18766` in the selected Codespace. Double-click [Start-CourseCompass.command](Start-CourseCompass.command). The app checks the selected private connection and uses Cornell for a new plan when the helper responds. If only the local forward has stopped, click **Reconnect Cornell AI** to restart it from the app. A successful model reply is labeled `Cornell AI Gateway · openai.gpt-4o`.
 
-After stopping or resuming the Codespace, rerun the remote `python3 ... --serve` command above and reopen **Forward-Cornell.command**. If GitHub deletes the Codespace, repeat the preparation for a new one. A saved Codespace takes precedence over a Mac-installed course key. Set `COURSECOMPASS_CORNELL_CODESPACE` to an empty string in the launching shell to select that local key.
+If GitHub stopped the Codespace, reopen it, run the remote `python3 "$HOME/.local/share/coursecompass/gateway_request.py" --serve` command if the helper stopped, then click **Reconnect Cornell AI** on your Mac. If GitHub deletes the Codespace, repeat the preparation for a new one. A saved Codespace takes precedence over a Mac-installed course key. Set `COURSECOMPASS_CORNELL_CODESPACE` to an empty string in the launching shell to select that local key.
 
 ## Team
 

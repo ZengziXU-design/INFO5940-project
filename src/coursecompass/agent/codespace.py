@@ -1,13 +1,20 @@
 """Call the course helper over a private GitHub Codespaces loopback port forward."""
 
+import atexit
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
+import httpx
+
 LIMIT = 32_768
+LOCAL_URL = "http://127.0.0.1:18767"
 
 
 def configured_name():
@@ -55,17 +62,75 @@ def _json_reply(client, method, path, **kwargs):
     return json.loads(body)
 
 
+def _same_codespace(client, name):
+    return _json_reply(client, "GET", "/health") == {
+        "service": "coursecompass-inference-v1", "codespace": name,
+    }
+
+
+def tunnel_status(name):
+    """Probe the saved destination without sending a message or invoking the model."""
+    try:
+        with httpx.Client(base_url=LOCAL_URL, timeout=0.8, trust_env=False, follow_redirects=False) as client:
+            return "connected" if _same_codespace(client, name) else "wrong_codespace"
+    except httpx.TransportError:
+        return "tunnel_down"
+    except (httpx.HTTPStatusError, ValueError):
+        return "wrong_codespace"
+
+
+class Forwarder:
+    """Own at most one CLI child and reuse any already-running external forward."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.process = None
+
+    def reconnect(self, name):
+        with self.lock:
+            status = tunnel_status(name)
+            if status != "tunnel_down":
+                return status
+            if self.process is None or self.process.poll() is not None:
+                try:
+                    self.process = subprocess.Popen(
+                        [gh_executable(), "codespace", "ports", "forward", "18766:18767", "-c", name],
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    )
+                except (OSError, ValueError):
+                    return "missing_cli"
+            deadline = time.monotonic() + 4
+            while self.process.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.2)
+                status = tunnel_status(name)
+                if status != "tunnel_down":
+                    return status
+            return "tunnel_down"
+
+    def close(self):
+        if self.process is not None and self.process.poll() is None:
+            self.process.terminate()
+
+
+forwarder = Forwarder()
+atexit.register(forwarder.close)
+
+
+class GatewayHTTPError(ValueError):
+    def __init__(self, status_code):
+        self.status_code = status_code
+        super().__init__(f"Cornell returned HTTP {status_code}.")
+
+
 def request(name, operation, content):
-    import httpx
 
     payload = json.dumps({"operation": operation, "context": json.loads(content)}, ensure_ascii=False).encode()
     if len(payload) > LIMIT:
         raise ValueError("Course request too large.")
     try:
-        with httpx.Client(base_url="http://127.0.0.1:18767", timeout=17, trust_env=False,
+        with httpx.Client(base_url=LOCAL_URL, timeout=17, trust_env=False,
                           follow_redirects=False) as client:
-            identity = _json_reply(client, "GET", "/health")
-            if identity != {"service": "coursecompass-inference-v1", "codespace": name}:
+            if not _same_codespace(client, name):
                 raise ValueError("The forwarded service is not the selected Codespace.")
             reply = _json_reply(client, "POST", "/infer",
                                 headers={"Content-Type": "application/json", "X-CourseCompass-Codespace": name},
@@ -74,6 +139,10 @@ def request(name, operation, content):
         raise ValueError("Private Cornell forwarding is unavailable.") from exc
     if isinstance(reply, dict) and set(reply) == {"result"} and isinstance(reply["result"], dict):
         return reply["result"]
+    if isinstance(reply, dict) and set(reply) == {"error"} and isinstance(reply["error"], str):
+        status = re.fullmatch(r"http_([45][0-9]{2})", reply["error"])
+        if status:
+            raise GatewayHTTPError(int(status[1]))
     raise ValueError("The course helper could not complete the model request.")
 
 

@@ -343,7 +343,7 @@ def _hosted(message, profile, pending, snapshot, model_mode):
 
 
 def _provider_failure(mode, error):
-    if isinstance(error, APIStatusError):
+    if isinstance(error, (APIStatusError, codespace.GatewayHTTPError)):
         return f"{HOSTED_LABELS[mode]} HTTP {error.status_code}"
     return f"{HOSTED_LABELS[mode]} unavailable"
 
@@ -353,7 +353,9 @@ def interpret(message: str, profile: Profile, pending: str | None, model_mode: s
         raise ValueError("Use a message between 1 and 3,000 characters.")
     if model_mode in HOSTED_LABELS:
         if re.search(
-            r"unofficial transcript|official transcript|student id|cumulative gpa|成绩单|学号",
+            r"unofficial transcript|official transcript|student id|cumulative gpa|成绩单|学号|成績証明書|学籍番号|"
+            r"성적표|성적증명서|학번|expediente académico|certificado de notas|matrícula estudiantil|"
+            r"अंकतालिका|अंकपत्र|छात्र पहचान संख्या",
             message,
             re.IGNORECASE,
         ):

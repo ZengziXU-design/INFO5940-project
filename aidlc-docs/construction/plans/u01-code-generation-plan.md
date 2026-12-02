@@ -20,3 +20,7 @@ Revise the source entry and contrast in `src/coursecompass/ui/app.py`, the weekl
 ### Course gateway connection requested during code review
 
 Add an explicit Cornell model choice alongside local rules and direct OpenAI. Use the course notebook's HTTPS gateway and model. Keep the course credential on the student's computer, scoped to the Cornell client. Test the SDK request and validated result using a synthetic credential, then check a real intake turn when the student's course credential is available.
+
+### Connection and interface language revision during code review
+
+Check the selected Cornell connection on entry, display the active provider, and allow students to reconnect or switch an existing plan to Cornell. Use English by default and add Chinese, Japanese, Korean, Hindi and Spanish catalogs to the planner and interactive timetable. Preserve the active plan when switching languages and keep official course material attributed in its source language. Verify live intake and a timetable adjustment on the prepared Mac.

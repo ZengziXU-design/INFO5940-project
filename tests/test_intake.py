@@ -213,3 +213,13 @@ def test_cornell_rejects_bad_results_and_never_follows_redirects(monkeypatch, st
     if status == 401:
         assert "401" in message and "sensitive response text" not in message
     assert "course-test-only" not in message
+
+
+@pytest.mark.parametrize("message", [
+    "これが私の成績証明書です", "제 학번과 성적표입니다", "Esta es mi matrícula estudiantil y mi expediente académico",
+    "यह मेरी अंकतालिका है", "My student ID is here",
+])
+def test_private_academic_records_stay_local_in_supported_languages(monkeypatch, message):
+    monkeypatch.setattr(intake, "_parsed", lambda *args: pytest.fail("private message reached the model"))
+    _, _, note = intake.interpret(message, Profile(), None, "cornell", load_demo())
+    assert "privacy" in note
