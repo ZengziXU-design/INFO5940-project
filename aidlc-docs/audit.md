@@ -641,3 +641,13 @@ The student requested a Cornell roster and course-provided GPT-4o by default, co
 **Timestamp**: 2026-12-02T23:18:58+00:00
 
 The student requested automatically populated terms, immediate application of settings, a better location for the official roster link, and an empty initial requirements summary. The student also asked to remove the transcript and saved-preferences panel. This revises the earlier Inception UI for PDF import and saved preferences; previously completed course IDs remain editable manually. The agreed initial artifacts remain in the Inception record.
+
+---
+
+## U01 Code Generation review — subject requirements and planner design
+
+**Timestamp**: 2026-12-02T23:26:40+00:00
+
+**User input**: 嗯，我觉得就是这个院士这个东西也甚至不能给他增加预设。他也不需要预设是一个info或者是什么其他的专业。他可能也是会作为一个需求确认的信息才对吧？你觉得呢？然后同时我觉得你可以优化一下整体的一个前端，让它更美观一点
+
+Treat subject scope as a planning requirement and redesign the planner hierarchy. This is a revision during U01 review.

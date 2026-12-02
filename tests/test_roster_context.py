@@ -4,6 +4,8 @@ from unittest.mock import MagicMock
 
 import httpx
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 from streamlit.testing.v1 import AppTest
 
 from coursecompass.ui import app
@@ -29,9 +31,9 @@ def test_credit_labels_drop_redundant_decimal_places(value, expected):
     [
         ("FA26", ["CS", "INFO"], ("FA26", ["CS", "INFO"])),
         ("sp27", ["info", "cs", "INFO"], ("SP27", ["INFO", "CS"])),
-        ("anything", ["CS"], ("SP27", ["INFO"])),
-        ("FA26", ["NOT A CODE"], ("SP27", ["INFO"])),
-        ("FA26", ["CS", "INFO", "ECE", "CHEM", "PHYS"], ("SP27", ["INFO"])),
+        ("anything", ["CS"], ("SP27", [])),
+        ("FA26", ["NOT A CODE"], ("SP27", [])),
+        ("FA26", ["CS", "INFO", "ECE", "CHEM", "PHYS"], ("SP27", [])),
     ],
 )
 def test_bookmark_validates_public_roster_scope(term, subjects, expected):
@@ -60,7 +62,7 @@ def test_fresh_session_uses_applied_term_and_subjects_from_bookmark(monkeypatch)
 
 
 @pytest.mark.parametrize("bookmark", [None, "SP99"])
-def test_fresh_session_uses_latest_term_and_an_offered_subject(monkeypatch, bookmark):
+def test_fresh_session_uses_latest_term_with_no_subject_presets(monkeypatch, bookmark):
     starts = []
 
     def respond(method, url, **kwargs):
@@ -86,6 +88,17 @@ def test_fresh_session_uses_latest_term_and_an_offered_subject(monkeypatch, book
         screen.query_params["term"] = bookmark
     screen.run()
     assert not screen.exception
-    assert starts == [{"model_mode": "cornell", "source_mode": "live", "term": "SU27", "subjects": ["CHEM"]}]
+    assert starts == [{"model_mode": "cornell", "source_mode": "live", "term": "SU27", "subjects": []}]
     assert screen.selectbox(key="term_choice").options[0] == "Summer 2027 (SU27)"
     assert all("SP99" not in label for label in screen.selectbox(key="term_choice").options)
+
+
+
+@given(
+    selected=st.lists(st.sampled_from(["CS", "INFO", "CHEM", "MATH"]), unique=True),
+    offered=st.sets(st.sampled_from(["CS", "INFO", "CHEM", "MATH"])),
+)
+def test_term_changes_retain_only_explicitly_selected_available_subjects(selected, offered):
+    directory = {"subjects": [{"code": code} for code in offered]}
+    assert app.offered_subjects(selected, directory) == [code for code in selected if code in offered]
+    assert app.offered_subjects(selected, None) == selected

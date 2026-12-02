@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 import httpx
 from streamlit.testing.v1 import AppTest
 
@@ -33,7 +35,7 @@ def run_picker(monkeypatch, *, unavailable=False):
     monkeypatch.setattr(app, "api", request)
     screen = AppTest.from_string("""
 import streamlit as st
-from coursecompass.ui.app import source_controls
+from coursecompass.ui.app import source_controls, subject_picker
 if "view" not in st.session_state:
     st.session_state.view = {
         "snapshot": {"term": "FA26", "source": "roster"}, "source_mode": "live", "model_mode": "cornell",
@@ -43,13 +45,14 @@ if "view" not in st.session_state:
     st.session_state.terms = ["SP27", "FA26"]
     st.session_state.history = [("user", "I like chemistry.")]
 source_controls(st.session_state.view)
+subject_picker(st.session_state.view)
 """).run()
     return screen, calls, service
 
 
 def test_immediate_subject_and_term_changes_preserve_session_and_history(monkeypatch):
     screen, calls, _ = run_picker(monkeypatch)
-    assert not screen.exception and not calls
+    assert not screen.exception and [c[1] for c in calls] == ["/subjects?term=FA26"]
     screen.session_state["source_settings"] = True
     screen.run()
     assert screen.selectbox(key="term_choice").options == ["Spring 2027 (SP27)", "Fall 2026 (FA26)"]
@@ -71,7 +74,7 @@ def test_immediate_subject_and_term_changes_preserve_session_and_history(monkeyp
     assert screen.session_state["history"] == [("user", "I like chemistry.")]
     assert screen.query_params["term"] == "SP27"
     screen.selectbox(key="term_choice").set_value("FA26").run()
-    assert screen.multiselect[0].value == ["CHEM", "CS"]
+    assert screen.multiselect[0].value == ["CS"]
     assert [(m, p) for m, p, _ in calls] == [
         ("GET", "/subjects?term=FA26"), ("POST", "/sessions/scope"),
         ("GET", "/subjects?term=SP27"), ("POST", "/sessions/scope"), ("POST", "/sessions/scope"),
@@ -108,5 +111,69 @@ def test_missing_directory_keeps_verified_scope_and_empty_draft(monkeypatch):
     assert screen.multiselect[0].options[screen.multiselect[0].indices[0]] == "CHEM · Chemistry"
     screen.multiselect[0].set_value([]).run()
     assert screen.multiselect[0].value == []
-    assert screen.session_state["active_subjects"] == ["CHEM"]
-    assert all(method == "GET" for method, _, _ in calls)
+    assert screen.session_state["active_subjects"] == [] and "subject" not in screen.query_params
+    assert [c[2]["json"]["subjects"] for c in calls if c[1] == "/sessions/scope"] == [[]]
+
+
+def test_chat_and_manual_subjects_sync_a_confirmable_plan(monkeypatch):
+    from coursecompass.domain import Profile
+
+    draft = Profile(term="SP27").model_dump(mode="json")
+    state = {
+        "session_id": "subject-chat", "revision": 0, "status": "intake", "source_mode": "live",
+        "model_mode": "cornell", "snapshot": {"term": "SP27", "source": "roster", "courses": []},
+        "draft": draft, "profile": draft.copy(), "subjects": [], "schedule": None,
+    }
+    directory = {"subjects": [{"code": "CHEM", "name": "Chemistry"}, {"code": "CS", "name": "Computer Science"}]}
+    calls = []
+
+    def request(method, path, **kwargs):
+        if path == "/terms":
+            return {"terms": ["SP27"]}
+        if path == "/capabilities":
+            return {"cornell": {"configured": True, "ready": True, "reason": "connected"}}
+        if path == "/subjects?term=SP27":
+            return directory
+        body = kwargs["json"]
+        if path == "/sessions":
+            assert body["subjects"] == []
+        elif path == "/preferences/parse":
+            state["subjects"] = ["CS"] if body["message"] == "Select CS" else []
+            state["draft"].update(min_credits="9")
+            state["revision"] += 1
+        elif path == "/sessions/scope":
+            calls.append(body["subjects"])
+            state.update(subjects=body["subjects"], revision=state["revision"] + 1)
+        else:
+            raise AssertionError(path)
+        return deepcopy(state)
+
+    monkeypatch.setattr(app, "api", request)
+    page = AppTest.from_string("from coursecompass.ui.app import main\nmain()").run()
+    assert not page.exception
+    assert page.multiselect(key="subject_picker_SP27").value == [] and not page.chat_input[0].disabled
+    page.number_input(key="profile_subject-chat_0_lo").set_value(9).run()
+    assert page.button(key="confirm_profile").disabled
+    page.chat_input[0].set_value("Select CS").run()
+    assert not page.exception and not page.button(key="confirm_profile").disabled
+    assert page.multiselect(key="subject_picker_SP27").value == ["CS"] and page.query_params["subject"] == "CS"
+    assert any("Selected departments: CS." in node.proto.body for node in page.get("html"))
+    page.multiselect(key="subject_picker_SP27").select("CHEM").run()
+    assert page.query_params["subject"] == ["CS", "CHEM"]
+    page.chat_input[0].set_value("Clear departments").run()
+    assert not page.exception and page.multiselect(key="subject_picker_SP27").value == []
+    assert page.button(key="confirm_profile").disabled and "subject" not in page.query_params
+    assert calls == [["CS", "CHEM"]]  # Chat updates never issue a second roster mutation.
+
+
+def test_returning_to_current_term_after_failed_switch_cancels_the_retry(monkeypatch):
+    page, calls, service = run_picker(monkeypatch)
+    service["fail_scope"] = True
+    page.selectbox(key="term_choice").set_value("SP27").run()
+    assert page.session_state["view"]["snapshot"]["term"] == "FA26"
+    assert page.button(key="retry_scope")
+    page.selectbox(key="term_choice").set_value("FA26").run()
+    assert not page.exception and "failed_scope" not in page.session_state
+    assert not any(b.key == "retry_scope" for b in page.button)
+    assert page.multiselect[0].value == ["CHEM"]
+    assert len([c for c in calls if c[1] == "/sessions/scope"]) == 1

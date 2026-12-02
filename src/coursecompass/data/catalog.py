@@ -265,11 +265,15 @@ def _course(raw, term, stamp):
     )
 
 
+def is_roster_term(term: str) -> bool:
+    return re.fullmatch(r"(?:SP|SU|FA|WI)[0-9]{2}", term) is not None
+
+
 def load_live(term: str, subjects: list[str]) -> Snapshot:
     term = term.strip().upper()
     subjects = sorted({s.strip().upper() for s in subjects if s.strip()})
     if (
-        not re.fullmatch(r"(?:SP|SU|FA|WI)\d{2}", term)
+        not is_roster_term(term)
         or not 1 <= len(subjects) <= MAX_SUBJECTS
         or any(not re.fullmatch(r"[A-Z]{2,8}", s) for s in subjects)
     ):

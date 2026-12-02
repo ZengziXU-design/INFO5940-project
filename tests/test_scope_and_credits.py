@@ -19,7 +19,7 @@ def live(monkeypatch):
         return catalog.load_demo().model_copy(update={"id": term + "/".join(subjects), "term": term})
 
     monkeypatch.setattr(catalog, "load_live", roster)
-    result = client.post("sessions", json={"source_mode": "live", "model_mode": "mock", "term": "SP27"})
+    result = client.post("sessions", json={"source_mode": "live", "model_mode": "mock", "term": "SP27", "subjects": ["INFO"]})
     assert result.status_code == 200
     return result.json()
 

@@ -6,15 +6,15 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 
-from coursecompass.agent import codespace, intake
+from coursecompass.agent import codespace, intake, subject_intent
 from coursecompass.agent.cornell import load_course_key
 from coursecompass.data import catalog, store
 from coursecompass.domain import Course, Profile, Schedule, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.6.0")
+app = FastAPI(title="CourseCompass", version="0.7.0")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)
@@ -25,9 +25,13 @@ class Payload(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+SubjectCode = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{2,8}$")]
+SubjectCodes = Annotated[list[SubjectCode], Field(max_length=4)]
+
+
 class Start(Payload):
     term: str = Field(default="DEMO", min_length=1, max_length=12)
-    subjects: list[str] = Field(default_factory=lambda: ["INFO"], max_length=12)
+    subjects: SubjectCodes = Field(default_factory=list)
     source_mode: Literal["demo", "live"] = "demo"
     model_mode: Literal["mock", "live", "cornell"] = "mock"
 
@@ -43,7 +47,7 @@ class SelectModel(Mutation):
 
 class SelectScope(Mutation):
     term: str = Field(pattern=r"^(?:SP|SU|FA|WI)[0-9]{2}$")
-    subjects: list[Annotated[str, Field(pattern=r"^[A-Z]{2,8}$")]] = Field(min_length=1, max_length=4)
+    subjects: SubjectCodes
 
 
 class Utterance(Mutation):
@@ -238,6 +242,10 @@ def select_model(req: SelectModel, openai_key: OpenAIKeyHeader = None):
 
 
 def load_roster(term, subjects):
+    if not subjects:
+        if not catalog.is_roster_term(term):
+            raise HTTPException(422, "Choose a valid Cornell term.")
+        return Snapshot(id=f"{term}-unselected", term=term, source="Cornell Class Roster", courses=[], complete=False)
     try:
         snapshot = catalog.load_live(term, subjects)
     except Exception as exc:
@@ -268,6 +276,15 @@ def new_session(req: Start, openai_key: OpenAIKeyHeader = None):
     return session.view()
 
 
+def apply_scope(session, snapshot, subjects):
+    session.snapshot, session.subjects = snapshot, subjects
+    session.profile = session.profile.model_copy(update={"term": snapshot.term})
+    session.draft = session.draft.model_copy(update={"term": snapshot.term})
+    session.confirmed, session.status, session.message = False, "intake", ""
+    session.schedule, session.previous, session.pending = None, None, None
+    session.alternatives = []
+
+
 @app.post(PREFIX + "/sessions/scope", response_model=View)
 def select_scope(req: SelectScope):
     session = session_for(req.session_id)
@@ -281,12 +298,7 @@ def select_scope(req: SelectScope):
     snapshot = load_roster(req.term, subjects)
     with session.lock:
         session.guard(req.revision)
-        session.snapshot, session.subjects = snapshot, subjects
-        session.profile = session.profile.model_copy(update={"term": req.term})
-        session.draft = session.draft.model_copy(update={"term": req.term})
-        session.confirmed, session.status, session.message = False, "intake", ""
-        session.schedule, session.previous, session.pending = None, None, None
-        session.alternatives = []
+        apply_scope(session, snapshot, subjects)
         session.revision += 1
         return session.view()
 
@@ -309,11 +321,25 @@ def parse(req: Utterance, openai_key: OpenAIKeyHeader = None):
         if base.term != s.snapshot.term:
             raise HTTPException(422, "The requirements and selected term must agree.")
         draft, question, snapshot = base.model_copy(deep=True), s.question, s.snapshot
+        original_subjects = list(s.subjects)
+        live = s.source_mode == "live"
+    selection, scope_names = original_subjects, set()
+    if live:
+        try:
+            selection, scope_names = subject_intent.requested_subjects(req.message, original_subjects, snapshot.term)
+        except subject_intent.SubjectError as exc:
+            raise HTTPException(503 if str(exc) == "SUBJECT_DIRECTORY_UNAVAILABLE" else 422, str(exc)) from None
+        if selection != original_subjects:
+            snapshot = load_roster(snapshot.term, selection)
     try:
         updated, question, reply = intake.interpret(
             req.message.strip(), draft, question, model_mode, snapshot, key
         )
         updated = Profile.model_validate(updated.model_dump() if isinstance(updated, Profile) else updated)
+        if scope_names:
+            updated.interests = [
+                topic for topic in updated.interests if topic in draft.interests or topic.strip().casefold() not in scope_names
+            ]
     except intake.ProviderUnavailable as exc:
         raise HTTPException(503, str(exc)) from None
     except Exception as exc:
@@ -322,6 +348,8 @@ def parse(req: Utterance, openai_key: OpenAIKeyHeader = None):
         ) from exc
     with s.lock:
         s.guard(req.revision)
+        if selection != original_subjects and not reply.startswith("Local privacy check:"):
+            apply_scope(s, snapshot, selection)
         s.draft, s.question, s.message = updated, question, reply
         s.pending = None
         s.revision += 1
@@ -338,6 +366,8 @@ def confirm_profile(req: ConfirmProfile):
         profile = req.profile or s.draft
         if profile.min_credits is None and profile.max_credits is None:
             raise HTTPException(422, "CREDIT_RANGE_REQUIRED")
+        if s.source_mode == "live" and not s.subjects:
+            raise HTTPException(422, "SUBJECTS_REQUIRED")
         if profile.term != s.snapshot.term:
             raise HTTPException(422, "Start a session for the selected term before confirming this profile.")
         s.pending = None

@@ -23,6 +23,7 @@ from coursecompass.ui.board import (
 from coursecompass.ui.board_i18n import localize_reason, weekdays
 from coursecompass.ui.i18n import tr
 from coursecompass.ui.locales import LANGUAGES
+from coursecompass.ui.styles import APP_CSS
 
 API = os.environ.get("COURSECOMPASS_API_URL", "http://127.0.0.1:8000/api/v1").rstrip("/")
 WEIGHTS = {
@@ -36,34 +37,8 @@ WEIGHTS = {
 MODEL_LABELS = {"cornell": "课程提供的 GPT-4o", "live": "自备 OpenAI 密钥"}
 FRIDAY = r"friday|周五|星期五|金曜|금요일|शुक्रवार|viernes"
 DEFAULT_TERM = "SP27"
-DEFAULT_SUBJECTS = ["INFO"]
 REAL_EXAMPLE = "我想修 12 到 15 学分，希望周五没课。"
 DEMO_EXAMPLE = "我想修 12 到 15 学分，保留 DEMO 101，希望周五没课。"
-APP_CSS = """
-<style>
-[data-testid="stMainBlockContainer"] {max-width: 1460px; padding-top: 2.5rem; padding-bottom: 3rem}
-[data-testid="stMain"] h1 {font-size: clamp(1.9rem, 3vw, 2.7rem); line-height: 1.12; letter-spacing: -.045em; padding: 0}
-[data-testid="stMain"] h2, [data-testid="stMain"] h3 {font-size: 1.25rem; letter-spacing: -.02em; padding-top: 0}
-[data-testid="stCaptionContainer"] {font-size:.91rem}
-.cc-messages {display:grid; gap:.65rem; max-height:23rem; overflow:auto; padding:.1rem .25rem .1rem 0}
-.cc-turn {max-width:92%; padding:.65rem .95rem; border-radius:.6rem; border:1px solid #c4cfd5;
-font: 1rem/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; color:#172d3a; overflow-wrap:anywhere; white-space:pre-wrap}
-.cc-turn.user {justify-self:end; background:#f0f4f7}
-.cc-turn.assistant {justify-self:start; background:#fff; border-left:3px solid #9f263e}
-.cc-chat-heading,.cc-turn header {display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.75rem;row-gap:.1rem}
-.cc-chat-heading {margin-bottom:.45rem}
-[data-testid="stMain"] .cc-chat-heading h3 {margin:0;padding:0}
-.cc-turn header {margin-bottom:.2rem}
-.cc-turn strong {font-size:.81rem;color:#465a66}
-.cc-chat-heading small,.cc-turn small {font-size:.82rem;line-height:1.45;color:#465a66}
-.cc-source {padding:.65rem 0 .85rem; border-bottom:1px solid #bac8ce; display:flex; align-items:baseline; flex-wrap:wrap; gap:.25rem 1.1rem}
-.cc-source b {font-size:1.02rem}.cc-source span {font-size:.95rem}
-.cc-facts {display:grid; grid-template-columns:max-content minmax(0,1fr); margin:.2rem 0 .4rem;gap:.35rem .9rem; font-size:1rem}
-.cc-facts dd {margin:0; overflow-wrap:anywhere; font-weight:600}
-@media(max-width:700px){[data-testid="stMainBlockContainer"]{padding-top:1.7rem}.cc-turn{max-width:98%}}
-</style>
-"""
-
 SEASONS = {"FA": "秋季", "SP": "春季", "SU": "夏季", "WI": "冬季"}
 
 
@@ -82,6 +57,10 @@ def term_name(term):
 
 
 PROVIDER_ERRORS = {
+    "SUBJECTS_REQUIRED": "在需求确认中选择至少一个院系，再生成课表。",
+    "SUBJECT_LIMIT": "一次最多选择四个院系。请缩小范围后重试。",
+    "SUBJECT_DIRECTORY_UNAVAILABLE": "暂时无法核对此学期的院系，请稍后重试。",
+    "SUBJECT_UNKNOWN": "此学期未列出该院系，请在需求确认中搜索并选择。",
     "CREDIT_RANGE_REQUIRED": "请填写最低或最高学分，再生成课表。",
     "OPENAI_KEY_REQUIRED": "请在模型设置中输入自己的 OpenAI API 密钥。",
     "OPENAI_KEY_REJECTED": "OpenAI 未接受此密钥。请在模型设置中更换密钥。",
@@ -139,6 +118,11 @@ def describe_error(exc):
 
 
 def set_view(view):
+    previous = st.session_state.get("view")
+    if (previous and view.get("source_mode") == "live" and previous["session_id"] == view["session_id"]
+            and "subjects" in view and (view["subjects"] != previous.get("subjects")
+            or view["snapshot"]["term"] != previous["snapshot"]["term"])):
+        record_scope(view["snapshot"]["term"], view["subjects"])
     st.session_state.view = view
     return view
 
@@ -181,12 +165,13 @@ def bookmarked_scope(term, subjects, default_term=DEFAULT_TERM):
     codes = list(dict.fromkeys(code.upper() for code in subjects))
     if (re.fullmatch(r"(?:SP|SU|FA|WI)[0-9]{2}", term) and len(codes) <= 4
             and all(re.fullmatch(r"[A-Z]{2,8}", code) for code in codes)):
-        return term, codes or DEFAULT_SUBJECTS.copy()
-    return default_term, DEFAULT_SUBJECTS.copy()
+        return term, codes
+    return default_term, []
 
 
 def record_scope(term, subjects, *, bookmark=True):
     st.session_state.active_subjects = list(subjects)
+    st.session_state.sync_subject_picker = True
     st.session_state.selected = None
     st.session_state.detail = {}
     st.session_state.last_action = None
@@ -195,7 +180,9 @@ def record_scope(term, subjects, *, bookmark=True):
     if bookmark:
         if st.query_params.get("term") != term:
             st.query_params["term"] = term
-        if st.query_params.get_all("subject") != subjects:
+        if not subjects and "subject" in st.query_params:
+            del st.query_params["subject"]
+        elif st.query_params.get_all("subject") != subjects:
             st.query_params["subject"] = list(subjects)
 
 
@@ -211,7 +198,7 @@ def new_session(source, model, term, subjects, *, bookmark=True):
         st.session_state.failed_scope = (term, tuple(subjects))
         return False
     set_view(view)
-    record_scope(term, subjects, bookmark=bookmark and source == "live")
+    record_scope(term, view.get("subjects", subjects), bookmark=bookmark and source == "live")
     st.session_state.history = []
     return True
 
@@ -251,18 +238,18 @@ def connection_status(reconnect=False):
     return result
 
 
-def connection_controls(view, status):
+def connection_controls(view, status, masthead_indicator):
     if (view or {}).get("model_mode", "cornell") != "cornell":
         return
     copy = t(CONNECTION_MESSAGES.get(status["reason"], CONNECTION_MESSAGES["service_down"]))
+    if status["ready"]:
+        masthead_indicator.html(f'<span class="cc-connection">{escape(copy)}</span>')
+        return
     with st.container(horizontal=True, vertical_alignment="center"):
-        if status["ready"]:
-            st.caption(copy)
-        else:
-            st.warning(copy + " " + t("在下方模型设置中连接自己的课程账号。你仍可手动编辑需求和排课。"))
-            if st.button(t("重新连接 Cornell AI"), key="reconnect_cornell"):
-                connection_status(reconnect=True)
-                st.rerun()
+        st.warning(copy + " " + t("在下方模型设置中连接自己的课程账号。你仍可手动编辑需求和排课。"))
+        if st.button(t("重新连接 Cornell AI"), key="reconnect_cornell"):
+            connection_status(reconnect=True)
+            st.rerun()
 
 
 def model_ready(view):
@@ -345,45 +332,41 @@ def subject_directory(term):
     return directories[term]
 
 
-def available_subjects(preferred, codes):
-    matched = [code for code in preferred if code in codes]
-    return matched or (["INFO"] if "INFO" in codes else list(codes)[:1])
+def offered_subjects(selected, directory):
+    if not directory:
+        return list(selected)
+    offered = {item["code"] for item in directory["subjects"]}
+    return [code for code in selected if code in offered]
 
 
-def subject_picker(term, view, settings_open):
-    active = st.session_state.get("active_subjects", st.session_state.get("initial_subjects", DEFAULT_SUBJECTS))
-    same_scope = term == (view["snapshot"]["term"] if view else st.session_state.get("initial_term"))
-    drafts = st.session_state.setdefault("subject_drafts", {})
-    if not settings_open:
-        return drafts.get(term, active)
+def subject_picker(view):
+    term = view["snapshot"]["term"]
+    active = view.get("subjects", st.session_state.get("active_subjects", []))
     directory = subject_directory(term)
     labels = {
         item["code"]: f"{item['code']} · {item['name']}" for item in (directory or {}).get("subjects", [])
     }
-    if same_scope and (view or not directory):
-        for code in active:
-            labels.setdefault(code, code)
-    # Preserve an explicitly cleared picker. Switching terms carries over any offered subjects.
-    if term in drafts:
-        selected = [code for code in drafts[term] if code in labels]
-    else:
-        selected = available_subjects(active, labels)
+    for code in active:
+        labels.setdefault(code, code)
     widget_key = f"subject_picker_{term}" if directory else f"subject_fallback_{term}"
-    if any(code not in labels for code in st.session_state.get(widget_key, [])):
-        st.session_state[widget_key] = selected
-    subjects = st.multiselect(
-        t("院系（最多 4 个）"), list(labels), default=selected, format_func=labels.__getitem__,
+    sync = st.session_state.pop("sync_subject_picker", False)
+    if widget_key not in st.session_state or sync:
+        st.session_state[widget_key] = list(active)
+    selected = st.multiselect(
+        t("院系（最多 4 个）"), list(labels), format_func=labels.__getitem__,
         key=widget_key, placeholder=t("搜索院系名称或代码"), max_selections=4, disabled=not labels,
-        on_change=lambda: st.session_state.update(scope_edited=True),
     )
-    if labels:
-        drafts[term] = list(subjects)
+    if not active and not selected:
+        st.caption(t("告诉助手你想选哪些院系的课，或在这里搜索选择。"))
     if directory is None or directory.get("stale"):
         st.caption(t("暂时无法加载此学期的完整院系列表。" if directory is None else "正在使用此学期已保存的院系列表。"))
         if st.button(t("重试院系列表"), key="retry_subject_directory"):
             st.session_state.subject_directories.pop(term, None)
             st.rerun()
-    return subjects
+    if set(selected) != set(active):
+        update_scope(view, term, selected)
+    elif st.session_state.get("failed_scope", (None,))[0] == term:
+        st.session_state.pop("failed_scope", None)
 
 
 def update_scope(view, term, subjects):
@@ -392,7 +375,8 @@ def update_scope(view, term, subjects):
         st.session_state.pop("failed_scope", None)
         return
     if st.session_state.get("failed_scope") != requested:
-        with st.spinner(t("正在读取 Cornell 的 {term} 课程…", term=term)):
+        loading = "正在读取 Cornell 的 {term} 课程…" if subjects else "正在打开 {term} 的选课工作台…"
+        with st.spinner(t(loading, term=term)):
             if not view:
                 mode = "live" if st.session_state.get("personal_openai_key") else "cornell"
                 if new_session("live", mode, term, subjects):
@@ -408,14 +392,15 @@ def update_scope(view, term, subjects):
                     st.rerun()
                 st.session_state.failed_scope = requested
     if view:
-        st.caption(t("仍在使用 {term} · {subjects}。", term=term_name(view["snapshot"]["term"]),
-                     subjects=", ".join(st.session_state.active_subjects)))
+        codes = ", ".join(st.session_state.active_subjects)
+        scope = term_name(view["snapshot"]["term"])
+        st.caption(t("仍在使用 {scope}。", scope=f"{scope} · {codes}" if codes else scope))
     st.button(t("重试所选课表"), key="retry_scope", on_click=st.session_state.pop, args=("failed_scope", None))
 
 
 def source_controls(view):
     settings = st.expander(
-        t("学期、院系与模型设置"), expanded=view is None, key="source_settings", on_change="rerun"
+        t("学期与模型设置"), expanded=view is None, key="source_settings", on_change="rerun"
     )
     with settings:
         scope, model = st.columns([1.2, 1], gap="large")
@@ -432,28 +417,29 @@ def source_controls(view):
                 if st.button(t("重试学期列表"), key="retry_terms"):
                     st.session_state.terms_refresh_at = 0
                     st.rerun()
-            subjects = subject_picker(term, view, settings.open)
             if settings.open:
-                if not subjects:
-                    st.caption(t("选择至少一个院系即可更新课表。"))
-                else:
-                    st.caption(t("更改后自动更新。对话与选课需求会保留，已有课表需重新生成。"))
+                st.caption(t("更改后自动更新。对话与选课需求会保留，已有课表需重新生成。"))
             if view and view["source_mode"] == "live" and settings.open:
                 with st.expander(t("课程数据来源与更新时间")):
                     st.caption(view["snapshot"]["source"])
         with model:
             provider_controls(view)
-        if settings.open and subjects and (view or st.session_state.get("scope_edited")):
-            update_scope(view, term, subjects)
+        failed = st.session_state.get("failed_scope")
+        if view and term == active_term and failed and failed[0] != active_term:
+            st.session_state.pop("failed_scope")
+        if term != active_term:
+            subjects = st.session_state.get("active_subjects", st.session_state.get("initial_subjects", []))
+            directory = subject_directory(term) if subjects else None
+            update_scope(view, term, offered_subjects(subjects, directory))
 
 
 def source_context(view):
     snap = view["snapshot"]
     real = view["source_mode"] == "live"
-    scope = ", ".join(st.session_state.get("active_subjects", []))
-    if real and not scope:
-        scope = ", ".join(sorted({c["id"].split()[0] for c in snap["courses"]}))
-    details = [term_name(snap["term"]), scope, t("{count} 门课程", count=len(snap["courses"]))]
+    subjects = view.get("subjects", st.session_state.get("active_subjects", []))
+    details = [term_name(snap["term"])]
+    if subjects or not real:
+        details.extend([", ".join(subjects), t("{count} 门课程", count=len(snap["courses"]))])
     link = ""
     if real:
         url = f"https://classes.cornell.edu/browse/roster/{quote(snap['term'], safe='')}"
@@ -485,9 +471,10 @@ def send(message, offline_message=None):
         st.session_state.pop("manual_draft", None)
         st.session_state.history.append(("user", message))
         feedback = view.get("message") or ""
-        st.session_state.history.append(
-            ("assistant", {"feedback": feedback, "question": view.get("question")})
-        )
+        reply = {"feedback": feedback, "question": view.get("question")}
+        if "subjects" in view and view["subjects"] != current.get("subjects"):
+            reply["subjects"] = list(view["subjects"])
+        st.session_state.history.append(("assistant", reply))
         if "fallback" in feedback.casefold():
             st.session_state.pop("connection_checked_at", None)
         st.rerun()
@@ -575,6 +562,10 @@ def chat(view):
         for role, message in history:
             speaker = t("你") if role == "user" else t("选课助手")
             display, note = (message, "") if role == "user" else assistant_message(message, mode)
+            if role == "assistant" and isinstance(message, dict) and "subjects" in message:
+                codes = ", ".join(message["subjects"])
+                scope = t("现已选择院系：{subjects}。", subjects=codes) if codes else t("已清空所选院系。")
+                display = scope + "\n" + display
             source = f"<small>{escape(note)}</small>" if note else ""
             parts.append(
                 f'<div class="cc-turn {escape(role)}"><header><strong>{escape(speaker)}</strong>'
@@ -582,7 +573,11 @@ def chat(view):
             )
         st.html("".join(parts) + "</div>")
     else:
-        st.write(t("你想修多少学分？哪些课要保留，哪些时段需要空出来？"))
+        prompt = ("想从哪些院系选课？告诉我你的学分目标，以及希望留空的时间。"
+                  if view["source_mode"] == "live" and not view.get("subjects")
+                  else "你想修多少学分？哪些课要保留，哪些时段需要空出来？")
+        with st.container(key="cc_greeting"):
+            st.write(t(prompt))
         is_live = view["source_mode"] == "live"
         label = "试一句：12 到 15 学分，周五留空" if is_live else "试用示例 · 保留 DEMO 101，周五留空"
         if st.button(t(label), disabled=disabled):
@@ -775,8 +770,11 @@ def requirement_rows(profile):
 
 
 def profile_editor(view):
-    with st.container(border=True):
+    with st.container(border=True, key="cc_requirements"):
         st.subheader(t("需求确认"))
+        live = view.get("source_mode") == "live"
+        if live:
+            subject_picker(view)
         summary = st.container()
         base, draft = profile_for_editor(view)
         with st.expander(t("编辑学分、课程、时间与偏好")):
@@ -803,7 +801,7 @@ def profile_editor(view):
         no_bounds = lo is None and hi is None
         waiting = unresolved_friday(view.get("question"), profile)
         if no_bounds:
-            summary.caption(t("在对话或下方编辑区填入最低或最高学分，即可开始排课。"))
+            summary.caption(t("在对话或下方编辑区填入最低或最高学分。"))
         if invalid_bounds:
             st.error(t("最高学分需要大于或等于最低学分。"))
         if invalid_weights:
@@ -812,7 +810,8 @@ def profile_editor(view):
             st.caption(t("请在对话中选择周五必须无课或尽量留空，也可以在编辑区填写。"))
         if st.button(
             t("确认需求并生成课表"), type="primary", key="confirm_profile",
-            disabled=no_bounds or waiting or not valid,
+            disabled=(no_bounds or waiting or not valid or (live and not view.get("subjects"))
+                      or bool(st.session_state.get("failed_scope"))),
         ) and mutate("/preferences/confirm", profile=profile):
             st.session_state.pop("manual_draft", None)
             if mutate("/schedules/recommend"):
@@ -951,16 +950,19 @@ def main():
         initial_sidebar_state="collapsed",
     )
     st.html(APP_CSS)
-    title, picker = st.columns([3, 1], vertical_alignment="center")
-    with title:
-        st.title("CourseCompass")
     if st.session_state.get("language") not in LANGUAGES:
         requested = st.query_params.get("lang", "en")
         st.session_state.language = requested if requested in LANGUAGES else "en"
-    with picker:
-        st.selectbox(t("语言"), list(LANGUAGES), format_func=LANGUAGES.__getitem__, key="language")
-        if st.query_params.get("lang", "en") != locale():
-            st.query_params["lang"] = locale()
+    with st.container(key="cc_masthead", horizontal=True, horizontal_alignment="distribute",
+                      vertical_alignment="center"):
+        st.title("CourseCompass", anchor=False, width="content")
+        with st.container(horizontal=True, width="content", vertical_alignment="center", gap="medium"):
+            with st.container(width="content"):
+                connection = st.empty()
+            st.selectbox(t("语言"), list(LANGUAGES), format_func=LANGUAGES.__getitem__, key="language",
+                         width=148, label_visibility="collapsed", icon=":material/language:")
+            if st.query_params.get("lang", "en") != locale():
+                st.query_params["lang"] = locale()
     status = connection_status()
     terms = published_terms()
     if "view" not in st.session_state and not st.session_state.get("roster_load_attempted"):
@@ -973,22 +975,22 @@ def main():
             st.warning(t("Cornell 未列出 {requested}。已选择最新公布的 {latest}。", requested=term, latest=term_name(latest)))
             term = latest
         st.session_state.initial_term = term
-        if not codes:
-            directory = subject_directory(term)
-            if directory:
-                subjects = available_subjects(subjects, [item["code"] for item in directory["subjects"]])
         st.session_state.initial_subjects = list(subjects)
-        with st.spinner(t("正在读取 Cornell 的 {term} 课程…", term=term)):
+        loading = "正在读取 Cornell 的 {term} 课程…" if subjects else "正在打开 {term} 的选课工作台…"
+        with st.spinner(t(loading, term=term)):
             model = "live" if st.session_state.get("personal_openai_key") else "cornell"
             new_session("live", model, term, subjects, bookmark=bool(bookmark or codes))
     view = st.session_state.get("view")
-    connection_controls(view, status)
+    connection_controls(view, status, connection)
     if view is None:
         st.warning(t("未能打开 Cornell 课表。请重试，或选择其他学期和院系。"))
         with st.container(horizontal=True):
             if st.button(t("重新载入 Cornell 课程")):
                 st.session_state.roster_load_attempted = False
                 st.rerun()
+        if (st.session_state.get("initial_subjects") and st.button(t("使用空白院系开始"))
+                and new_session("live", "cornell", st.session_state.initial_term, [])):
+            st.rerun()
         source_controls(None)
         st.stop()
     source_context(view)
@@ -1026,8 +1028,8 @@ def main():
         if view.get("previous"):
             ids = [p["course_id"] for p in view["previous"]["picks"]]
             st.warning(t("此前课表需要重新验证：") + ", ".join(ids))
-        conversation, summary = st.columns([1.5, 1], gap="large")
-        with conversation:
+        conversation, summary = st.columns([1.4, 1], gap="medium")
+        with conversation, st.container(key="cc_conversation"):
             chat(view)
         with summary:
             profile_editor(view)

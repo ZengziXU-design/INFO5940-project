@@ -57,6 +57,15 @@ def test_board_has_matching_edit_and_inspection_targets():
     assert "周五" in html
 
 
+def test_calendar_and_legend_highlight_the_course_being_inspected():
+    html = board_markup(classroom_view(), "DEMO 210")
+    buttons = [tag.split(">")[0] for tag in html.split("<button")[1:]]
+    active = [tag for tag in buttons if 'aria-pressed="true"' in tag]
+    assert len(active) == 3  # Two meetings and the corresponding course legend entry.
+    assert all('data-id="DEMO 210"' in tag for tag in active)
+    assert any('aria-pressed="false"' in tag and 'data-id="DEMO 101"' in tag for tag in buttons)
+
+
 def test_untrusted_catalog_text_is_escaped_and_unknown_source_cannot_link():
     view = classroom_view()
     selected = view["snapshot"]["courses"][0]
@@ -143,7 +152,7 @@ def test_streamlit_intake_screen_boots_and_renders_chat(monkeypatch):
     assert not at.exception
     requested = next(call.kwargs["json"] for call in client.__enter__.return_value.request.call_args_list
                      if call.args[1].endswith("/sessions"))
-    assert requested == {"source_mode": "live", "model_mode": "cornell", "term": "SP27", "subjects": ["INFO"]}
+    assert requested == {"source_mode": "live", "model_mode": "cornell", "term": "SP27", "subjects": []}
     assert at.title[0].value == "CourseCompass"
     assert at.chat_input[0].placeholder == "Describe your preferences or request a change"
     assert any(b.label == "Confirm and generate timetable" for b in at.button)
@@ -180,6 +189,8 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
     at.selectbox(key="language").set_value("zh").run()
     assert at.session_state["view"]["source_mode"] == "live"
     assert at.session_state["view"]["model_mode"] == "cornell"
+    assert not at.chat_input[0].disabled and not at.multiselect(key="subject_picker_SP27").value
+    at.multiselect(key="subject_picker_SP27").select("INFO").run()
     minimum = next(w for w in at.number_input if w.label == "最低学分")
     assert minimum.value is None
     minimum.set_value(12.0).run()
@@ -256,6 +267,7 @@ def test_select_course_gateway_from_roster_controls(monkeypatch):
         view = classroom_view()
         view.update(model_mode=json["model_mode"], source_mode=json["source_mode"], schedule=None)
         view["snapshot"]["term"] = json["term"]
+        view["subjects"] = json["subjects"]
         return httpx.Response(200, request=httpx.Request(method, url), json=view)
 
     client = MagicMock()

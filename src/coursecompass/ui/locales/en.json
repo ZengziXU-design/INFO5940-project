@@ -182,5 +182,18 @@
   "请先检查右侧填写的需求，再发送消息。": "Check the values in the requirements editor before sending your message.",
   "请填写最低或最高学分，再生成课表。": "Enter a minimum or maximum credit load before generating a timetable.",
   "仍在使用 {term} · {subjects}。": "The active roster is still {term} · {subjects}.",
-  "Cornell 未列出 {requested}。已选择最新公布的 {latest}。": "Cornell does not list {requested}. Selected the latest published term, {latest}."
+  "Cornell 未列出 {requested}。已选择最新公布的 {latest}。": "Cornell does not list {requested}. Selected the latest published term, {latest}.",
+  "在需求确认中选择至少一个院系，再生成课表。": "Choose at least one department under Requirements to generate your timetable.",
+  "一次最多选择四个院系。请缩小范围后重试。": "Choose up to four departments and try again.",
+  "暂时无法核对此学期的院系，请稍后重试。": "The department directory is unavailable for this term. Try again shortly.",
+  "此学期未列出该院系，请在需求确认中搜索并选择。": "That department is not listed this term. Search the department list under Requirements.",
+  "告诉助手你想选哪些院系的课，或在这里搜索选择。": "Tell the assistant which departments to include, or search here.",
+  "学期与模型设置": "Term and model settings",
+  "使用空白院系开始": "Start without departments",
+  "在对话或下方编辑区填入最低或最高学分。": "Enter a credit minimum or maximum in the chat or editor.",
+  "想从哪些院系选课？告诉我你的学分目标，以及希望留空的时间。": "Which departments would you like to explore? Tell me your credit goal and when you want to keep your schedule open.",
+  "现已选择院系：{subjects}。": "Selected departments: {subjects}.",
+  "已清空所选院系。": "Department selection cleared.",
+  "正在打开 {term} 的选课工作台…": "Opening your {term} planner…",
+  "仍在使用 {scope}。": "Still using {scope}."
 }

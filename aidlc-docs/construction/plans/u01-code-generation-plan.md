@@ -36,3 +36,8 @@ Open the student planner on the published Cornell roster with course-provided GP
 ### Automatic roster selection and requirement entry
 
 Load published semesters in the term picker and apply roster changes to the current session. Preserve the conversation and requirement edits, invalidate timetable results when the new scope loads, and retain the active plan on failure. Keep credit bounds empty until supplied and show them alongside other entered requirements. Retain manual completed-course entry and remove the PDF and saved-preferences controls from the student page.
+
+### Subject requirements and planner layout
+
+- [x] Open a live planning session with empty subjects and credits, support chat and manual subject selection, and retain explicit term and subject bookmarks.
+- [x] Review the conversation, requirements and weekly timetable layouts at desktop and mobile widths, then exercise selection and clearing against the running app.

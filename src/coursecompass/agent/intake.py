@@ -350,6 +350,7 @@ def _hosted(message, profile, pending, snapshot, model_mode, personal_key):
         "Extract only explicitly requested changes from the student's text. Use an empty list or null for unspecified fields. "
         "Convert course IDs to SUBJECT NUMBER, weekday Monday=0. A vague desire for a free day needs a hard versus soft clarification. "
         "For a preference-only request preserve all hard constraints. Weights are relative 0 to 100. Never invent courses, credits or permission. "
+        "The planner handles department selection separately. Only add a department as an interest if the student explicitly says it is a topic they like. "
         "Do not send personal details back. Return a short clarification only if needed.",
         context,
         model_mode,

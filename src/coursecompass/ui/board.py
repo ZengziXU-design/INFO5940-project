@@ -14,61 +14,69 @@ from coursecompass.ui.board_i18n import LOCALES, explanation_lines, label, local
 DAYS = ("一", "二", "三", "四", "五", "六", "日")
 COLORS = ("sage", "blue", "clay", "mauve", "olive")
 CSS = """
-:host {color-scheme:light;color:#172d3a;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+:host {color-scheme:light;color:#242a2b;font:15px/1.55 "Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
 * {box-sizing:border-box}
-.board {--ink:#172d3a;--muted:#415765;--edge:#c4cfd5;--wine:#9f263e;display:grid;grid-template-columns:minmax(218px,1.05fr) minmax(400px,2.3fr) minmax(235px,1.15fr);gap:14px;align-items:start;color:var(--ink)}
+.board {--ink:#242a2b;--muted:#4d5958;--edge:#cfd3cc;--wine:#90293e;display:grid;grid-template-columns:minmax(218px,1.05fr) minmax(400px,2.3fr) minmax(235px,1.15fr);gap:14px;align-items:start;color:var(--ink)}
 h2,h3,p,ul {margin:0}
-h2 {font-size:19px;line-height:1.25;font-weight:750}
+h2 {font-size:clamp(17px,1.5vw,21px);line-height:1.3;font-weight:680;letter-spacing:-.015em}
 h3 {font-size:15px;line-height:1.45}
 button,input,select,summary {font:inherit;color:var(--ink)}
 button,summary,select {cursor:pointer}
 button,a,input,select,summary {scroll-margin:12px}
-:focus-visible {outline:3px solid #146182;outline-offset:2px}
+:focus-visible {outline:3px solid #34717c;outline-offset:2px}
 .panel {overflow:hidden;min-width:0;background:#fff;border:1px solid var(--edge);border-radius:10px}
-.panelhead {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:15px 16px 10px}
+.panelhead {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:17px 16px 12px}
 .meta,.hint,.status,.field-label {font-size:13px;line-height:1.45;color:var(--muted)}
 .hint {margin:0 16px 12px}
 .candidate-controls {padding:0 14px 12px}
-input[type="search"],select {border:1px solid #9aabb5;border-radius:5px;background:#fff;padding:7px 9px;max-width:100%;width:100%;color:var(--ink)}
-input::placeholder {color:#526875;opacity:1}
+input[type="search"],select {border:1px solid #abb5ae;border-radius:5px;background:#fff;padding:7px 9px;max-width:100%;width:100%;color:var(--ink)}
+input::placeholder {color:#515e5b;opacity:1}
 .candidate-results {max-height:clamp(330px,49vh,570px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 10px 8px}
-.card {margin:2px 0 6px;padding:9px 10px 10px;border-left:3px solid transparent;background:#f3f6f8;border-radius:4px}
+.card {margin:2px 0 6px;padding:9px 10px 10px;border:1px solid #e0e3dc;border-inline-start:3px solid transparent;background:#fafbf8;border-radius:5px}
 .card[draggable="true"] {cursor:grab}
-.card.conflict,.card.blocked {background:#f3f3f2}
-.card[aria-current="true"] {border-left-color:var(--wine);background:#fcf2f4}
+.card.conflict,.card.blocked {background:#eeefeb;border-color:#d8dcd5}
+.card.conflict .name,.card.blocked .name {color:var(--muted)}
+.card[aria-current="true"] {border-inline-start-color:var(--wine);background:#fbf1f2}
 .card .open {display:block;width:100%;padding:2px 0;text-align:left;border:0;background:transparent}
 .code {display:block;font-weight:750;line-height:1.35;font-size:15px}
-.name {display:block;overflow-wrap:anywhere;margin-top:2px;color:#263d4b;font-size:14px}
+.name {display:block;overflow-wrap:anywhere;margin-top:2px;color:#2d3837;font-size:14px}
 .status {margin-top:5px}
 .conflicttext {color:#784429}
-button.try {display:inline-block;margin-top:7px;background:#fff;color:#822039;border:1px solid #ae6373;border-radius:5px;padding:4px 10px;font-size:13px;font-weight:650}
+button.try {display:inline-block;margin-top:7px;background:#fff;color:#79253a;border:1px solid #aa6c78;border-radius:5px;padding:4px 10px;font-size:13px;font-weight:650}
 button.try:hover {color:white;background:#842139}
 .card .field-label {display:block;margin:6px 0 2px}
 .card select {font-size:13px}
 .empty {padding:12px;color:var(--muted);font-size:14px}
 [hidden] {display:none!important}
-.week {padding-bottom:13px}
-.week.dragover {outline:3px dashed #9f263e;outline-offset:-4px}
+.week {padding-bottom:13px;border-top:4px solid var(--wine)}
+.week .panelhead {padding-top:14px}
+.week h2 {font-family:"STIX Two Text","Iowan Old Style",Georgia,"Songti SC",serif;font-size:clamp(21px,2.1vw,29px);font-weight:650}
+.week .meta {font-variant-numeric:tabular-nums}
+.week.dragover {outline:3px dashed var(--wine);outline-offset:-4px}
 .calendar-scroll {overflow-x:auto;padding:0 9px}
 .cal {display:grid;grid-template-columns:44px repeat(var(--days),minmax(53px,1fr));min-width:calc(44px + var(--days) * 53px)}
-.dow {font-size:13px;font-weight:700;padding:7px 1px;text-align:center;background:#f0f4f6;border-bottom:1px solid #a5b3bb}
+.dow {font-size:13px;font-weight:700;padding:7px 1px;text-align:center;color:#364140;background:#eff1eb;border-bottom:1px solid #acb5ae}
 .times,.day {height:var(--height);position:relative}
 .times span {position:absolute;transform:translateY(-2px);font-size:11px;color:var(--muted);left:1px;font-variant-numeric:tabular-nums}
-.day {border-left:1px solid #d8e0e4;border-bottom:1px solid #c3d0d7;background:repeating-linear-gradient(to bottom,#cbd6db 0,#cbd6db 1px,transparent 1px,transparent var(--hour))}
+.day {border-left:1px solid #dce0da;border-bottom:1px solid #cfd4cd;background:repeating-linear-gradient(to bottom,#d8ddd6 0,#d8ddd6 1px,transparent 1px,transparent var(--hour))}
 .slot {position:absolute;left:2px;right:2px;border:0;border-left:3px solid var(--block-ink);border-radius:3px;background:var(--tint);color:var(--block-ink);padding:1px 3px;text-align:left;overflow:hidden;font-size:12px;line-height:1.18;font-weight:750}
+.slot[aria-pressed="true"] {box-shadow:inset 0 0 0 1.5px var(--block-ink)}
 .slot small {display:block;font-size:10px;font-weight:550;white-space:nowrap}
 .sage {--block-ink:#204c43;--tint:#d9ede6}.blue {--block-ink:#153e64;--tint:#deebf6}.clay {--block-ink:#6b3921;--tint:#f8e6d8}.mauve {--block-ink:#553568;--tint:#eee4f4}.olive {--block-ink:#4b500e;--tint:#edeecf}
 .legend,.untimed {display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:10px 12px 0}
-.legend button,.untimed button {background:white;border:1px solid #aab9c1;border-radius:4px;padding:4px 7px;font-size:12px;color:var(--ink)}
+.legend button,.untimed button {background:white;border:1px solid #adbbb4;border-radius:4px;padding:4px 7px;font-size:12px;color:var(--ink)}
+.legend button {display:inline-flex;align-items:center;gap:5px}
+.legend button::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--block-ink)}
+.legend button[aria-pressed="true"] {border-color:var(--block-ink);background:var(--tint)}
 .legend button:hover,.untimed button:hover,.card .open:hover .code {text-decoration:underline}
 .facts .body {padding:0 16px 16px;overflow:auto;max-height:clamp(435px,65vh,700px);scrollbar-gutter:stable}
 .detail-code {display:block;color:var(--wine);font-weight:750;font-size:15px}
 .facts .title {font-size:19px;font-weight:720;line-height:1.25;margin:3px 0 8px;overflow-wrap:anywhere}
 .facts p,.facts li {font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.facts section,.facts details {border-top:1px solid #d4dde2;margin-top:10px;padding-top:8px}
+.facts section,.facts details {border-top:1px solid var(--edge);margin-top:10px;padding-top:8px}
 .facts h3 {margin-bottom:5px}
-.facts summary {color:#284b62;font-size:14px;font-weight:650}
-.facts a {color:#16536e;text-underline-offset:2px}
+.facts summary {color:#414e49;font-size:14px;font-weight:650}
+.facts a {color:#79253a;text-underline-offset:2px}
 .facts ul {padding-left:18px}
 .facts .reason {white-space:pre-line}
 .facts .parallel {font-size:13px;color:var(--muted)}
@@ -201,10 +209,11 @@ def package_for(course, package_id):
     return next((p for p in course.get("packages", []) if p["id"] == package_id), {})
 
 
-def course_button(course_id, label, *, css="", action="detail", package_id="", tooltip=""):
+def course_button(course_id, label, *, css="", action="detail", package_id="", tooltip="", pressed=None):
+    state = "" if pressed is None else f' aria-pressed="{str(pressed).lower()}"'
     return (
         f'<button type="button" class="{h(css)}" data-action="{h(action)}" '
-        f'data-id="{h(course_id)}" data-pkg="{h(package_id or "")}" title="{h(tooltip)}">{label}</button>'
+        f'data-id="{h(course_id)}" data-pkg="{h(package_id or "")}" title="{h(tooltip)}"{state}>{label}</button>'
     )
 
 
@@ -283,7 +292,7 @@ def alternative_list(view, courses, selected, locale):
     )
 
 
-def timetable(view, courses, locale):
+def timetable(view, courses, locale, selected=None):
     t = partial(label, locale)
     day_names = weekdays(locale)
     schedule = view.get("schedule") or {"picks": [], "credits": 0}
@@ -292,7 +301,10 @@ def timetable(view, courses, locale):
     for index, pick in enumerate(schedule["picks"]):
         ident = pick["course_id"]
         pkg = package_for(courses.get(ident, {}), pick["package_id"])
-        legend.append(course_button(ident, h(ident + (" · " + t("Pinned") if ident in pins else ""))))
+        legend.append(
+            course_button(ident, h(ident + (" · " + t("Pinned") if ident in pins else "")),
+                          css=COLORS[index % len(COLORS)], pressed=ident == selected)
+        )
         if not pkg.get("meetings") and "async" in str(pkg.get("timing", "")).lower():
             untimed.append(course_button(ident, f"{h(ident)} · {h(credit_label(pick['credits'], locale))}"))
         for meeting in pkg.get("meetings", []):
@@ -329,7 +341,8 @@ def timetable(view, courses, locale):
             title = f"{ident} · {day_names[d]} {span_label}{dates}"
             blocks.append(
                 f'<button class="slot {COLORS[index % len(COLORS)]}" style="top:{top:.3f}%;height:{span:.3f}%;{lane}" '
-                f'data-action="detail" data-id="{h(ident)}" aria-label="{h(title)}" title="{h(title)}">'
+                f'data-action="detail" data-id="{h(ident)}" aria-pressed="{str(ident == selected).lower()}" '
+                f'aria-label="{h(title)}" title="{h(title)}">'
                 f"{h(ident)}<small>{span_label}</small></button>"
             )
         columns.append('<div class="day">' + "".join(blocks) + "</div>")
@@ -479,7 +492,7 @@ def board_markup(view, selected, detail=None, locale="en"):
     return (
         f'<div class="board" lang="{locale}">'
         + alternative_list(view, courses, selected, locale)
-        + timetable(view, courses, locale)
+        + timetable(view, courses, locale, selected)
         + course_details(
             detail.get("course") or courses.get(selected),
             detail.get("reason"),
