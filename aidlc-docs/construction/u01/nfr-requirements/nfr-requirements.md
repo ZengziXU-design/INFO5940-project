@@ -1,0 +1,14 @@
+# U01 quality requirements
+
+Apply these checks to the approved [course planning flow](../functional-design/business-logic-model.md). The [team response budget](../../plans/u01-nfr-requirements-plan.md) is option B. These are acceptance targets; record the actual results during Build and Test.
+
+| Requirement | Observable acceptance check |
+| --- | --- |
+| NFR-01 Correctness | Every published timetable and accepted edit passes the independent validator for selected term, eligibility, pins, exclusions, component pairing, exact credits and all meeting occurrences. Compare outcomes on tiny complete catalogs with exhaustive enumeration. Include TBA, asynchronous, variable-credit and back-to-back cases. A stale or repeated confirmation cannot change state. |
+| NFR-02 Privacy | Both services bind to loopback. Capture mock provider requests, stored preferences and diagnostic output in tests. They must contain no raw PDF, transcript text, grades or secrets. Only confirmed IDs reach the planning API. Save soft preferences locally when explicitly requested. A hosted request must use a configured provider and disclose its use. |
+| NFR-03 Evidence | A student can inspect official facts, attributed commentary, source term/date and missing evidence from both the timetable and alternatives. Pair a synthetic roster with an explicitly labeled mock interaction in the demo. A served cache retains its original retrieval date. |
+| NFR-04 Response and recovery | On the warmed demo laptop and included synthetic term, a local preview must return within 2 seconds and an initial fixture recommendation within 8 seconds, measured across the local planning API. Give each external operation at most 30 seconds including retries. Exercise success, timeout with and without a verified incumbent, bounded fallback, and incomplete data. No external network is required in demo mode. |
+| NFR-05 Usability | A classmate must be able to clarify a preference, confirm a profile, open details, cancel and then confirm a one-for-one swap unassisted. Verify click and drag use the same preview and that the textual conflict, both credit totals and protected pin stay visible. |
+| NFR-06 Reproduction | A teammate should be able to clone a reviewed revision and use the README to install locked dependencies, start both loopback services and reproduce the deterministic demo. Record commands, test counts, a compact timing sample, failures and software versions. Run at least one real-model interaction before final recording after the team confirms access and budget. |
+
+Measure five warm preview and recommendation runs after one warm-up, report the slowest and the actual fixture size. Measure startup separately. Scale is one student on one laptop. Use separate sessions for state isolation and stale-edit testing. Offline reproducibility and live model verification each need their own evidence.

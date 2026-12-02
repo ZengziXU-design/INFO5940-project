@@ -3,8 +3,8 @@
 [Approved functional model](../u01/functional-design/business-logic-model.md) · [Inception NFRs](../../inception/requirements/requirements.md)
 
 - [x] Reload Inception NFR-01 through NFR-06, the local technology baseline and the approved functional design.
-- [ ] Set the response budget for the local classroom workload.
-- [ ] Specify measurable verification of correctness, privacy, evidence, degraded mode, interaction and reproducibility. Identify the stack, the model and the framework for Partial property-based testing.
+- [x] Set the response budget for the local classroom workload.
+- [x] Specify measurable verification of correctness, privacy, evidence, degraded mode, interaction and reproducibility. Identify the stack, the model and the framework for Partial property-based testing.
 - [ ] Request team review of the NFR requirements and stack before NFR Design.
 
 ### Q1 · Waiting for a result during the classroom demo
@@ -17,4 +17,4 @@ B) Allow more search time on the same fixture: previews within 2 seconds, the in
 
 X) Other (give targets for preview, fixture planning and an external operation).
 
-[Answer]:
+[Answer]: B — The team chose up to 2 seconds for a local preview, 8 seconds for a local fixture recommendation and 30 seconds total for an external operation.

@@ -523,3 +523,13 @@ Q1=A，Q2=A，都按你的建议来。你继续按期中的 Inception 和期末�
 **Action**: Recorded team approval and reloaded the approved artifacts and NFR stage rules. Opened the U01 NFR Requirements plan. Python and local framework startup preflight are separate from application validation.
 
 ---
+
+## Construction — U01 NFR Requirements targets and stack
+
+**Timestamp**: 2026-12-02T20:31:37Z
+
+**User input**: “B：换课预览 2 秒、示例排课 8 秒、外部请求最多 30 秒”
+
+**Action**: Recorded B. Prepared the [NFR requirements and stack](construction/u01/nfr-requirements), including measurable cold/warm distinctions, loopback privacy, six quality targets, fallback and actual model verification. The developer environment was prepared without a paid model call. Team review of these artifacts is pending.
+
+---
