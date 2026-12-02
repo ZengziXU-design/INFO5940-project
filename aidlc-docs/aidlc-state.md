@@ -4,7 +4,7 @@
 - Project: CourseCompass, INFO 5940 Team 15
 - Project Type: Greenfield
 - Start Date: 2026-11-19T19:02:28Z
-- Current Stage: INCEPTION COMPLETE — stopped before Construction
+- Current Stage: CONSTRUCTION — U01 Functional Design planning; awaiting team answers
 - AI-DLC version: 1.0.1
 - Base commit after requested pull: ba84f141a04f46003ff1725993ce8e9f71b1dcf5
 - Milestone: 2026-11-24; complete Units Generation and stop before Construction
@@ -26,7 +26,7 @@
 - [x] Workflow Planning — revised execution plan and timetable interaction amendment approved at 2026-11-20T06:48:14Z.
 - [x] Application Design — design presented and continuation authorized by the team representative at 2026-11-20T06:57:43Z.
 - [x] Units Generation — team approval confirmed by the team representative for revision 6676822. Confirmation recorded at 2026-11-24T01:18:04Z.
-- [ ] Construction — not started; outside this milestone.
+- [ ] Construction — started for the final project. U01 Functional Design planning is in progress.
 - [ ] Operations — not required; not started.
 
 ## Requirements Analysis Progress
@@ -72,6 +72,15 @@
 - [x] Verify coverage of all 13 stories, 10 functional requirements and 6 nonfunctional requirements.
 - [x] Record team review and final approval of the generated units.
 
+## U01 Construction progress
+
+- [x] Resume from the approved Units Generation baseline at `d9b19f0`.
+- [x] Prepare the [Functional Design plan](construction/plans/u01-functional-design-plan.md) and linked classroom walkthrough.
+- [ ] Collect the two team answers, write the four Functional Design artifacts and record the team's review.
+- [ ] NFR Requirements and NFR Design. Reassess Infrastructure Design if the local deployment changes.
+- [ ] Code Generation. Review the numbered plan, generate and run the code, then review the code as a team.
+- [ ] Build and Test. Record the integrated results and clean-checkout reproduction.
+
 ## Extension Configuration
 | Extension | Enabled | Decided At |
 | --- | --- | --- |
@@ -87,4 +96,4 @@ The full PBT extension rule was read for Partial mode. PBT-02, PBT-03, PBT-07, P
 - Team-authored inputs remain in docs/.
 
 ## Current Status and Resume
-Read this state, audit.md, the three input documents and inception/requirements/requirement-verification-questions.md before resuming. The previous chat discussion is imported as user-reported context, not as past workflow approvals. Q1–Q10 and explicit team approval of the input documents and Requirements Analysis are recorded. The Requirements Analysis and User Stories baselines and the timetable interaction amendment are approved. The Application Design decisions and the representative's authorization to continue are recorded. The team representative confirmed final approval of the three Units Generation artifacts at revision 6676822. Inception is complete, with the workflow stopped before Construction. The team representative will submit the repository link on Canvas. Do not recreate the removed team-discussion.md. After each future approval gate, reset conversation context as required by the course and resume from these files.
+Read this state, audit.md, the three input documents and inception/requirements/requirement-verification-questions.md before resuming. The previous chat discussion is imported as user-reported context, not as past workflow approvals. Q1–Q10 and explicit team approval of the input documents and Requirements Analysis are recorded. The Requirements Analysis and User Stories baselines and the timetable interaction amendment are approved. The Application Design decisions and the representative's authorization to continue are recorded. The team representative confirmed final approval of the three Units Generation artifacts at revision 6676822. Inception closed at the midterm boundary. For the final project, resume at the two questions in the U01 Functional Design plan above. The class walkthrough illustrates proposed screens; product code and integrated tests are pending. Do not recreate the removed team-discussion.md. After each future approval gate, reset conversation context as required by the course and resume from these files.

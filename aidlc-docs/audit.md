@@ -470,3 +470,28 @@ Ah, 我觉得呢就是推荐课程和这个手动排课它并不是特别冲突�
 **AI Response / Action**: Recorded the confirmation, marked Units Generation and Inception complete, and stopped before Construction as required for the midterm. The team representative will submit the repository URL on Canvas.
 
 ---
+
+## Construction — U01 Functional Design planning
+
+**Timestamp**: 2026-12-02T20:19:38Z
+
+**User input**:
+
+~~~text
+[https://github.com/ZengziXU-design/INFO5940-project](https://github.com/ZengziXU-design/INFO5940-project)
+
+/Users/gangmingzhang/Library/Mobile\ Documents/com\\\~apple\\\~CloudDocs/Documents/INFO-5940/INFO5940-project
+
+我想请你按要求，和期中完成的inception
+先完成一个版本，然后明天上课的时候我可以拿这个版本给他们看看大致成果
+后续可能让他们各自牵头审阅一下各个模块
+下周找时间进行浮现和录像
+
+你觉得怎么样，或者你可以提出更好的方案
+~~~
+
+**Context and action**: The representative requested an initial version for the next class, module review by teammates and reproduction before recording. Resumed the single workflow from approved Units Generation at `d9b19f0`. Reviewed the final handout, applicable AI-DLC rules, unit, story map, requirements and module contracts. Prepared the Functional Design plan with a linked synthetic PDF walkthrough for class review. The Cornell term list and a historical INFO listing were queried as a read-only design check. The enabled Partial property-based testing mode carries forward. Disabled Security and Resiliency extension rule sets were skipped as recorded in Inception.
+
+**Gate status**: The team has not yet answered how to handle undetermined or asynchronous meetings and variable-credit courses in verified plans. The walkthrough illustrates screen states. No team approval, product execution, live model call or application test is recorded here. Resume at the answer lines in the [Functional Design plan](construction/plans/u01-functional-design-plan.md).
+
+---

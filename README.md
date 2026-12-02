@@ -5,6 +5,12 @@
 **Coding agent:** OpenAI Codex (using `AGENTS.md` and `.aidlc-rule-details/`)  
 **Product LLM:** OpenAI gpt-4.1-mini via the OpenAI API. The team will confirm the budget and owner before the first paid call during Construction.
 
+## December 3 classroom review
+
+Download the [CourseCompass design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) and open it in a PDF viewer. Follow the student from profile confirmation to a 12-credit timetable, inspect a conflicting alternative and compare canceling with confirming the swap. The screens use synthetic examples. The working local application is a later Construction deliverable.
+
+The [U01 Functional Design plan](aidlc-docs/construction/plans/u01-functional-design-plan.md) contains the classroom scenario, two open scheduling decisions and proposed module review leads.
+
 ## Team
 
 **Team 15** — member names and NetIDs are listed below; Zengzi Xu’s NetID was supplied in teammate commit `ba84f14`.
