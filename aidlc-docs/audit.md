@@ -513,3 +513,13 @@ Q1=A，Q2=A，都按你的建议来。你继续按期中的 Inception 和期末�
 **Extension applicability**: Partial property-based testing. The design identifies round-trip properties, invariants, domain generators and reproducible shrinking examples for PBT-02/03/07/08. Hypothesis is the selected framework for PBT-09. Actual tests and results belong to Code Generation and Build and Test. Security and Resiliency extension rule sets remain disabled per the Inception decisions.
 
 ---
+
+## Construction — Functional Design approved; NFR Requirements opened
+
+**Timestamp**: 2026-12-02T20:30:31Z
+
+**User input**: “团队已审阅，批准 Functional Design 并继续” (review of the four generated artifacts in `bc18187`).
+
+**Action**: Recorded team approval and reloaded the approved artifacts and NFR stage rules. Opened the U01 NFR Requirements plan. Python and local framework startup preflight are separate from application validation.
+
+---

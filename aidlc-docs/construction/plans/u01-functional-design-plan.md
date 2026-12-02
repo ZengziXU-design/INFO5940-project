@@ -49,7 +49,7 @@ X) Other (describe when a credit value becomes definite and how the bounds shoul
 - [x] Write [business-rules.md](../u01/functional-design/business-rules.md) for selected-term isolation, eligibility, compatible required components, credit range, pins, incomplete data, evidence gaps and every validation outcome. Include a failed multi-course replacement and a stale confirmation.
 - [x] Write [domain-entities.md](../u01/functional-design/domain-entities.md) for course and section-package identities, time intervals, credit choices, profile, evidence, active revision and pending edits. Identify serialization round trips and invariants for pure scheduling logic under Partial property-based testing.
 - [x] Write [frontend-components.md](../u01/functional-design/frontend-components.md) for conversation, profile confirmation, timetable, individual alternatives, details and change preview. Specify the matching drag and click actions, disabled confirmation reasons and the representation of undetermined times.
-- [ ] Review the four documents together and record the actual gate decision in [audit](../../audit.md) and [state](../../aidlc-state.md). Then continue with U01 NFR Requirements.
+- [x] Team approved the four documents at revision `bc18187`. Record the actual gate decision in [audit](../../audit.md) and [state](../../aidlc-state.md). Then continue with U01 NFR Requirements.
 
 ## One real catalog record to inspect
 
