@@ -3,7 +3,7 @@
 - [x] Reload approved Functional Design and NFR Requirements (option B).
 - [x] Resolve the five pattern questions below from the decisions already recorded.
 - [x] Define recovery, isolation, performance, privacy and local component boundaries.
-- [ ] Record team review of the patterns and logical components.
+- [x] The team approved the patterns and logical components at `7a3b89e`.
 
 ### Recovery: what can replace an unavailable source?
 [Answer]: Use an identified compatible snapshot or offer explicitly labeled demo mode. A failed change preserves the last verified plan. Basis: approved FR-09/10 and U01 functional model.

@@ -543,3 +543,15 @@ Q1=A，Q2=A，都按你的建议来。你继续按期中的 Inception 和期末�
 **Action**: Recorded approval. Resumed from the approved artifacts and NFR Design rules, and populated the design plan's five pattern questions using the team's existing choices. Prepared the recovery and concurrency patterns and local component boundaries. Partial PBT uses the previously selected framework at implementation. Separate Infrastructure Design can be skipped for loopback-only hosting as foreseen in the Inception execution plan. NFR Design approval is pending.
 
 ---
+
+## Construction — NFR Design approved; Code Generation plan review
+
+**Timestamp**: 2026-12-02T20:33:46Z
+
+**User input**: “团队已审阅，批准 NFR Design 并继续” for revision `7a3b89e`.
+
+**Action**: Reloaded the unit story map, approved functional and NFR designs, and the Code Generation rules. Skipped separate infrastructure mapping for the existing single-laptop topology and prepared the [eight-step file-level plan](construction/plans/u01-code-generation-plan.md).
+
+**Review prompt**: Please read the complete numbered plan, its file targets and story coverage. Does the team approve generation of the application and tests according to this plan? A second review follows actual code generation and execution.
+
+---
