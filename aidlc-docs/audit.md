@@ -533,3 +533,13 @@ Q1=A，Q2=A，都按你的建议来。你继续按期中的 Inception 和期末�
 **Action**: Recorded B. Prepared the [NFR requirements and stack](construction/u01/nfr-requirements), including measurable cold/warm distinctions, loopback privacy, six quality targets, fallback and actual model verification. The developer environment was prepared without a paid model call. Team review of these artifacts is pending.
 
 ---
+
+## Construction — NFR Requirements approved; U01 NFR Design presented
+
+**Timestamp**: 2026-12-02T20:32:55Z
+
+**User input**: “团队已审阅，批准 NFR Requirements 并继续” for revision `bbda2c8`.
+
+**Action**: Recorded approval. Resumed from the approved artifacts and NFR Design rules, and populated the design plan's five pattern questions using the team's existing choices. Prepared the recovery and concurrency patterns and local component boundaries. Partial PBT uses the previously selected framework at implementation. Separate Infrastructure Design can be skipped for loopback-only hosting as foreseen in the Inception execution plan. NFR Design approval is pending.
+
+---

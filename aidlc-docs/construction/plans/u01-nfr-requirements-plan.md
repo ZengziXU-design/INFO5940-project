@@ -5,7 +5,7 @@
 - [x] Reload Inception NFR-01 through NFR-06, the local technology baseline and the approved functional design.
 - [x] Set the response budget for the local classroom workload.
 - [x] Specify measurable verification of correctness, privacy, evidence, degraded mode, interaction and reproducibility. Identify the stack, the model and the framework for Partial property-based testing.
-- [ ] Request team review of the NFR requirements and stack before NFR Design.
+- [x] Team approved NFR Requirements and the stack at `bbda2c8`.
 
 ### Q1 · Waiting for a result during the classroom demo
 
