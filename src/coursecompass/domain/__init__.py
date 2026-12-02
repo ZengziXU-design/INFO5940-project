@@ -84,8 +84,8 @@ class Snapshot(Record):
 
 class Profile(Record):
     term: str = "DEMO"
-    min_credits: Credit = Decimal(12)
-    max_credits: Credit = Decimal(15)
+    min_credits: Credit | None = None
+    max_credits: Credit | None = None
     pins: list[str] = Field(default_factory=list)
     excluded: list[str] = Field(default_factory=list)
     completed: list[str] = Field(default_factory=list)
@@ -97,6 +97,20 @@ class Profile(Record):
     credit_choices: dict[str, Credit] = Field(default_factory=dict)
     weekly_hours: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     preferred_free_days: list[Weekday] = Field(default_factory=list)
+
+    def accepts_credits(self, amount: Decimal) -> bool:
+        return (
+            (self.min_credits is not None or self.max_credits is not None)
+            and (self.min_credits is None or self.min_credits <= amount)
+            and (self.max_credits is None or amount <= self.max_credits)
+        )
+
+    def credit_range_label(self) -> str:
+        if self.min_credits is None:
+            return f"≤ {self.max_credits}" if self.max_credits is not None else ""
+        if self.max_credits is None:
+            return f"≥ {self.min_credits}"
+        return f"{self.min_credits}–{self.max_credits}"
 
     @field_validator("weights")
     @classmethod
@@ -111,7 +125,7 @@ class Profile(Record):
 
     @model_validator(mode="after")
     def valid_bounds(self):
-        if self.max_credits < self.min_credits:
+        if self.min_credits is not None and self.max_credits is not None and self.max_credits < self.min_credits:
             raise ValueError("Maximum credits must be at least minimum credits.")
         return self
 

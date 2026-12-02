@@ -633,3 +633,11 @@ The student requested selectable, remembered subjects and a quieter model label 
 **Timestamp**: 2026-12-02T22:39:30+00:00
 
 The student requested a Cornell roster and course-provided GPT-4o by default, concise guidance for teammates, and a way to supply their own OpenAI key on the page. They asked to remove both classroom-only choices from the student interface. This iteration keeps the synthetic fixture for automated regression tests. Separate computers use separate course credentials; an existing plan can also select the browser session’s personal OpenAI credential. See the [code summary](construction/u01/code/code-summary.md).
+
+---
+
+## U01 Code Generation review — roster changes and requirements
+
+**Timestamp**: 2026-12-02T23:18:58+00:00
+
+The student requested automatically populated terms, immediate application of settings, a better location for the official roster link, and an empty initial requirements summary. The student also asked to remove the transcript and saved-preferences panel. This revises the earlier Inception UI for PDF import and saved preferences; previously completed course IDs remain editable manually. The agreed initial artifacts remain in the Inception record.

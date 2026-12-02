@@ -43,7 +43,7 @@ def ids(schedule):
 
 def test_initial_swap_and_unchanged_preview():
     catalog = example()
-    profile = Profile(pins=["101"], blocked=[Meeting(days=[4], start=0, end=1440)])
+    profile = Profile(min_credits=12, max_credits=15, pins=["101"], blocked=[Meeting(days=[4], start=0, end=1440)])
     original, status, _ = recommend(profile, catalog)
     assert status == "feasible" and ids(original) == ["101", "210", "240"]
     candidates = alternatives(profile, catalog, original)
@@ -58,7 +58,7 @@ def test_initial_swap_and_unchanged_preview():
 
 def test_multiple_conflicts_and_credit_only_choice():
     catalog = example()
-    p = Profile(pins=["101"])
+    p = Profile(min_credits=12, max_credits=15, pins=["101"])
     original, _, _ = recommend(p, catalog)
     c = course("390", (0,), 540, 890)
     catalog.courses.append(c)
@@ -70,7 +70,7 @@ def test_multiple_conflicts_and_credit_only_choice():
 
 def test_card_prefers_actionable_section_and_groups_subjects_by_feasibility():
     cat = example()
-    p = Profile(pins=["101"])
+    p = Profile(min_credits=12, max_credits=15, pins=["101"])
     active, _, _ = recommend(p, cat)
     blocked = course("001", (0, 2))
     # This is the highest scoring course but collides with the pinned 101.
@@ -131,7 +131,7 @@ def test_infeasible_vs_missing_vs_time_limit():
     p = Profile(min_credits=4, max_credits=4, pins=["101"], blocked=[Meeting(days=[0], start=535, end=600)])
     assert recommend(p, example())[1] == "infeasible"
     assert recommend(p, snapshot(complete=False))[1] == "incomplete"
-    assert recommend(Profile(), example(), seconds=0)[1] == "search_limit"
+    assert recommend(Profile(min_credits=12), example(), seconds=0)[1] == "search_limit"
     c = course("PREREQ")
     c.eligibility = "unknown"
     assert (
@@ -190,3 +190,18 @@ def test_evidence_aware_ranking_and_workload_coverage():
     assert "workload" not in rating.dimensions and rating.score is None
     with pytest.raises(ValueError):
         normalized_weights({"workload": 0})
+
+
+@pytest.mark.parametrize(("low", "high", "action"), [(None, 12, "choose"), (12, None, "add")])
+def test_manual_course_addition_or_replacement_respects_each_supplied_limit(low, high, action):
+    classes = example()
+    profile = Profile(min_credits=12, max_credits=12, pins=["101"])
+    schedule, _, _ = recommend(profile, classes)
+    classes.courses.append(course("400", (4,)))
+    profile = Profile(min_credits=low, max_credits=high, pins=["101"])
+    card = next(item for item in alternatives(profile, classes, schedule) if item["course_id"] == "400")
+    assert card["action"] == action
+    outgoing = card["replacement_options"][0] if action == "choose" else None
+    changed, errors, _ = preview_edit(profile, classes, schedule, "400", outgoing_id=outgoing)
+    assert not errors and not validate(profile, classes, changed.picks)
+    assert changed.credits == (12 if high is not None else 16)

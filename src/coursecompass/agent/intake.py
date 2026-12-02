@@ -303,6 +303,36 @@ def _parsed(schema, instruction, content, model_mode, personal_key=None):
     return parsed
 
 
+_CREDIT_UNIT = re.compile(r"\b(?:credits?|créditos?|units?)\b|学分|學分", re.IGNORECASE)
+_WRITTEN_NUMBER = re.compile(
+    r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|"
+    r"fifteen|sixteen|seventeen|eighteen|nineteen|twenty|uno|dos|tres|cuatro|cinco|seis|"
+    r"siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci\w+|veint\w+)\b|[〇零一二两三四五六七八九十百]",
+    re.IGNORECASE,
+)
+_SHORT_CREDIT_ANSWER = re.compile(
+    r"(?:(?:i (?:want|need|would like)|i['’]d like|quiero|necesito|我想要?|我希望)\s*)?"
+    r"(?:(?:between|at least|at most|exactly|entre|至少|最多|正好)\s*)?"
+    r"\d+(?:\.\d+)?(?:\s*(?:[-–—~至到]|to|and|y|a)\s*\d+(?:\.\d+)?)?[.。!！]?",
+    re.IGNORECASE,
+)
+
+
+def _mentions_credits(message: str, previous_question: str | None) -> bool:
+    # Require evidence for a numerical credit change. The empty chat also asks
+    # about credits, so a short direct answer such as “I'd like 12–15” is valid.
+    if _SHORT_CREDIT_ANSWER.fullmatch(message.strip()):
+        return True
+    if _CREDIT_UNIT.search(message):
+        return any(c.isdigit() for c in message) or bool(_WRITTEN_NUMBER.search(message))
+    if _CREDIT_UNIT.search(previous_question or ""):
+        # An answer may switch topics, e.g. “Keep CS 1110” or “周五没课”.
+        # Accept a quantity-only reply, including number words and polite endings.
+        answer = re.sub(r"[,，]?\s*(?:please|por favor|谢谢)[.。!！]?$", "", message.strip(), flags=re.IGNORECASE)
+        return bool(_SHORT_CREDIT_ANSWER.fullmatch(_WRITTEN_NUMBER.sub("1", answer).strip()))
+    return False
+
+
 def _hosted(message, profile, pending, snapshot, model_mode, personal_key):
     ids = [course.id for course in snapshot.courses if course.id in _codes(message)]
     context = json.dumps(
@@ -326,9 +356,12 @@ def _hosted(message, profile, pending, snapshot, model_mode, personal_key):
         personal_key,
     )
     data = profile.model_dump()
-    for key in ("min_credits", "max_credits", "weekly_hours"):
-        if getattr(patch, key) is not None:
-            data[key] = getattr(patch, key)
+    if _mentions_credits(message, pending):
+        for key in ("min_credits", "max_credits"):
+            if getattr(patch, key) is not None:
+                data[key] = getattr(patch, key)
+    if patch.weekly_hours is not None:
+        data["weekly_hours"] = patch.weekly_hours
     for key, values in [
         ("pins", patch.pins_to_add),
         ("excluded", patch.exclusions_to_add),
@@ -375,7 +408,7 @@ def interpret(
             return (
                 profile,
                 pending,
-                "Local privacy check: use the local PDF importer or enter completed course IDs.",
+                "Local privacy check: enter only completed course IDs in the requirements editor.",
             )
         try:
             draft, question, response = _hosted(message, profile, pending, snapshot, model_mode, personal_key)

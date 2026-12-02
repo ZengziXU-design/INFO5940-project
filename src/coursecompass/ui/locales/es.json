@@ -14,7 +14,7 @@
   "春季": "Primavera",
   "夏季": "Verano",
   "冬季": "Invierno",
-  "{season} {year} ({term})": "{season} de {year} ({term})",
+  "{year} 年{season}（{term}）": "{season} de {year} ({term})",
   "课堂示例": "Ejemplo de clase",
   "字段无效": "Valor no válido",
   "API 返回 HTTP {status}。": "El servicio de planificación devolvió HTTP {status}.",
@@ -169,5 +169,18 @@
   "OpenAI 暂时无法回应，请稍后重试。": "OpenAI no está disponible. Vuelve a intentarlo más tarde.",
   "Cornell 未接受此课程密钥。请检查自己的课程连接。": "Cornell no ha aceptado la clave del curso. Comprueba tu conexión al curso.",
   "Cornell AI 的额度或速率受限，请稍后重试。": "La IA de Cornell ha indicado un límite de uso. Inténtalo más tarde.",
-  "Cornell AI 暂时无法回应，请检查自己的课程连接后重试。": "La IA de Cornell no está disponible. Comprueba tu conexión al curso y vuelve a intentarlo."
+  "Cornell AI 暂时无法回应，请检查自己的课程连接后重试。": "La IA de Cornell no está disponible. Comprueba tu conexión al curso y vuelve a intentarlo.",
+  "学期": "Período",
+  "暂时无法更新 Cornell 已公布的学期。": "No se pudo actualizar la lista de períodos publicados por Cornell.",
+  "重试学期列表": "Reintentar la lista de períodos",
+  "选择至少一个院系即可更新课表。": "Selecciona al menos una materia para actualizar la oferta.",
+  "更改后自动更新。对话与选课需求会保留，已有课表需重新生成。": "Los cambios se aplican automáticamente. Se conservan la conversación y las preferencias. Genera un horario nuevo al cambiar la oferta.",
+  "课程数据来源与更新时间": "Fuente de los cursos y fecha de actualización",
+  "重试所选课表": "Reintentar la oferta seleccionada",
+  "在对话或下方编辑区填入最低或最高学分，即可开始排课。": "Indica el mínimo o el máximo de créditos en el chat o en el editor para empezar.",
+  "请在需求编辑器里手动填写已修课程编号。": "Introduce los códigos de las asignaturas que ya cursaste en el editor de preferencias.",
+  "请先检查右侧填写的需求，再发送消息。": "Revisa los valores del editor de preferencias antes de enviar tu mensaje.",
+  "请填写最低或最高学分，再生成课表。": "Indica un mínimo o máximo de créditos antes de generar el horario.",
+  "仍在使用 {term} · {subjects}。": "La oferta activa sigue siendo {term} · {subjects}.",
+  "Cornell 未列出 {requested}。已选择最新公布的 {latest}。": "Cornell no incluye {requested}. Se seleccionó el último período publicado, {latest}."
 }

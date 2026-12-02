@@ -57,3 +57,35 @@ def test_fresh_session_uses_applied_term_and_subjects_from_bookmark(monkeypatch)
     assert starts == [
         {"model_mode": "cornell", "source_mode": "live", "term": "FA26", "subjects": ["CS", "INFO"]}
     ]
+
+
+@pytest.mark.parametrize("bookmark", [None, "SP99"])
+def test_fresh_session_uses_latest_term_and_an_offered_subject(monkeypatch, bookmark):
+    starts = []
+
+    def respond(method, url, **kwargs):
+        req = httpx.Request(method, url)
+        if url.endswith("/capabilities"):
+            data = {"cornell": {"ready": False, "configured": False, "reason": "not_configured"}}
+        elif url.endswith("/terms"):
+            data = {"terms": ["SU27", "SP27", "FA24"]}
+        elif url.endswith("/subjects?term=SU27"):
+            data = {"subjects": [{"code": "CHEM", "name": "Chemistry"}]}
+        elif url.endswith("/sessions"):
+            starts.append(kwargs["json"])
+            return httpx.Response(503, request=req)
+        else:
+            raise AssertionError(url)
+        return httpx.Response(200, json=data, request=req)
+
+    mock = MagicMock()
+    mock.request.side_effect = respond
+    monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(mock))
+    screen = AppTest.from_file(str(Path(app.__file__)))
+    if bookmark:
+        screen.query_params["term"] = bookmark
+    screen.run()
+    assert not screen.exception
+    assert starts == [{"model_mode": "cornell", "source_mode": "live", "term": "SU27", "subjects": ["CHEM"]}]
+    assert screen.selectbox(key="term_choice").options[0] == "Summer 2027 (SU27)"
+    assert all("SP99" not in label for label in screen.selectbox(key="term_choice").options)

@@ -32,3 +32,7 @@ Replace comma-delimited subject entry with a searchable, term-specific Cornell d
 ### Team access and student-facing defaults
 
 Open the student planner on the published Cornell roster with course-provided GPT-4o selected. Explain course access beside the model control, including the student’s own course key or private Codespace. Offer an optional password field for a personal OpenAI key scoped to the running browser session. Keep provider switches separate from term and subject changes. Retain the synthetic term and local parser for developer regression tests. Check first use with and without a course connection, key removal and isolation between sessions.
+
+### Automatic roster selection and requirement entry
+
+Load published semesters in the term picker and apply roster changes to the current session. Preserve the conversation and requirement edits, invalidate timetable results when the new scope loads, and retain the active plan on failure. Keep credit bounds empty until supplied and show them alongside other entered requirements. Retain manual completed-course entry and remove the PDF and saved-preferences controls from the student page.

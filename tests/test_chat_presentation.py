@@ -35,7 +35,7 @@ def test_previous_offline_or_direct_answers_and_privacy_turns_remain_attributed(
         "question": "Previous clarification?",
     }
     body, note = app.assistant_message(privacy, "cornell")
-    assert "local transcript importer" in body and note == "Processed locally"
+    assert body == app.tr("en", "请在需求编辑器里手动填写已修课程编号。") and note == "Processed locally"
 
 
 def test_chat_shows_model_once_and_escapes_user_and_assistant_text(monkeypatch):

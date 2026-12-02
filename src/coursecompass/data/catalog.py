@@ -74,13 +74,28 @@ def _official(path, params, cache_key, deadline=None, *, normalize=None):
         ) from error
 
 
+def _term_directory(data):
+    # Winter starts in December of the previous calendar year, before Spring.
+    seasons = {"WI": 0, "SP": 1, "SU": 2, "FA": 3}
+    rows = data.get("rosters")
+    if not isinstance(rows, list):
+        raise TypeError("Cornell returned no term directory.")
+    terms = {
+        row["slug"] for row in rows if isinstance(row, dict)
+        and isinstance(row.get("slug"), str) and re.fullmatch(r"(?:SP|SU|FA|WI)[0-9]{2}", row["slug"])
+    }
+    if not terms:
+        raise ValueError("Cornell returned no published terms.")
+    return {"terms": sorted(terms, key=lambda term: (int(term[2:]), seasons[term[:2]]), reverse=True)}
+
+
 def published_terms() -> list[str]:
-    result, _, _ = _official("/config/rosters.json", {}, "terms-v1")
-    return [
-        r["slug"]
-        for r in reversed(result.get("rosters", []))
-        if re.fullmatch(r"(?:SP|SU|FA|WI)\d{2}", r.get("slug", ""))
-    ]
+    result, _, _ = _official(
+        "/config/rosters.json", {}, "terms-v1", time.monotonic() + 5, normalize=_term_directory
+    )
+    if "rosters" in result:  # Existing installs may have a raw directory cached.
+        result = _term_directory(result)
+    return result["terms"]
 
 
 def _subject_directory(data):

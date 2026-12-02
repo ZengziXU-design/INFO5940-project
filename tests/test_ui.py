@@ -115,6 +115,14 @@ def unconfigured():
     return {"cornell": {"configured": False, "ready": False, "transport": "none", "reason": "not_configured"}}
 
 
+def roster_directory(url):
+    if url.endswith("/terms"):
+        return {"terms": ["SP27", "FA26"]}
+    if "/subjects?" in url:
+        return {"subjects": [{"code": "INFO", "name": "Information Science"}]}
+    return None
+
+
 def test_streamlit_intake_screen_boots_and_renders_chat(monkeypatch):
     from unittest.mock import MagicMock
 
@@ -122,10 +130,19 @@ def test_streamlit_intake_screen_boots_and_renders_chat(monkeypatch):
     monkeypatch.setattr("httpx.Client", lambda **kwargs: client)
     view = classroom_view()
     view["schedule"] = None
-    client.__enter__.return_value.request.return_value.json.side_effect = [unconfigured(), view]
+    def respond(method, url, **kwargs):
+        from httpx import Request, Response
+
+        data = roster_directory(url)
+        if data is None:
+            data = unconfigured() if url.endswith("/capabilities") else view
+        return Response(200, request=Request(method, url), json=data)
+
+    client.__enter__.return_value.request.side_effect = respond
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     assert not at.exception
-    requested = client.__enter__.return_value.request.call_args.kwargs["json"]
+    requested = next(call.kwargs["json"] for call in client.__enter__.return_value.request.call_args_list
+                     if call.args[1].endswith("/sessions"))
     assert requested == {"source_mode": "live", "model_mode": "cornell", "term": "SP27", "subjects": ["INFO"]}
     assert at.title[0].value == "CourseCompass"
     assert at.chat_input[0].placeholder == "Describe your preferences or request a change"
@@ -143,6 +160,8 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
     ready = {"configured": True, "ready": True, "transport": "codespace", "reason": "connected"}
     monkeypatch.setattr(main, "cornell_status", lambda: ready)
     client = TestClient(main.app)
+    monkeypatch.setattr(catalog, "published_terms", lambda: ["SP27", "FA26"])
+    monkeypatch.setattr(catalog, "published_subjects", lambda term: roster_directory("/subjects?"))
 
     def recorded_roster(term, subjects):
         assert term == "SP27" and subjects == ["INFO"]
@@ -150,7 +169,8 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
 
     def recorded_reply(message, profile, question, model_mode, snapshot, *args, **kwargs):
         assert model_mode == "cornell" and "DEMO 101" in message
-        draft = profile.model_copy(update={"pins": ["DEMO 101"]})
+        assert float(profile.min_credits) == 12 and profile.max_credits is None
+        draft = Profile.model_validate({**profile.model_dump(), "pins": ["DEMO 101"], "max_credits": 12})
         return draft, None, "Cornell AI Gateway · openai.gpt-4o · Review the interpreted profile before confirmation."
 
     monkeypatch.setattr(catalog, "load_live", recorded_roster)
@@ -160,7 +180,10 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
     at.selectbox(key="language").set_value("zh").run()
     assert at.session_state["view"]["source_mode"] == "live"
     assert at.session_state["view"]["model_mode"] == "cornell"
-    at.chat_input[0].set_value("我想保留 DEMO 101。").run()
+    minimum = next(w for w in at.number_input if w.label == "最低学分")
+    assert minimum.value is None
+    minimum.set_value(12.0).run()
+    at.chat_input[0].set_value("我想保留 DEMO 101，最多修 12 学分。").run()
     assert at.session_state["view"]["draft"]["pins"] == ["DEMO 101"]
     next(b for b in at.button if b.label == "确认需求并生成课表").click().run()
     assert not at.exception
@@ -189,6 +212,8 @@ def test_unavailable_roster_retries_real_courses_without_offering_demo(monkeypat
         request = httpx.Request(method, url)
         if url.endswith("/capabilities"):
             return httpx.Response(200, request=request, json=unconfigured())
+        if data := roster_directory(url):
+            return httpx.Response(200, request=request, json=data)
         if url.endswith("/sessions"):
             starts.append((json["source_mode"], json["model_mode"]))
         return httpx.Response(503, request=request, json={"detail": "Cornell unavailable"})
@@ -225,6 +250,8 @@ def test_select_course_gateway_from_roster_controls(monkeypatch):
     def response(method, url, *, json=None):
         if url.endswith("/capabilities"):
             return httpx.Response(200, request=httpx.Request(method, url), json=unconfigured())
+        if data := roster_directory(url):
+            return httpx.Response(200, request=httpx.Request(method, url), json=data)
         requests.append(json)
         view = classroom_view()
         view.update(model_mode=json["model_mode"], source_mode=json["source_mode"], schedule=None)
@@ -236,7 +263,8 @@ def test_select_course_gateway_from_roster_controls(monkeypatch):
     monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(client))
     screen = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     screen.radio(key="model_picker").set_value("cornell").run()
-    next(b for b in screen.button if b.label == "Start a new plan with these settings").click().run()
+    assert not any(b.label == "Start a new plan with these settings" for b in screen.button)
+    assert len(requests) == 1
     assert not screen.exception
     assert requests[-1]["model_mode"] == "cornell" and requests[-1]["source_mode"] == "live"
     assert screen.session_state["view"]["model_mode"] == "cornell"
@@ -263,6 +291,8 @@ def test_connected_first_visit_and_language_switch_preserve_the_plan(monkeypatch
                     "reason": "connected",
                 }
             }
+        elif roster_directory(url):
+            data = roster_directory(url)
         else:
             assert url.endswith("/sessions") and json["model_mode"] == "cornell"
             data = view
@@ -315,6 +345,8 @@ def test_reconnect_keeps_the_existing_cornell_conversation(monkeypatch):
             }
             if path.endswith("/reconnect"):
                 assert method == "POST" and json == {}
+        elif roster_directory(url):
+            data = roster_directory(url)
         elif path == "/sessions":
             data = view
         else:
@@ -330,7 +362,9 @@ def test_reconnect_keeps_the_existing_cornell_conversation(monkeypatch):
     assert not screen.exception
     assert screen.session_state["view"]["model_mode"] == "cornell"
     assert screen.session_state["history"] == [("user", "Keep my course.")]
-    assert calls == ["/capabilities", "/sessions", "/capabilities/cornell/reconnect"]
+    assert [p for p in calls if not roster_directory(p)] == [
+        "/capabilities", "/sessions", "/capabilities/cornell/reconnect"
+    ]
 
 
 def test_fallback_exposes_actual_http_status_without_formatting_it_as_success():

@@ -14,7 +14,7 @@
   "春季": "Spring",
   "夏季": "Summer",
   "冬季": "Winter",
-  "{season} {year} ({term})": "{season} {year} ({term})",
+  "{year} 年{season}（{term}）": "{season} {year} ({term})",
   "课堂示例": "Classroom demo",
   "字段无效": "Invalid field",
   "API 返回 HTTP {status}。": "The planning service returned HTTP {status}.",
@@ -169,5 +169,18 @@
   "OpenAI 暂时无法回应，请稍后重试。": "OpenAI is unavailable. Please try again later.",
   "Cornell 未接受此课程密钥。请检查自己的课程连接。": "Cornell did not accept the course key. Check your course connection.",
   "Cornell AI 的额度或速率受限，请稍后重试。": "Cornell AI reported a usage limit. Try again later.",
-  "Cornell AI 暂时无法回应，请检查自己的课程连接后重试。": "Cornell AI is unavailable. Check your course connection and try again."
+  "Cornell AI 暂时无法回应，请检查自己的课程连接后重试。": "Cornell AI is unavailable. Check your course connection and try again.",
+  "学期": "Term",
+  "暂时无法更新 Cornell 已公布的学期。": "Cornell’s published terms could not be refreshed.",
+  "重试学期列表": "Retry term list",
+  "选择至少一个院系即可更新课表。": "Choose at least one subject to update the roster.",
+  "更改后自动更新。对话与选课需求会保留，已有课表需重新生成。": "Changes apply automatically. Your conversation and preferences stay with you. Generate a new timetable for the updated roster.",
+  "课程数据来源与更新时间": "Roster source and update time",
+  "重试所选课表": "Retry selected roster",
+  "在对话或下方编辑区填入最低或最高学分，即可开始排课。": "Enter a minimum or maximum credit load in chat or below to start planning.",
+  "请在需求编辑器里手动填写已修课程编号。": "Enter completed course codes in the preferences editor.",
+  "请先检查右侧填写的需求，再发送消息。": "Check the values in the requirements editor before sending your message.",
+  "请填写最低或最高学分，再生成课表。": "Enter a minimum or maximum credit load before generating a timetable.",
+  "仍在使用 {term} · {subjects}。": "The active roster is still {term} · {subjects}.",
+  "Cornell 未列出 {requested}。已选择最新公布的 {latest}。": "Cornell does not list {requested}. Selected the latest published term, {latest}."
 }

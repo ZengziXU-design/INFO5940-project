@@ -14,7 +14,7 @@ from coursecompass.data import catalog, store
 from coursecompass.domain import Course, Profile, Schedule, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.5.0")
+app = FastAPI(title="CourseCompass", version="0.6.0")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)
@@ -41,7 +41,13 @@ class SelectModel(Mutation):
     model_mode: Literal["mock", "live", "cornell"]
 
 
+class SelectScope(Mutation):
+    term: str = Field(pattern=r"^(?:SP|SU|FA|WI)[0-9]{2}$")
+    subjects: list[Annotated[str, Field(pattern=r"^[A-Z]{2,8}$")]] = Field(min_length=1, max_length=4)
+
+
 class Utterance(Mutation):
+    profile: Profile | None = None
     message: str = Field(min_length=1, max_length=4000)
 
 
@@ -71,6 +77,7 @@ class View(Payload):
     snapshot: Snapshot
     source_mode: str
     model_mode: str
+    subjects: list[str]
 
 
 class Detail(Payload):
@@ -85,6 +92,7 @@ class Session:
     model_mode: str
     profile: Profile
     draft: Profile
+    subjects: list[str] = field(default_factory=list)
     personal_key_only: bool = False
     session_id: str = field(default_factory=lambda: uuid4().hex)
     revision: int = 0
@@ -117,6 +125,7 @@ class Session:
                 "snapshot",
                 "source_mode",
                 "model_mode",
+                "subjects",
             )
         }
 
@@ -228,27 +237,58 @@ def select_model(req: SelectModel, openai_key: OpenAIKeyHeader = None):
         return session.view()
 
 
-@app.post(PREFIX + "/sessions", response_model=View)
-def new_session(req: Start, openai_key: OpenAIKeyHeader = None):
-    key = personal_openai_key(req.model_mode, openai_key)
+def load_roster(term, subjects):
     try:
-        snapshot = (
-            catalog.load_demo() if req.source_mode == "demo" else catalog.load_live(req.term, req.subjects)
-        )
+        snapshot = catalog.load_live(term, subjects)
     except Exception as exc:
         raise HTTPException(
             503, "Could not load the selected roster. Retry or select another term or subject."
         ) from exc
-    if req.source_mode == "live" and snapshot.term != req.term:
+    if snapshot.term != term:
         raise HTTPException(502, "Catalog term mismatch.")
-    profile = Profile(term=snapshot.term)
+    return snapshot
+
+
+@app.post(PREFIX + "/sessions", response_model=View)
+def new_session(req: Start, openai_key: OpenAIKeyHeader = None):
+    key = personal_openai_key(req.model_mode, openai_key)
+    if req.source_mode == "live":
+        snapshot = load_roster(req.term, req.subjects)
+        profile = Profile(term=snapshot.term)
+    else:
+        snapshot = catalog.load_demo()
+        profile = Profile(term=snapshot.term, min_credits=12, max_credits=15)
     session = Session(
         snapshot, req.source_mode, req.model_mode, profile, profile.model_copy(deep=True),
+        subjects=list(dict.fromkeys(req.subjects)) if req.source_mode == "live" else [],
         personal_key_only=bool(key),
     )
     with registry_lock:
         sessions[session.session_id] = session
     return session.view()
+
+
+@app.post(PREFIX + "/sessions/scope", response_model=View)
+def select_scope(req: SelectScope):
+    session = session_for(req.session_id)
+    subjects = list(dict.fromkeys(req.subjects))
+    with session.lock:
+        session.guard(req.revision)
+        if session.source_mode != "live":
+            raise HTTPException(422, "Only a Cornell roster plan can change its scope.")
+        if req.term == session.snapshot.term and set(subjects) == set(session.subjects):
+            return session.view()
+    snapshot = load_roster(req.term, subjects)
+    with session.lock:
+        session.guard(req.revision)
+        session.snapshot, session.subjects = snapshot, subjects
+        session.profile = session.profile.model_copy(update={"term": req.term})
+        session.draft = session.draft.model_copy(update={"term": req.term})
+        session.confirmed, session.status, session.message = False, "intake", ""
+        session.schedule, session.previous, session.pending = None, None, None
+        session.alternatives = []
+        session.revision += 1
+        return session.view()
 
 
 @app.get(PREFIX + "/sessions/{session_id}", response_model=View)
@@ -265,10 +305,13 @@ def parse(req: Utterance, openai_key: OpenAIKeyHeader = None):
         s.guard(req.revision)
         model_mode = s.model_mode
         key = personal_openai_key(model_mode, openai_key, personal_only=s.personal_key_only)
-        draft, question = s.draft.model_copy(deep=True), s.question
+        base = req.profile or s.draft
+        if base.term != s.snapshot.term:
+            raise HTTPException(422, "The requirements and selected term must agree.")
+        draft, question, snapshot = base.model_copy(deep=True), s.question, s.snapshot
     try:
         updated, question, reply = intake.interpret(
-            req.message.strip(), draft, question, model_mode, s.snapshot, key
+            req.message.strip(), draft, question, model_mode, snapshot, key
         )
         updated = Profile.model_validate(updated.model_dump() if isinstance(updated, Profile) else updated)
     except intake.ProviderUnavailable as exc:
@@ -293,6 +336,8 @@ def confirm_profile(req: ConfirmProfile):
         if s.question and req.profile is None:
             raise HTTPException(422, "Resolve the clarification or explicitly confirm the edited fields.")
         profile = req.profile or s.draft
+        if profile.min_credits is None and profile.max_credits is None:
+            raise HTTPException(422, "CREDIT_RANGE_REQUIRED")
         if profile.term != s.snapshot.term:
             raise HTTPException(422, "Start a session for the selected term before confirming this profile.")
         s.pending = None
@@ -313,8 +358,8 @@ def recommend(req: Mutation):
         s.guard(req.revision)
         if not s.confirmed or s.question or s.draft != s.profile:
             raise HTTPException(409, "Confirm your current planning profile first.")
-        profile = s.profile
-    schedule, status, message = engine.recommend(profile, s.snapshot)
+        profile, snapshot = s.profile, s.snapshot
+    schedule, status, message = engine.recommend(profile, snapshot)
     with s.lock:
         s.guard(req.revision)
         s.status, s.message, s.pending = status, message, None
@@ -388,10 +433,10 @@ def cancel_edit(preview_id: str, req: Mutation):
 @app.get(PREFIX + "/courses/{course_id}", response_model=Detail)
 def course_detail(course_id: str, session_id: str, openai_key: OpenAIKeyHeader = None):
     s = session_for(session_id)
-    course = next((c for c in s.snapshot.courses if c.id == course_id), None)
-    if course is None:
-        raise HTTPException(404, "Course is outside this session's roster.")
     with s.lock:
+        course = next((c for c in s.snapshot.courses if c.id == course_id), None)
+        if course is None:
+            raise HTTPException(404, "Course is outside this session's roster.")
         profile, model_mode, personal_only = s.profile, s.model_mode, s.personal_key_only
     try:
         key = personal_openai_key(model_mode, openai_key, personal_only=personal_only)

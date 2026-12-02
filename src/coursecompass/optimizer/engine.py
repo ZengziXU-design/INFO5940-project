@@ -10,6 +10,7 @@ from coursecompass.scoring.ranking import assess, normalized_weights
 
 MAX_PACKAGES = 90
 SEARCH_SECONDS = 3.0
+NEED_CREDITS = "Enter a minimum or maximum credit target before generating a timetable."
 
 
 def overlaps(a: Meeting, b: Meeting) -> bool:
@@ -116,9 +117,13 @@ def validate(profile: Profile, snapshot: Snapshot, picks: list[Pick]) -> list[st
         resolved.append((course.id, package))
     for pin in sorted(set(profile.pins) - seen):
         errors.append(f"Pinned course {pin} must remain in the timetable.")
-    if not profile.min_credits <= total <= profile.max_credits:
+    if profile.min_credits is None and profile.max_credits is None:
+        errors.append(NEED_CREDITS)
+    elif not picks:
+        errors.append("Select at least one course for the timetable.")
+    elif not profile.accepts_credits(total):
         errors.append(
-            f"{total} credits fall outside the confirmed {profile.min_credits}–{profile.max_credits} range."
+            f"{total} credits fall outside the confirmed {profile.credit_range_label()} range."
         )
     return errors
 
@@ -137,6 +142,8 @@ def _pick(profile: Profile, course: Course, package: Package) -> Pick:
 def recommend(
     profile: Profile, snapshot: Snapshot, *, seconds: float | None = None
 ) -> tuple[Schedule | None, str, str]:
+    if profile.min_credits is None and profile.max_credits is None:
+        return None, "clarification", NEED_CREDITS
     if snapshot.term != profile.term:
         return None, "incomplete", "Choose a catalog snapshot matching the confirmed term."
     try:
@@ -198,7 +205,7 @@ def recommend(
         for j in range(i):
             if options[i][0].id != options[j][0].id and _clashes(a, options[j][1]):
                 model.add(variables[i] + variables[j] <= 1)
-    amounts = [*credits, profile.min_credits, profile.max_credits]
+    amounts = [v for v in [*credits, profile.min_credits, profile.max_credits] if v is not None]
     places = max(0, *(-v.normalize().as_tuple().exponent for v in amounts))
     if places > 8 or any(abs(v) > 1_000_000 for v in amounts):
         return (
@@ -208,8 +215,11 @@ def recommend(
         )
     scale = 10**places
     total = sum(int(v * scale) * bit for v, bit in zip(credits, variables))
-    model.add(total >= int(profile.min_credits * scale))
-    model.add(total <= int(profile.max_credits * scale))
+    model.add(sum(variables) >= 1)
+    if profile.min_credits is not None:
+        model.add(total >= int(profile.min_credits * scale))
+    if profile.max_credits is not None:
+        model.add(total <= int(profile.max_credits * scale))
 
     class BestVerified(cp_model.CpSolverSolutionCallback):
         def __init__(self):
@@ -264,7 +274,7 @@ def recommend(
     return (
         None,
         "infeasible",
-        f"No complete combination satisfies the pins, availability and {profile.min_credits}–{profile.max_credits} credits in this catalog.",
+        f"No complete combination satisfies the pins, availability and {profile.credit_range_label()} credits in this catalog.",
     )
 
 
@@ -295,9 +305,9 @@ def _edit_options(profile, course, package, schedule, current_packages):
         for pick in schedule.picks
         if pick.course_id not in profile.pins
         and (not conflicts or pick.course_id in conflicts)
-        and profile.min_credits <= added_credits - pick.credits <= profile.max_credits
+        and profile.accepts_credits(added_credits - pick.credits)
     )
-    if not conflicts and profile.min_credits <= added_credits <= profile.max_credits:
+    if not conflicts and profile.accepts_credits(added_credits):
         return "add", possible, conflicts, "Fits the confirmed times and credit range."
     if len(possible) == 1:
         return "swap", possible, conflicts, f"Preview replacing {possible[0]}."
@@ -306,7 +316,7 @@ def _edit_options(profile, course, package, schedule, current_packages):
     reason = (
         f"Adding {course.id} would give {added_credits} credits. "
         f"No permitted one-course replacement keeps the total within "
-        f"{profile.min_credits}–{profile.max_credits} credits."
+        f"{profile.credit_range_label()} credits."
     )
     return "blocked", [], conflicts, reason
 

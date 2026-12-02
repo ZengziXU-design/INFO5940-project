@@ -40,6 +40,8 @@ def planning_screen(monkeypatch):
         requests.append((path, secret))
         if path == "/capabilities":
             result = {"cornell": {"reason": "not_configured", "ready": False, "configured": False}}
+        elif path == "/terms":
+            result = {"terms": ["SP27", "FA26"]}
         elif path.startswith("/subjects"):
             result = {"subjects": [{"code": "INFO", "name": "Information Science"}]}
         elif path == "/sessions":

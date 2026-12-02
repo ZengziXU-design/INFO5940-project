@@ -72,6 +72,11 @@ def test_hosted_uses_validated_change_and_explanation(monkeypatch):
     monkeypatch.setattr(intake, "_parsed", fake)
     profile, _, reply = intake.interpret("Keep DEMO 101", Profile(), None, "live", snap)
     assert profile.pins == ["DEMO 101"] and "OpenAI" in reply
+    assert profile.min_credits is None and profile.max_credits is None
+    target, _, _ = intake.interpret("I want 12–15 credits. Keep DEMO 101.", profile, None, "live", snap)
+    assert (target.min_credits, target.max_credits) == (12, 15)
+    unchanged, _, _ = intake.interpret("Keep DEMO 101", target, None, "live", snap)
+    assert (unchanged.min_credits, unchanged.max_credits) == (12, 15)
     reason = intake.explain(snap.courses[0], profile, "live")
     assert "OpenAI" in reason and snap.courses[0].evidence[0].source in reason
 
@@ -224,3 +229,22 @@ def test_private_academic_records_stay_local_in_supported_languages(monkeypatch,
     monkeypatch.setattr(intake, "_parsed", lambda *args: pytest.fail("private message reached the model"))
     _, _, note = intake.interpret(message, Profile(), None, "cornell", load_demo())
     assert "privacy" in note
+
+
+@pytest.mark.parametrize(("text", "pending", "expected"), [
+    ("I'd like 12–15", None, True),
+    ("exactly 12", None, True),
+    ("12", None, True),
+    ("My limit is 12 hours per week", None, False),
+    ("Tell me about credits", None, False),
+    ("twelve, please", "How many credits?", True),
+    ("Me gustaría cursar doce créditos", None, True),
+    ("我想修十二学分", None, True),
+    ("Keep Fridays free", "How many credits?", False),
+    ("Keep CS 1110", "How many credits?", False),
+    ("只想周五没课", "多少学分？", False),
+    ("8 hours a week", "How many credits?", False),
+    ("十二，谢谢", "多少学分？", True),
+])
+def test_conversational_credit_evidence(text, pending, expected):
+    assert intake._mentions_credits(text, pending) == expected
