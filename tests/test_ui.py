@@ -93,6 +93,8 @@ def test_streamlit_intake_screen_boots_and_renders_chat(monkeypatch):
     client.__enter__.return_value.request.return_value.json.return_value = view
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     assert not at.exception
+    requested = client.__enter__.return_value.request.call_args.kwargs["json"]
+    assert requested == {"source_mode": "live", "model_mode": "mock", "term": "SP27", "subjects": ["INFO"]}
     assert at.title[0].value == "CourseCompass"
     assert at.chat_input[0].placeholder == "输入选课需求或修改意见"
     assert any(b.label == "确认需求并生成课表" for b in at.button)
@@ -106,11 +108,24 @@ def test_classroom_buttons_use_real_session_service(monkeypatch):
     from coursecompass.api.main import app as service
 
     client = TestClient(service)
+
+    def recorded_roster(term, subjects):
+        assert term == "SP27" and subjects == ["INFO"]
+        return catalog.load_demo().model_copy(update={"term": term})
+
+    monkeypatch.setattr(catalog, "load_live", recorded_roster)
     monkeypatch.setattr("httpx.Client", lambda **kwargs: nullcontext(client))
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
+    assert at.session_state["view"]["source_mode"] == "live"
+    next(r for r in at.radio if r.label == "课程来源").set_value("离线课堂示例").run()
+    assert at.session_state["view"]["source_mode"] == "live"
+    next(b for b in at.button if b.label == "使用所选来源开始新规划").click().run()
+    assert at.session_state["view"]["source_mode"] == "demo"
     for label in ("试用示例 · 保留 DEMO 101，周五留空", "周五必须无课", "确认需求并生成课表"):
         next(b for b in at.button if b.label == label).click().run(timeout=10)
         assert not at.exception
+        if label.startswith("试用示例"):
+            assert next(b for b in at.button if b.label == "确认需求并生成课表").disabled
     view = at.session_state["view"]
     assert view["schedule"]["credits"] == "12"
     assert {p["course_id"] for p in view["schedule"]["picks"]} == {"DEMO 101", "DEMO 210", "DEMO 240"}
@@ -122,3 +137,40 @@ def test_classroom_buttons_use_real_session_service(monkeypatch):
         "DEMO 315",
         "DEMO 240",
     }
+
+
+def test_initial_unavailable_roster_keeps_source_choice_explicit(monkeypatch):
+    from contextlib import nullcontext
+    from unittest.mock import MagicMock
+
+    import httpx
+
+    calls = []
+
+    def response(method, url, *, json):
+        calls.append(json["source_mode"])
+        request = httpx.Request(method, url)
+        if json["source_mode"] == "live":
+            return httpx.Response(503, request=request, json={"detail": "Cornell unavailable"})
+        view = classroom_view()
+        view["schedule"] = None
+        return httpx.Response(200, request=request, json=view)
+
+    client = MagicMock()
+    client.request.side_effect = response
+    monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(client))
+    at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
+    assert not at.exception
+    assert calls == ["live"]
+    next(b for b in at.button if b.label == "使用离线课堂示例").click().run()
+    assert at.session_state["view"]["source_mode"] == "demo"
+    assert calls == ["live", "demo"]
+
+
+def test_unanswered_friday_allows_explicit_manual_resolution():
+    draft = {"blocked": [], "preferred_free_days": []}
+    assert app.unresolved_friday("Friday free?", draft)
+    assert not app.unresolved_friday("Friday free?", {**draft, "preferred_free_days": [4]})
+    assert not app.unresolved_friday(
+        "Friday free?", {**draft, "blocked": [{"days": [4], "start": 0, "end": 1440}]}
+    )

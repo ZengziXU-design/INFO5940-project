@@ -575,3 +575,15 @@ Q1=A，Q2=A，都按你的建议来。你继续按期中的 Inception 和期末�
 **Review prompt**: The team can use the README and local launcher to run this revision, inspect the code, and request changes or approve Code Generation. A real paid model call, independent teammate reproduction and formal Build and Test remain outstanding.
 
 ---
+
+## Construction — Real Cornell planning and contrast revision during code review
+
+**Timestamp**: 2026-12-02T21:10:46Z
+
+**User input**: “我想先在自己电脑上用 Cornell 的真实课程试一下，从对话生成课表再手动换课。同时页面的颜色和结构有些奇怪，看不清一些信息 请你做一个用户友好型的”
+
+**Action**: Traced the mismatch between the fixed light background, native dark-theme controls and the hidden source selector. Refined the U01 frontend design and the targeted code plan. The existing approved stories US-01, US-04 and US-07 through US-09 already cover the requested capabilities. Regenerated the source controls, theme, weekly board and actionable alternatives. Verified the updated implementation with official Cornell data, local interpretation and actual browser interactions. [Code and verification summary](construction/u01/code/code-summary.md).
+
+**Review status**: Generated code remains available for team review. No live paid inference or formal Build and Test approval is recorded by this revision.
+
+---

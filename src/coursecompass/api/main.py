@@ -14,7 +14,7 @@ from coursecompass.data import catalog, store
 from coursecompass.domain import Course, Profile, Schedule, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.1.0")
+app = FastAPI(title="CourseCompass", version="0.2.0")
 PREFIX = "/api/v1"
 
 

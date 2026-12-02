@@ -68,6 +68,44 @@ def test_multiple_conflicts_and_credit_only_choice():
     assert preview_edit(p, catalog, original, "390", outgoing_id="210")[0].credits == 12
 
 
+def test_card_prefers_actionable_section_and_groups_subjects_by_feasibility():
+    cat = example()
+    p = Profile(pins=["101"])
+    active, _, _ = recommend(p, cat)
+    blocked = course("001", (0, 2))
+    # This is the highest scoring course but collides with the pinned 101.
+    p.interests = ["001"]
+    candidate = course("320", (0, 2))
+    candidate.packages.append(course("320-B", (1, 3), 660, 710).packages[0])
+    choice = course("340", (4,))
+    cat.courses.extend([blocked, candidate, choice])
+    cards = alternatives(p, cat, active)
+    by_id = {c["course_id"]: c for c in cards}
+    assert [c["action"] for c in cards] == ["swap", "swap", "choose", "blocked"]
+    assert by_id["320"]["package_id"] == "320-B-01"
+    assert by_id["320"]["replacement_options"] == ["210"]
+    assert by_id["340"]["replacement_options"] == ["210", "240"]
+    assert "Pinned" in by_id["001"]["reason"] or "pinned" in by_id["001"]["reason"]
+    for card in cards:
+        args = (p, cat, active, card["course_id"], card["package_id"])
+        if card["action"] == "swap":
+            proposed, errors, outgoing = preview_edit(*args)
+            assert proposed and not errors and [outgoing] == card["replacement_options"]
+        elif card["action"] == "choose":
+            assert preview_edit(*args)[0] is None
+            assert all(preview_edit(*args, outgoing_id=cid)[0] for cid in card["replacement_options"])
+
+
+def test_package_budget_preserves_distinct_courses(monkeypatch):
+    monkeypatch.setattr("coursecompass.optimizer.engine.MAX_PACKAGES", 3)
+    first = course("101", (0,))
+    first.packages.extend(first.packages[0].model_copy(update={"id": f"101-extra-{i}"}) for i in range(10))
+    cat = snapshot(first, course("102", (1,)), course("103", (2,)))
+    plan, status, _ = recommend(Profile(pins=["101"], min_credits=12, max_credits=12), cat)
+    assert status == "search_limit"
+    assert plan and ids(plan) == ["101", "102", "103"]
+
+
 def test_credit_selection_async_and_incomplete():
     c = course("VAR")
     pkg = c.packages[0]

@@ -7,7 +7,7 @@
 
 ## Run CourseCompass on a laptop
 
-On the prepared classroom Mac, double-click [Start-CourseCompass.command](Start-CourseCompass.command). It opens the web interface at [127.0.0.1:8501](http://127.0.0.1:8501). Leave its Terminal window open while using the app. Press Control-C in that window to stop both local services. If a different app already uses a default port, run `uv run --locked python scripts/run_local.py --api-port 8001 --ui-port 8502`.
+On the prepared Mac, double-click [Start-CourseCompass.command](Start-CourseCompass.command). Open the local URL printed in Terminal; the default is [127.0.0.1:8501](http://127.0.0.1:8501). If the previous CourseCompass release is still using that port, the launcher opens the new release at [127.0.0.1:8502](http://127.0.0.1:8502) to preserve the open timetable. Leave that Terminal window open while planning. Control-C stops the two services it launched.
 
 On another teammate's laptop, install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
@@ -19,22 +19,21 @@ uv sync --locked
 uv run --locked python scripts/run_local.py
 ```
 
-The first installation needs a network connection. After installation, `uv run --locked --offline python scripts/run_local.py` starts the classroom mode without internet or an API key. Run `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` from the project root to check the code. On the prepared Mac the launcher detects the project-specific uv and Python environment automatically.
+The first installation and the first request for a Cornell roster need a network connection. Subsequent requests can use the labeled local roster cache. The four-course synthetic exercise is available offline. Run `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` in the project root to check the build.
 
-### Three minutes in the classroom
+### Try a real Cornell swap
 
-1. Start in **课堂示例 / 离线模拟**. Type “我想要12到15学分，保留 DEMO 101，希望周五没课。” into chat. When asked, choose **周五必须无课**. Review the interpreted requirements and click **确认需求并生成课表**.
-2. Verify that the week contains DEMO 101, 210 and 240, for 12 credits. Click the individual DEMO 315 alternative to open its course details. Its card names the conflict with DEMO 210.
-3. Click **预览调整**. Read the two affected meetings and the 12-to-12 credit total. Click **取消调整** and verify that 210 remains. Drag the same card into the timetable and click **确认调整**. Tuesday and Thursday now show 315; the pin on 101 and the free Friday remain in force.
-4. Try “Keep my required course but reduce the workload.” Review the proposed profile and any new timetable before accepting it. Try an additional hard Monday exclusion to see the reason it conflicts with the sole Monday section of the pinned course.
-
-The four fictional courses exercise the real solver, validator and session service. The default conversational interpreter is a labeled local fallback. [Classroom design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) · [Code and verification summary](aidlc-docs/construction/u01/code/code-summary.md)
+1. On a fresh start the source shown above the conversation is **Cornell Class Roster · 2027 春季（SP27） · INFO**. To explore another term or subject open **更改学期与来源**. The conversation uses local rules by default. Loading official courses requires no model key.
+2. Enter “我想修 12 到 15 学分，希望周五没课。” Choose **周五必须无课**, check the displayed conditions, then click **确认需求并生成课表**.
+3. In the December 2 snapshot, the initial 12-credit week contains INFO 1340, 2770, 3200 and 3561. Find **INFO 6120 · Ubiquitous Computing** in the alternative-course search. Open the course detail to inspect its published section and Cornell source.
+4. Click **预览换课**. Read the proposed removal of **INFO 3561 · Computing Cultures** and the before/after credits. Click **取消调整** to keep 3561. Try again by dragging 6120 onto the timetable or by clicking the preview action, then **确认调整**. Both Monday and Wednesday 10:10–11:25 meetings switch, the total stays at 12 and Friday stays empty. If the published roster changes, select a card marked as eligible for a swap and use its actual preview.
+5. Sources are independent. To run the earlier fictional classroom scenario, use **更改学期与来源**, select **离线课堂示例** and explicitly start the new plan. Its four courses and DEMO 210/315 swap remain available. [Design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) · [Validation record](aidlc-docs/construction/u01/code/code-summary.md)
 
 ### Cornell data and hosted inference
 
-The sidebar lets the student choose roster source and conversation source independently and start a new session. For official data try `FA24` and `INFO`. Each live request covers one term and up to four selected subjects. The UI labels the scope and cache provenance. Unsupported section pairings, TBA times and unclear prerequisites stay unresolved; the student can confirm eligibility. The app does not automatically fetch community ratings. Where no permitted review, workload or difficulty evidence is available, the detail pane says so.
+The source controls on the main page let the student choose the term, subjects, dataset and conversational mode independently before starting a new session. Each live request covers one term and up to four selected subjects. The UI labels the scope and cache provenance. Unsupported section pairings, TBA times and unclear prerequisites stay unresolved; the student can confirm eligibility. The app does not automatically fetch community ratings. Where no permitted review, workload or difficulty evidence is available, the detail pane says so.
 
-For the hosted path, the team must agree on the account owner and paid-call budget. Obtain a key on the [OpenAI API keys page](https://platform.openai.com/api-keys), set `OPENAI_API_KEY` privately in the launching shell, set `COURSECOMPASS_ENABLE_LIVE_MODEL=1`, and launch from that shell. Select **OpenAI · 真实模型** in the sidebar and start a new session. The product requests structured interpretation and grounded explanations from `gpt-4.1-mini`. If the provider fails, the response identifies the local fallback. Do not put secrets or transcripts in Git.
+For the hosted path, the team must agree on the account owner and paid-call budget. Obtain a key on the [OpenAI API keys page](https://platform.openai.com/api-keys), set `OPENAI_API_KEY` privately in the launching shell, set `COURSECOMPASS_ENABLE_LIVE_MODEL=1`, and launch from that shell. Select **OpenAI 模型** in the main source controls and start a new session. The product requests structured interpretation and grounded explanations from `gpt-4.1-mini`. If the provider fails, the response identifies the local fallback. Do not put secrets or transcripts in Git.
 
 The local API binds to 127.0.0.1:8000. Sessions live in memory and end on restart. Dated Cornell records and explicitly saved soft preferences use SQLite under `~/.coursecompass/`. Set `COURSECOMPASS_DATA_DIR` to choose another local directory.
 

@@ -1,7 +1,7 @@
 """Enumerate feasible CP-SAT assignments and independently validate before publishing."""
 
 from decimal import Decimal
-from itertools import combinations
+from itertools import combinations, islice, zip_longest
 
 from ortools.sat.python import cp_model
 
@@ -172,7 +172,14 @@ def recommend(
             unresolved.extend(i[1] for i in issues if i[0] in {"clarification", "incomplete"})
         options.extend(valid)
     truncated = len(options) > MAX_PACKAGES
-    options = options[:MAX_PACKAGES]
+    if truncated:
+        # Give distinct courses a chance before spending the budget on their
+        # second or third lecture/lab combinations. Pinned courses come first.
+        grouped = {}
+        for course, package in options:
+            grouped.setdefault(course.id, []).append((course, package))
+        rounds = zip_longest(*grouped.values())
+        options = list(islice((item for batch in rounds for item in batch if item), MAX_PACKAGES))
     model = cp_model.CpModel()
     variables = [model.new_bool_var(f"p{i}") for i in range(len(options))]
     by_course: dict[str, list] = {}
@@ -266,6 +273,44 @@ def _active_packages(snapshot: Snapshot, schedule: Schedule):
     return [(c, p) for c in snapshot.courses for p in c.packages if (c.id, p.id) in selected]
 
 
+def _edit_options(profile, course, package, schedule, current_packages):
+    """Classify a package against the verified week before ranking its card."""
+    conflicts = sorted(c.id for c, active in current_packages if _clashes(package, active))
+    problem = _problem(profile, course, package)
+    if problem:
+        return "blocked", [], conflicts, problem[1]
+    if len(conflicts) > 1:
+        return (
+            "blocked",
+            [],
+            conflicts,
+            (f"{course.id} overlaps multiple courses: {', '.join(conflicts)}. One swap cannot resolve them."),
+        )
+    if conflicts and conflicts[0] in profile.pins:
+        return "blocked", [], conflicts, f"{course.id} overlaps pinned course {conflicts[0]}."
+
+    added_credits = schedule.credits + _credit(profile, course, package)
+    possible = sorted(
+        pick.course_id
+        for pick in schedule.picks
+        if pick.course_id not in profile.pins
+        and (not conflicts or pick.course_id in conflicts)
+        and profile.min_credits <= added_credits - pick.credits <= profile.max_credits
+    )
+    if not conflicts and profile.min_credits <= added_credits <= profile.max_credits:
+        return "add", possible, conflicts, "Fits the confirmed times and credit range."
+    if len(possible) == 1:
+        return "swap", possible, conflicts, f"Preview replacing {possible[0]}."
+    if possible:
+        return "choose", possible, conflicts, "Choose one course to replace: " + ", ".join(possible) + "."
+    reason = (
+        f"Adding {course.id} would give {added_credits} credits. "
+        f"No permitted one-course replacement keeps the total within "
+        f"{profile.min_credits}–{profile.max_credits} credits."
+    )
+    return "blocked", [], conflicts, reason
+
+
 def preview_edit(
     profile: Profile,
     snapshot: Snapshot,
@@ -285,37 +330,35 @@ def preview_edit(
     packages = sorted(
         (p for p in course.packages if not package_id or p.id == package_id), key=lambda p: p.id
     )
-    old = _active_packages(snapshot, schedule)
-    swaps: dict[str, Schedule] = {}
+    current = _active_packages(snapshot, schedule)
+    swaps = {}
     reasons = []
     for package in packages:
-        problem = _problem(profile, course, package)
-        if problem:
-            reasons.append(problem[1])
+        action, removals, _, reason = _edit_options(profile, course, package, schedule, current)
+        if action == "blocked":
+            reasons.append(reason)
             continue
         incoming = _pick(profile, course, package)
-        collisions = {c.id for c, active in old if _clashes(package, active)}
-        if len(collisions) > 1:
-            reasons.append(
-                f"{course_id} overlaps multiple courses: {', '.join(sorted(collisions))}. One swap cannot resolve them."
-            )
-            continue
-        if collisions & set(profile.pins):
-            reasons.append(f"{course_id} overlaps pinned course {next(iter(collisions))}.")
-            continue
-        direct = schedule.picks + [incoming]
-        direct_errors = validate(profile, snapshot, direct)
-        if outgoing_id is None and not direct_errors:
-            return _schedule(direct), [], None
-        removals = [outgoing_id] if outgoing_id else sorted(collisions or active_ids - set(profile.pins))
-        reasons.extend(direct_errors)
+        if outgoing_id is None and action == "add":
+            picks = [*schedule.picks, incoming]
+            errors = validate(profile, snapshot, picks)
+            if not errors:
+                return _schedule(picks), [], None
+            reasons.extend(errors)
+        if outgoing_id:
+            if outgoing_id not in removals:
+                reasons.append(f"Removing {outgoing_id} does not produce a valid plan for {course.id}.")
+                continue
+            removals = [outgoing_id]
         for remove in removals:
+            if remove in swaps:
+                continue
             picks = [p for p in schedule.picks if p.course_id != remove] + [incoming]
             errors = validate(profile, snapshot, picks)
             if errors:
                 reasons.extend(errors)
             else:
-                swaps.setdefault(remove, _schedule(picks))
+                swaps[remove] = _schedule(picks)
     if len(swaps) == 1:
         remove, result = next(iter(swaps.items()))
         return result, [], remove
@@ -324,8 +367,23 @@ def preview_edit(
     return None, list(dict.fromkeys(reasons)) or ["No supported package can be previewed."], outgoing_id
 
 
+# The first two actions can open a concrete, valid preview in one step.
+ACTION_ORDER = {"add": 0, "swap": 0, "choose": 1, "blocked": 2}
+
+
+def _card_key(card):
+    return (
+        ACTION_ORDER[card["action"]],
+        -(card["score"] if card["score"] is not None else -1),
+        -card["coverage"],
+        card["course_id"],
+        card["action"] != "add",
+        card["package_id"] or "",
+    )
+
+
 def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> list[dict]:
-    old = _active_packages(snapshot, schedule)
+    current = _active_packages(snapshot, schedule)
     active_ids = {p.course_id for p in schedule.picks}
     cards = []
     for course in snapshot.courses:
@@ -333,51 +391,35 @@ def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> li
             continue
         choices = []
         for package in course.packages:
-            conflicts = sorted(c.id for c, p in old if _clashes(package, p))
-            problem = _problem(profile, course, package)
+            action, options, conflicts, reason = _edit_options(profile, course, package, schedule, current)
             rank = assess(profile, [(course, package)])
-            score = rank.score if rank.score is not None else -1
             choices.append(
-                (
-                    (bool(problem), len(conflicts), -score, -rank.coverage, package.id),
-                    package,
-                    conflicts,
-                    rank,
-                    problem,
-                )
+                {
+                    "course_id": course.id,
+                    "package_id": package.id,
+                    "action": action,
+                    "replacement_options": options if action in {"swap", "choose"} else [],
+                    "conflicts": conflicts,
+                    "reason": reason,
+                    "score": rank.score,
+                    "coverage": rank.coverage,
+                    "dimensions": rank.dimensions,
+                }
             )
         if choices:
-            _, package, conflicts, rank, problem = min(choices, key=lambda entry: entry[0])
-            score = rank.score
-            reason = (
-                problem[1]
-                if problem
-                else (
-                    "Time conflict with " + ", ".join(conflicts)
-                    if conflicts
-                    else "No overlap with current courses."
-                )
-            )
-            card = {
-                "course_id": course.id,
-                "package_id": package.id,
-                "conflicts": conflicts,
-                "reason": reason,
-                "score": score,
-                "coverage": rank.coverage,
-                "dimensions": rank.dimensions,
-            }
+            cards.append(min(choices, key=_card_key))
         else:
-            card = {
-                "course_id": course.id,
-                "package_id": None,
-                "conflicts": [],
-                "reason": "Section data is unavailable.",
-                "score": None,
-                "coverage": 0,
-                "dimensions": {},
-            }
-        cards.append(card)
-    return sorted(
-        cards, key=lambda c: (-(c["score"] if c["score"] is not None else -1), -c["coverage"], c["course_id"])
-    )
+            cards.append(
+                {
+                    "course_id": course.id,
+                    "package_id": None,
+                    "action": "blocked",
+                    "replacement_options": [],
+                    "conflicts": [],
+                    "reason": "Section data is unavailable.",
+                    "score": None,
+                    "coverage": 0,
+                    "dimensions": {},
+                }
+            )
+    return sorted(cards, key=_card_key)

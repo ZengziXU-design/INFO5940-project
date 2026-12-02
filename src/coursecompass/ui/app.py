@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import os
 import re
+from html import escape
 from urllib.parse import quote
 
 import httpx
@@ -21,23 +22,37 @@ WEIGHTS = {
     "difficulty": "难度",
     "teaching": "教学质量",
 }
-EXAMPLE = "I need 12 to 15 credits. Keep DEMO 101. I want Fridays free."
-EXAMPLE_REPLY = "Friday off is a hard requirement. No Friday classes."
+DEFAULT_TERM = "SP27"
+DEFAULT_SUBJECTS = ["INFO"]
+REAL_EXAMPLE = "我想修 12 到 15 学分，希望周五没课。"
+DEMO_EXAMPLE = "我想修 12 到 15 学分，保留 DEMO 101，希望周五没课。"
 APP_CSS = """
 <style>
-.stApp{background:#f6f5ee;color:#1d3128}
-[data-testid=stHeader]{background:transparent}
-[data-testid=stMainBlockContainer]{max-width:1440px;padding-top:3rem;padding-bottom:4rem}
-[data-testid=stSidebar]{background-color:#e9eee5}
-[data-testid=stMain] h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(38px,5vw,65px);line-height:1.04;letter-spacing:-.055em;color:#193b2b}
-[data-testid=stMain] h2,[data-testid=stMain] h3{color:#213e31}
-[data-testid=stMain] h2{font-size:1.45rem;letter-spacing:-.035em}
-.stButton>button[kind=primary],.stFormSubmitButton>button[kind=primary]{background:#285c43;color:white;border-color:#285c43}
-.stButton>button:focus-visible,.stFormSubmitButton>button:focus-visible{outline:3px solid #9c4b25}
-[data-testid=stForm]{background:#fffcf5;border:1px solid #cdd7c8}
-[data-testid=stSidebar] a{color:#285c43}
+[data-testid="stMainBlockContainer"] {max-width: 1460px; padding-top: 2.5rem; padding-bottom: 3rem}
+[data-testid="stMain"] h1 {font-size: clamp(1.9rem, 3vw, 2.7rem); line-height: 1.12; letter-spacing: -.045em; padding: 0}
+[data-testid="stMain"] h2, [data-testid="stMain"] h3 {font-size: 1.25rem; letter-spacing: -.02em; padding-top: 0}
+[data-testid="stCaptionContainer"] {font-size:.91rem}
+.cc-messages {display:grid; gap:.65rem; max-height:23rem; overflow:auto; padding:.1rem .25rem .1rem 0}
+.cc-turn {max-width:92%; padding:.65rem .95rem; border-radius:.6rem; border:1px solid #c4cfd5;
+font: 1rem/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; color:#172d3a; overflow-wrap:anywhere; white-space:pre-wrap}
+.cc-turn.user {justify-self:end; background:#f0f4f7}
+.cc-turn.assistant {justify-self:start; background:#fff; border-left:3px solid #9f263e}
+.cc-turn strong {display:block;font-size:.81rem;line-height:1.5;color:#465a66}
+.cc-source {padding:.65rem 0 .85rem; border-bottom:1px solid #bac8ce; display:flex; align-items:baseline; flex-wrap:wrap; gap:.25rem 1.1rem}
+.cc-source b {font-size:1.02rem}.cc-source span {font-size:.95rem}
+.cc-facts {display:grid; grid-template-columns:max-content minmax(0,1fr); margin:.2rem 0 .4rem;gap:.35rem .9rem; font-size:1rem}
+.cc-facts dd {margin:0; overflow-wrap:anywhere; font-weight:600}
+@media(max-width:700px){[data-testid="stMainBlockContainer"]{padding-top:1.7rem}.cc-turn{max-width:98%}}
 </style>
 """
+
+SEASONS = {"FA": "秋季", "SP": "春季", "SU": "夏季", "WI": "冬季"}
+
+
+def term_name(term):
+    if re.fullmatch(r"(FA|SP|SU|WI)\d{2}", term):
+        return f"20{term[2:]} {SEASONS[term[:2]]}（{term}）"
+    return "课堂示例" if term == "DEMO" else term
 
 
 def api(method, path, **kwargs):
@@ -93,6 +108,7 @@ def new_session(source, model, term, subjects):
         st.error(describe_error(exc))
         return False
     set_view(view)
+    st.session_state.active_subjects = list(subjects) if source == "live" else []
     st.session_state.history = []
     st.session_state.selected = None
     st.session_state.detail = {}
@@ -106,71 +122,135 @@ def words(value, uppercase=False):
     return list(dict.fromkeys(c.upper() if uppercase else c for c in chunks))
 
 
-def sidebar():
-    with st.sidebar:
-        st.header("会话设置")
-        source = st.radio("课程数据", ["课堂示例", "Cornell Class Roster"])
-        model = st.radio("对话来源", ["离线模拟", "OpenAI · 真实模型"])
-        if model.startswith("OpenAI"):
-            st.caption("将发送选课消息和必要的规划信息。需要 API 密钥与付费调用许可。")
-        term, subjects = "DEMO", ["INFO"]
-        if source != "课堂示例":
-            if st.button("载入公开学期"):
+def source_controls(view):
+    with st.expander("更改学期与来源", expanded=view is None):
+        left, right = st.columns(2)
+        source = left.radio(
+            "课程来源", ["Cornell 公开课表", "离线课堂示例"], horizontal=True, key="source_picker"
+        )
+        model = right.radio("对话方式", ["本地规则解析", "OpenAI 模型"], horizontal=True, key="model_picker")
+        if model == "OpenAI 模型":
+            st.caption("需要本地 API 密钥和调用许可。选课消息和必要的规划信息将交给 OpenAI。")
+        term, subjects = "DEMO", []
+        if source == "Cornell 公开课表":
+            left, right = st.columns(2)
+            options = list(dict.fromkeys([DEFAULT_TERM, *st.session_state.get("terms", [])]))
+            term = (
+                left.selectbox(
+                    "学期代码",
+                    options,
+                    accept_new_options=True,
+                    help="可输入 Cornell 学期代码，例如 FA24 或 SP26。",
+                )
+                .strip()
+                .upper()
+            )
+            subjects = words(
+                right.text_input(
+                    "院系代码（最多 4 个）", "INFO", help="多个代码之间使用逗号，例如 INFO, CS。"
+                ),
+                True,
+            )
+            if st.button("查看 Cornell 已公布的学期"):
                 try:
                     st.session_state.terms = api("GET", "/terms")["terms"]
+                    st.rerun()
                 except httpx.HTTPError as exc:
                     st.error(describe_error(exc))
-            if st.session_state.get("terms"):
-                term = st.selectbox("学期", list(reversed(st.session_state.terms)))
-            else:
-                term = st.text_input("学期代码", "FA24").strip().upper()
-            subjects = words(st.text_input("课程院系（逗号分隔）", "INFO"), True)
-        if st.button("以这些设置开始新会话") and new_session(
-            "demo" if source == "课堂示例" else "live",
-            "mock" if model == "离线模拟" else "live",
-            term,
-            subjects,
-        ):
-            st.rerun()
+        if view and (view.get("schedule") or st.session_state.get("history")):
+            st.caption("开始新规划会清空当前对话与课表。")
+        if st.button("使用所选来源开始新规划"):
+            if source == "Cornell 公开课表" and (
+                not re.fullmatch(r"(FA|SP|SU|WI)\d{2}", term) or not 1 <= len(subjects) <= 4
+            ):
+                st.error("请输入学期代码和 1 至 4 个院系代码。")
+            elif new_session(
+                "live" if source == "Cornell 公开课表" else "demo",
+                "live" if model == "OpenAI 模型" else "mock",
+                term,
+                subjects,
+            ):
+                st.rerun()
+        if view and view["source_mode"] == "live":
+            st.caption(view["snapshot"]["source"])
+            st.link_button(
+                "打开 Cornell 学期课表",
+                f"https://classes.cornell.edu/browse/roster/{quote(view['snapshot']['term'])}",
+            )
+
+
+def source_context(view):
+    snap = view["snapshot"]
+    real = view["source_mode"] == "live"
+    title = "Cornell Class Roster" if real else "合成课程示例"
+    scope = "、".join(st.session_state.get("active_subjects", []))
+    if real and not scope:
+        scope = "、".join(sorted({c["id"].split()[0] for c in snap["courses"]}))
+    mode = "本地规则解析" if view["model_mode"] == "mock" else "OpenAI 模型"
+    details = [term_name(snap["term"]), scope, f"{len(snap['courses'])} 门课程", mode]
+    st.html(
+        '<div class="cc-source"><b>'
+        + escape(title)
+        + "</b>"
+        + "".join(f"<span>{escape(d)}</span>" for d in details if d)
+        + "</div>"
+    )
+    if (
+        not real
+        and st.button("用 Cornell 真实课程开始新规划")
+        and new_session("live", "mock", DEFAULT_TERM, DEFAULT_SUBJECTS)
+    ):
+        st.rerun()
 
 
 def send(message):
     view = mutate("/preferences/parse", message=message.strip())
     if view:
         st.session_state.history.append(("user", message))
-        message = view.get("message") or ""
+        feedback = view.get("message") or ""
         question = view.get("question") or ""
-        if "fallback" in message.casefold() or "降级" in message:
-            reply = message if question in message else f"{message}\n{question}"
+        if question and re.search("friday", question, re.IGNORECASE) and "这一天" in question:
+            reply = "周五必须全天没有课，还是希望尽量留空？"
+        elif question:
+            reply = question
+        elif "Review the proposed profile" in feedback:
+            reply = "已整理你的需求，请核对后生成课表。"
+        elif "Try a credit range" in feedback:
+            reply = "可以告诉我学分范围、必须保留的课程或空闲时段。也可以直接编辑需求。"
         else:
-            reply = question or message or "请核对选课需求。"
+            reply = feedback.removeprefix("Local demo parser · ") or "请核对选课需求。"
+        if "fallback" in feedback.casefold() or "降级" in feedback:
+            reply = "模型暂时无法连接，已使用本地规则。 " + reply
         st.session_state.history.append(("assistant", reply))
         st.rerun()
 
 
 def chat(view):
+    st.subheader("选课对话")
+    history = st.session_state.history[-6:]
+    if history:
+        parts = ['<div class="cc-messages" role="log" aria-label="选课对话记录">']
+        for role, message in history:
+            speaker = "你" if role == "user" else "选课助手"
+            parts.append(f'<div class="cc-turn {role}"><strong>{speaker}</strong>{escape(message)}</div>')
+        st.html("".join(parts) + "</div>")
+    else:
+        st.write("你想修多少学分？哪些课要保留，哪些时段需要空出来？")
+        is_live = view["source_mode"] == "live"
+        label = "试一句：12 到 15 学分，周五留空" if is_live else "试用示例 · 保留 DEMO 101，周五留空"
+        if st.button(label):
+            send(REAL_EXAMPLE if is_live else DEMO_EXAMPLE)
+    if view.get("question") and re.search(r"(friday|周五|星期五)", view["question"], re.IGNORECASE):
+        with st.container(horizontal=True):
+            if st.button("周五必须无课"):
+                send("周五必须没有课。")
+            if st.button("尽量留空即可"):
+                send("周五尽量留空即可。")
+    # A non-root container keeps the input beside the messages at all screen sizes.
     with st.container():
-        st.subheader("和选课助手对话")
-        if not st.session_state.history:
-            st.caption("告诉我想修几学分、要保留哪些课，以及一周里哪些时段需要空出来。")
-        for role, message in st.session_state.history[-6:]:
-            with st.chat_message(role):
-                st.text(message)
-        if (
-            not st.session_state.history
-            and view["source_mode"] == "demo"
-            and st.button("试用示例 · 保留 DEMO 101，周五留空")
-        ):
-            send(EXAMPLE)
-        if view.get("question"):
-            st.info(view["question"])
-            if re.search(r"(friday|周五|星期五)", view["question"], re.IGNORECASE) and st.button(
-                "周五必须无课"
-            ):
-                send(EXAMPLE_REPLY)
-        value = st.chat_input("输入选课需求或修改意见", max_chars=4000)
-        if value and value.strip():
-            send(value)
+        value = st.chat_input("输入选课需求或修改意见", max_chars=3000)
+    if value and value.strip():
+        send(value)
 
 
 def fields(view):
@@ -260,52 +340,83 @@ def fields(view):
             if any(float(p["credit_min"]) != float(p["credit_max"]) for p in c["packages"])
         ]
         if variable:
-            st.caption("浮动学分课程要先选定学分，才能进入推荐或换课预览。")
-            for c in variable:
+            by_id = {course["id"]: course for course in variable}
+            selected_ids = st.multiselect(
+                "指定浮动学分的课程",
+                list(by_id),
+                [cid for cid in src["credit_choices"] if cid in by_id],
+                key=prefix + "variable",
+            )
+            updated["credit_choices"] = {
+                cid: amount for cid, amount in src["credit_choices"].items() if cid not in by_id
+            }
+            for cid in selected_ids:
                 bounds = ", ".join(
-                    dict.fromkeys(str(p["credit_min"]) + "–" + str(p["credit_max"]) for p in c["packages"])
+                    dict.fromkeys(f"{p['credit_min']}–{p['credit_max']}" for p in by_id[cid]["packages"])
                 )
-                val = src["credit_choices"].get(c["id"])
+                val = src["credit_choices"].get(cid)
                 selected = st.number_input(
-                    f"{c['id']} 学分（{bounds}）",
+                    f"{cid} 学分（{bounds}）",
                     min_value=0.0,
                     value=None if val is None else float(val),
                     step=0.5,
-                    key=prefix + c["id"],
+                    key=prefix + cid,
                 )
-                if selected is None:
-                    updated["credit_choices"].pop(c["id"], None)
-                else:
-                    updated["credit_choices"][c["id"]] = selected
+                if selected is not None:
+                    updated["credit_choices"][cid] = selected
     return updated
+
+
+def unresolved_friday(question, profile):
+    if not question or not re.search(r"friday|周五|星期五", question, re.IGNORECASE):
+        return False
+    hard = any(
+        4 in block["days"]
+        and (block["start"], block["end"]) == (0, 1440)
+        and not block.get("start_date")
+        and not block.get("end_date")
+        for block in profile["blocked"]
+    )
+    return not hard and 4 not in profile["preferred_free_days"]
 
 
 def profile_editor(view):
     draft = view["draft"]
-    has_work = bool(view.get("schedule"))
-    changed = view["profile"] != draft or bool(view.get("question"))
-    with st.expander("核对或编辑选课需求", expanded=not has_work or changed):
-        st.write(
-            f"{draft['term']}　·　{display_credits(draft['min_credits'])}–{display_credits(draft['max_credits'])} 学分"
-            + ("　·　固定 " + "、".join(draft["pins"]) if draft["pins"] else "")
+    with st.container(border=True):
+        st.subheader("需求确认")
+        bounds = f"{display_credits(draft['min_credits'])}–{display_credits(draft['max_credits'])} 学分"
+        rows = [("目标学分", bounds)]
+        if draft["pins"]:
+            rows.append(("固定课程", "、".join(draft["pins"])))
+        for key, title in (("blocked", "必须留空"), ("preferred_free_days", "尽量留空")):
+            if key == "blocked":
+                parts = []
+                for block in draft[key]:
+                    days = "、".join("周" + DAYS[d] for d in block["days"])
+                    when = (
+                        "全天"
+                        if (block["start"], block["end"]) == (0, 1440)
+                        else time_label(block["start"]) + "–" + time_label(block["end"])
+                    )
+                    parts.append(days + " " + when)
+                if parts:
+                    rows.append((title, "；".join(parts)))
+            elif draft[key]:
+                rows.append((title, "、".join("周" + DAYS[d] for d in draft[key])))
+        if draft.get("interests"):
+            rows.append(("兴趣", "、".join(draft["interests"])))
+        st.html(
+            '<dl class="cc-facts">'
+            + "".join(f"<dt>{escape(a)}</dt><dd>{escape(b)}</dd>" for a, b in rows)
+            + "</dl>"
         )
-        if draft["blocked"]:
-            parts = []
-            for block in draft["blocked"]:
-                days = "、".join("周" + DAYS[d] for d in block["days"])
-                when = (
-                    "全天"
-                    if (block["start"], block["end"]) == (0, 1440)
-                    else time_label(block["start"]) + "–" + time_label(block["end"])
-                )
-                parts.append(days + " " + when)
-            st.caption("必须留空：" + "；".join(parts))
         with st.expander("编辑学分、课程、时间与偏好"):
             st.caption("课程编号用逗号分隔。")
             profile = fields(view)
-        if view.get("question"):
-            st.caption("可先在对话中回答澄清问题，或在这里明确填写对应条件后确认。")
-        if st.button("确认需求并生成课表", type="primary", key="confirm_profile"):
+        waiting = unresolved_friday(view.get("question"), profile)
+        if waiting:
+            st.caption("请在对话中选择周五必须无课或尽量留空，也可以在编辑区填写。")
+        if st.button("确认需求并生成课表", type="primary", key="confirm_profile", disabled=waiting):
             if profile["min_credits"] > profile["max_credits"]:
                 st.error("最高学分需要大于或等于最低学分。")
             elif not any(profile["weights"].values()):
@@ -422,7 +533,10 @@ def workspace(view):
         elif event["type"] == "preview":
             st.session_state.selected = event["course_id"]
             if mutate(
-                "/schedules/edits/preview", course_id=event["course_id"], package_id=event.get("package_id")
+                "/schedules/edits/preview",
+                course_id=event["course_id"],
+                package_id=event.get("package_id"),
+                outgoing_id=event.get("outgoing_id"),
             ):
                 st.rerun()
     with st.expander("选择其他教学班或手动指定替换课程"):
@@ -452,27 +566,60 @@ def main():
         initial_sidebar_state="collapsed",
     )
     st.html(APP_CSS)
-    sidebar()
-    if "view" not in st.session_state and not new_session("demo", "mock", "DEMO", ["INFO"]):
-        if st.button("重新连接规划服务"):
-            st.rerun()
-        st.stop()
-    view = st.session_state.view
     st.title("CourseCompass")
-    source_name = "合成课程示例" if view["source_mode"] == "demo" else "Cornell 公开课表"
-    model_name = "离线模拟对话" if view["model_mode"] == "mock" else "OpenAI 真实模型"
-    st.caption(f"选课工作台　/　{view['snapshot']['term']}　·　{source_name}　·　{model_name}")
-    if view["source_mode"] == "live":
-        st.caption(f"课表快照 · {view['snapshot']['source']}")
-    if view.get("message") and view.get("status") != "intake":
-        st.info(view["message"])
+    if "view" not in st.session_state and not st.session_state.get("roster_load_attempted"):
+        st.session_state.roster_load_attempted = True
+        with st.spinner("正在读取 Cornell 2027 春季 INFO 课程…"):
+            new_session("live", "mock", DEFAULT_TERM, DEFAULT_SUBJECTS)
+    view = st.session_state.get("view")
+    if view is None:
+        st.warning("未能打开 Cornell 课表。可以重试、选择其他学期，或使用离线课堂示例。")
+        with st.container(horizontal=True):
+            if st.button("重新载入 Cornell 课程"):
+                st.session_state.roster_load_attempted = False
+                st.rerun()
+            if st.button("使用离线课堂示例") and new_session("demo", "mock", "DEMO", []):
+                st.rerun()
+        source_controls(None)
+        st.stop()
+    source_context(view)
+    source_controls(view)
+    message = view.get("message") or ""
+    if (
+        message
+        and view.get("status") not in ("intake", "confirmed")
+        and not message.startswith(("Local demo", "OpenAI ", "Local privacy"))
+    ):
+        translations = {
+            "Timetable updated.": "已更新课表，可以继续查看或调整课程。",
+            "Preview canceled. Your timetable is unchanged.": "已取消调整，保留原课表。",
+            "Review the proposed course change.": "请核对下面的课程变动和学分，再确认调整。",
+            "This change has scheduling blockers.": "这次调整不满足选课条件，请查看预览中的原因。",
+            "Verified timetable.": "已生成并核验课表。",
+            "Verified timetable; no supported preference score was available.": "已生成可行课表；现有资料不足以按偏好评分。",
+            " Ranking covers verified offerings in the available catalog.": " 推荐范围限于已载入并可验证的课程。",
+            " Search stopped at its limit; other choices may score higher.": " 已达到搜索上限，可能还有更符合偏好的组合。",
+            "Saved soft preferences on this laptop.": "偏好已保存在这台电脑上。",
+        }
+        for original, localized in translations.items():
+            message = message.replace(original, localized)
+        st.info(message)
     if view.get("schedule"):
         workspace(view)
-    elif view.get("previous"):
-        ids = [p["course_id"] for p in view["previous"]["picks"]]
-        st.warning("此前课表需要重新验证：" + "、".join(ids))
-    chat(view)
-    profile_editor(view)
+        with st.expander(
+            "继续对话或修改需求", expanded=bool(view.get("question") or view["draft"] != view["profile"])
+        ):
+            chat(view)
+            profile_editor(view)
+    else:
+        if view.get("previous"):
+            ids = [p["course_id"] for p in view["previous"]["picks"]]
+            st.warning("此前课表需要重新验证：" + "、".join(ids))
+        conversation, summary = st.columns([1.5, 1], gap="large")
+        with conversation:
+            chat(view)
+        with summary:
+            profile_editor(view)
 
 
 if __name__ == "__main__":

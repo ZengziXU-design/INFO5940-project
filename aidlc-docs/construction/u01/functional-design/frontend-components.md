@@ -4,6 +4,14 @@ This design covers the local Streamlit interface in M5 and its interactions with
 
 ## Session view and navigation
 
+### Real-roster first use and legibility
+
+The student can start with a published Cornell term directly on the main page. For this classroom build use Spring 2027 (SP27), INFO by default, with the term, subject and source visible and editable. Preserve the synthetic scenario as an explicit option. A failed official request offers a retry or explicit source switch. The roster and conversation provider are independent choices, and the source stays visible after generation.
+
+Use a compact heading, legible chat and form surfaces, and a visible path from conversation to confirmed profile to timetable. Text, placeholders, input values, conflict messages, credits and the confirm/cancel actions must have readable foreground and background pairs under light and dark system appearance. Keep the week and selected course in reach with a large real roster. Surface valid additions and one-for-one swaps, group or label unavailable options and make multiple possible outgoing courses an explicit selection. A preview and its confirmation retain the same revision guards as before.
+
+Exercise a real published section in a browser, compare the original and proposed credit total, cancel and then confirm a manual replacement. Check source links, the free-day rule and selected-course meeting blocks. Preserve the offline regression separately.
+
 The planning service owns the confirmed profile, active schedule, revision, catalog snapshot, alternatives, pending edit, outcomes and provenance. The screen keeps the selected course, unsent message, unconfirmed form values and focus target locally. A rerender restores the latest service view. Opening a detail panel, choosing a card, or dropping a card cannot commit a timetable change.
 
 | Surface | Input and local state | Student action and visible result |

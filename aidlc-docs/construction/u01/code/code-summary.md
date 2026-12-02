@@ -25,3 +25,9 @@ A fresh GitHub checkout of product revision `7fc0539` on the same Mac created it
 ### What the team still needs to verify
 
 The hosted model adapter has structured-output, privacy and fallback tests with test doubles. A live paid request requires team-approved access and budget; it was not run during this build. Have a second teammate reproduce installation on their own laptop, run the live interaction before recording, and review the generated code. Source caps and incomplete records limit live search coverage and are surfaced in the application. Formal Build and Test and its stage approval follow the team's code review.
+
+### Real-roster and readability revision
+
+The student's December 2 browser screenshot showed light text on a light chat surface and inconsistent dark form controls. The revised entry point loads Cornell SP27 INFO, keeps source and term visible on the main page and uses consistent text and control contrast. Individual alternatives expose immediate additions, one-course swaps, a choice of outgoing course, or an inspectable blocker. Search, scrollable results and collapsible secondary section details keep the week visible.
+
+The updated checkout passed all 39 automated tests and Ruff. The local app loaded 72 Cornell INFO offerings for Spring 2027. A real Chrome session entered a Chinese 12–15-credit request, clarified Friday as mandatory and obtained 12 credits. It canceled one proposed swap and then confirmed INFO 3561 → INFO 6120. Both Monday/Wednesday time blocks changed together, with the original credit total and empty Friday preserved. The desktop test used native drag and drop under a dark system appearance. The narrow 390-pixel test used the click equivalent under a light system appearance. Measured foreground-to-background contrast for the student and assistant messages was 12.89:1 and 14.26:1. Cornell data came from the official roster or its dated cache; conversation used the labeled local interpreter.
