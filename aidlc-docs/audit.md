@@ -495,3 +495,21 @@ Ah, 我觉得呢就是推荐课程和这个手动排课它并不是特别冲突�
 **Gate status**: The team has not yet answered how to handle undetermined or asynchronous meetings and variable-credit courses in verified plans. The walkthrough illustrates screen states. No team approval, product execution, live model call or application test is recorded here. Resume at the answer lines in the [Functional Design plan](construction/plans/u01-functional-design-plan.md).
 
 ---
+
+## Construction — U01 Functional Design decisions and artifacts
+
+**Timestamp**: 2026-12-02T20:28:59Z
+
+**User input**:
+
+~~~text
+Q1=A，Q2=A，都按你的建议来。你继续按期中的 Inception 和期末要求推进吧，我希望明天能在自己电脑上跑起来，让队友实际试一下从对话生成课表、再手动换课的流程。
+~~~
+
+**Decisions and action**: The representative confirmed both options and their recommendations. Keep TBA meetings unresolved, count verified fully asynchronous courses in an untimed row, and require the student's permitted credit choice before a variable-credit course can enter a verified plan or swap. These answers are compatible. Prepared the four [Functional Design artifacts](construction/u01/functional-design) against the approved Inception contracts, including the worked 12-credit swap, the separate model and catalog provenance, preserved user edits, and proposed coverage-aware ranking and tie-breaking.
+
+**Review status**: Ready for team review. The request authorizes continuing the workflow and answers both plan questions. Approval of the newly generated artifacts and review of subsequent Code Generation deliverables remain separate gates. The four design documents specify expected behavior and future test properties.
+
+**Extension applicability**: Partial property-based testing. The design identifies round-trip properties, invariants, domain generators and reproducible shrinking examples for PBT-02/03/07/08. Hypothesis is the selected framework for PBT-09. Actual tests and results belong to Code Generation and Build and Test. Security and Resiliency extension rule sets remain disabled per the Inception decisions.
+
+---

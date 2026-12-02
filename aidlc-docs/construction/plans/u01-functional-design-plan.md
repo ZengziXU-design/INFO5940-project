@@ -1,6 +1,6 @@
 # U01 Functional Design plan
 
-**Status:** Open for Team 15's answers. Inception baseline `d9b19f0`.
+**Status:** Q1 and Q2 answered by the team representative. The four Functional Design artifacts are ready for team review. Inception baseline `d9b19f0`.
 **Unit:** [Local CourseCompass application](../../inception/application-design/unit-of-work.md) · [Story map](../../inception/application-design/unit-of-work-story-map.md) · [Execution plan](../../inception/plans/execution-plan.md)
 
 For the December 3 class, open the [illustrated walkthrough](coursecompass-classroom-walkthrough.pdf) in a PDF viewer. Its links move between drawings of the proposed interface. Course codes beginning with DEMO, meeting times and chat responses are illustrative. Live catalog, model, scheduling and test results will come from the application during Code Generation and Build and Test.
@@ -18,7 +18,7 @@ For the December 3 class, open the [illustrated walkthrough](coursecompass-class
 
 ## Two decisions for the team
 
-Add a choice and a short reason on each answer line after discussion. Both A choices are recommendations for review. These questions concern what counts as a verified schedule; they affect the catalog, solver and timetable together.
+On December 2, the team representative selected A for both decisions and adopted the proposed rationale. The choices affect the catalog, solver and timetable together.
 
 ### Q1 · Sections with unknown or asynchronous meeting times
 
@@ -28,7 +28,7 @@ B) Keep both TBA and fully asynchronous packages inspectable only. Verify timeta
 
 X) Other (describe how the timetable and student-visible message should work).
 
-[Answer]:
+[Answer]: A — A TBA meeting cannot be verified against the other courses. Explicit asynchronous delivery can carry credits without reserving a clock time.
 
 ### Q2 · Courses with a published credit range
 
@@ -38,17 +38,17 @@ B) Keep variable-credit courses visible in course details. Include only fixed-cr
 
 X) Other (describe when a credit value becomes definite and how the bounds should be checked).
 
-[Answer]:
+[Answer]: A — A student's chosen, permitted credit value makes both the initial credit check and a swap's before-and-after total reproducible.
 
 ## Functional design work for this unit
 
 - [x] Read the approved unit, dependencies, requirements and story-to-module mapping. Trace the confirmed profile, one timetable, individual alternatives and edit preview across the five modules.
 - [x] Prepare the illustrated classroom scenario and identify the unresolved schedule rules above.
-- [ ] Record the team's two answers and resolve any conflicting interpretations.
-- [ ] Write `business-logic-model.md` for confirmed intake, catalog normalization, evidence-aware ranking, deterministic validation and the preview/confirm lifecycle. Cover a preference-only change after a manual edit.
-- [ ] Write `business-rules.md` for selected-term isolation, eligibility, compatible required components, credit range, pins, incomplete data, evidence gaps and every validation outcome. Include a failed multi-course replacement and a stale confirmation.
-- [ ] Write `domain-entities.md` for course and section-package identities, time intervals, credit choices, profile, evidence, active revision and pending edits. Identify serialization round trips and invariants for pure scheduling logic under Partial property-based testing.
-- [ ] Write `frontend-components.md` for conversation, profile confirmation, timetable, individual alternatives, details and change preview. Specify the matching drag and click actions, disabled confirmation reasons and the representation of undetermined times.
+- [x] Record the team's two answers and resolve any conflicting interpretations.
+- [x] Write [business-logic-model.md](../u01/functional-design/business-logic-model.md) for confirmed intake, catalog normalization, evidence-aware ranking, deterministic validation and the preview/confirm lifecycle. Cover a preference-only change after a manual edit.
+- [x] Write [business-rules.md](../u01/functional-design/business-rules.md) for selected-term isolation, eligibility, compatible required components, credit range, pins, incomplete data, evidence gaps and every validation outcome. Include a failed multi-course replacement and a stale confirmation.
+- [x] Write [domain-entities.md](../u01/functional-design/domain-entities.md) for course and section-package identities, time intervals, credit choices, profile, evidence, active revision and pending edits. Identify serialization round trips and invariants for pure scheduling logic under Partial property-based testing.
+- [x] Write [frontend-components.md](../u01/functional-design/frontend-components.md) for conversation, profile confirmation, timetable, individual alternatives, details and change preview. Specify the matching drag and click actions, disabled confirmation reasons and the representation of undetermined times.
 - [ ] Review the four documents together and record the actual gate decision in [audit](../../audit.md) and [state](../../aidlc-state.md). Then continue with U01 NFR Requirements.
 
 ## One real catalog record to inspect

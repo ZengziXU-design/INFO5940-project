@@ -9,7 +9,7 @@
 
 Download the [CourseCompass design walkthrough](aidlc-docs/construction/plans/coursecompass-classroom-walkthrough.pdf) and open it in a PDF viewer. Follow the student from profile confirmation to a 12-credit timetable, inspect a conflicting alternative and compare canceling with confirming the swap. The screens use synthetic examples. The working local application is a later Construction deliverable.
 
-The [U01 Functional Design plan](aidlc-docs/construction/plans/u01-functional-design-plan.md) contains the classroom scenario, two open scheduling decisions and proposed module review leads.
+The [U01 Functional Design plan](aidlc-docs/construction/plans/u01-functional-design-plan.md) records the classroom scenario, both scheduling decisions and proposed module review leads. Review the [functional flow](aidlc-docs/construction/u01/functional-design/business-logic-model.md), [business rules](aidlc-docs/construction/u01/functional-design/business-rules.md), [domain entities](aidlc-docs/construction/u01/functional-design/domain-entities.md) and [frontend interactions](aidlc-docs/construction/u01/functional-design/frontend-components.md) together before continuing to NFR Requirements.
 
 ## Team
 
