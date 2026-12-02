@@ -19,7 +19,8 @@ from coursecompass.ui.board import (
     time_label,
 )
 from coursecompass.ui.board_i18n import localize_reason, weekdays
-from coursecompass.ui.i18n import LANGUAGES, tr
+from coursecompass.ui.i18n import tr
+from coursecompass.ui.locales import LANGUAGES
 
 API = os.environ.get("COURSECOMPASS_API_URL", "http://127.0.0.1:8000/api/v1").rstrip("/")
 WEIGHTS = {
@@ -737,7 +738,7 @@ def main():
     title, picker = st.columns([3, 1], vertical_alignment="center")
     with title:
         st.title("CourseCompass")
-    if "language" not in st.session_state:
+    if st.session_state.get("language") not in LANGUAGES:
         requested = st.query_params.get("lang", "en")
         st.session_state.language = requested if requested in LANGUAGES else "en"
     with picker:

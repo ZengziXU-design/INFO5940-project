@@ -268,7 +268,12 @@ def test_connected_first_visit_and_language_switch_preserve_the_plan(monkeypatch
     client = MagicMock()
     client.request.side_effect = respond
     monkeypatch.setattr(httpx, "Client", lambda **kwargs: nullcontext(client))
-    screen = AppTest.from_file(str(Path(app.__file__))).run()
+    screen = AppTest.from_file(str(Path(app.__file__)))
+    screen.query_params["lang"] = "ja"
+    screen.run()
+    menu = screen.selectbox(key="language")
+    assert menu.options == ["English", "简体中文", "Español"]
+    assert menu.value == "en"
     screen.number_input(key="profile_classroom_0_lo").set_value(13.0).run()
     for lang in app.LANGUAGES:
         screen.selectbox(key="language").set_value(lang).run()

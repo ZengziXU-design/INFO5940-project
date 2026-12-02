@@ -8,7 +8,9 @@ from functools import cache
 from pathlib import Path
 from string import Formatter
 
-LOCALES = ("en", "zh", "ja", "ko", "hi", "es")
+from coursecompass.ui.locales import LANGUAGES
+
+LOCALES = tuple(LANGUAGES)
 DAY_KEYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 

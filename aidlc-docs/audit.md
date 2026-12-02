@@ -609,3 +609,11 @@ The student requested a new personal course Codespace, an authenticated credenti
 **Timestamp**: 2026-12-02T22:15:14Z
 
 The student reported that opening CourseCompass did not connect the chat to AI and asked for an English or selectable multilingual interface. The open tab showed local rules while the Mac's private Cornell connection was healthy. The revision selects the available Cornell provider for new plans, adds in-place connection recovery, and includes English, Chinese, Japanese, Korean, Hindi and Spanish controls. Tested a real browser conversation, timetable, swap and language change, plus a separate Spanish conversation. See the [verification summary](construction/u01/code/code-summary.md).
+
+---
+
+## U01 Code Generation review — classroom language menu
+
+**Timestamp**: 2026-12-02T22:18:00Z
+
+The student clarified that their initial list of languages was illustrative. The classroom release offers English by default, Simplified Chinese for team review, and Spanish for the third previously verified planning flow. Links with a retired locale open in English. The existing language-switch test checks these three options and preservation of an edited planning draft.

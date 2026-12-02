@@ -4,14 +4,7 @@ import json
 from functools import cache
 from pathlib import Path
 
-LANGUAGES = {
-    "en": "English",
-    "zh": "中文",
-    "ja": "日本語",
-    "ko": "한국어",
-    "hi": "हिन्दी",
-    "es": "Español",
-}
+from coursecompass.ui.locales import LANGUAGES
 
 
 @cache
