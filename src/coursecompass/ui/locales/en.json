@@ -28,8 +28,6 @@
   "需要本地 API 密钥和调用许可。选课消息和必要的规划信息将交给 OpenAI。": "OpenAI requires a local API key and permission to use it. Your messages and planning context will be sent to OpenAI.",
   "学期代码": "Term code",
   "可输入 Cornell 学期代码，例如 FA24 或 SP26。": "Enter a Cornell term code, such as FA24 or SP26.",
-  "院系代码（最多 4 个）": "Subject codes (up to 4)",
-  "多个代码之间使用逗号，例如 INFO, CS。": "Separate subject codes with commas, e.g. INFO, CS.",
   "查看 Cornell 已公布的学期": "List published Cornell terms",
   "开始新规划会清空当前对话与课表。": "Starting a new plan clears this conversation and timetable.",
   "使用所选来源开始新规划": "Start a new plan with these settings",
@@ -107,7 +105,6 @@
   "自动检查": "Check automatically",
   "预览指定调整": "Preview this change",
   "CourseCompass · 选课工作台": "CourseCompass · Course planner",
-  "正在读取 Cornell 2027 春季 INFO 课程…": "Loading Spring 2027 INFO courses from Cornell…",
   "未能打开 Cornell 课表。可以重试、选择其他学期，或使用离线课堂示例。": "Couldn't load the Cornell roster. Retry, choose another term or use the offline demo.",
   "重新载入 Cornell 课程": "Retry Cornell roster",
   "使用离线课堂示例": "Use the offline classroom demo",
@@ -138,5 +135,15 @@
   "连接失败，当前对话会使用本地规则。": "The connection failed. This conversation can continue with offline rules.",
   "请使用本地成绩单导入，或手动填写已修课程。": "Use the local transcript importer or enter your completed course IDs manually.",
   "请检查学分、空闲日和权重。已保留之前的需求。": "Check the credit range, days off and weights. Your previous preferences have been kept.",
-  "离线规则支持英语和中文；也可使用示例或直接编辑需求。": "Offline rules understand English and Chinese. Use the example prompts or edit your preferences directly."
+  "离线规则支持英语和中文；也可使用示例或直接编辑需求。": "Offline rules understand English and Chinese. Use the example prompts or edit your preferences directly.",
+  "正在读取 Cornell 的 {term} 课程…": "Loading the Cornell roster for {term}…",
+  "院系（最多 4 个）": "Subjects (up to 4)",
+  "搜索院系名称或代码": "Search by subject name or code",
+  "暂时无法加载此学期的完整院系列表。": "The full subject list for this term is unavailable.",
+  "正在使用此学期已保存的院系列表。": "Showing the saved subject list for this term.",
+  "重试院系列表": "Retry subject list",
+  "先选择有效学期，再选择院系。": "Choose a valid term to select subjects.",
+  "本地规则 · AI 暂不可用": "Offline rules · AI unavailable",
+  "本机处理": "Processed locally",
+  "按名称或代码搜索，例如 Computer Science 或 CS。": "Search by name or code, such as Computer Science or CS."
 }

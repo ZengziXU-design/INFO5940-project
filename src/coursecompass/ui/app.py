@@ -12,6 +12,7 @@ from urllib.parse import quote
 import httpx
 import streamlit as st
 
+from coursecompass.agent.intake import HOSTED_LABELS
 from coursecompass.ui.board import (
     display_credits,
     package_for,
@@ -48,7 +49,12 @@ APP_CSS = """
 font: 1rem/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; color:#172d3a; overflow-wrap:anywhere; white-space:pre-wrap}
 .cc-turn.user {justify-self:end; background:#f0f4f7}
 .cc-turn.assistant {justify-self:start; background:#fff; border-left:3px solid #9f263e}
-.cc-turn strong {display:block;font-size:.81rem;line-height:1.5;color:#465a66}
+.cc-chat-heading,.cc-turn header {display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.75rem;row-gap:.1rem}
+.cc-chat-heading {margin-bottom:.45rem}
+[data-testid="stMain"] .cc-chat-heading h3 {margin:0;padding:0}
+.cc-turn header {margin-bottom:.2rem}
+.cc-turn strong {font-size:.81rem;color:#465a66}
+.cc-chat-heading small,.cc-turn small {font-size:.82rem;line-height:1.45;color:#465a66}
 .cc-source {padding:.65rem 0 .85rem; border-bottom:1px solid #bac8ce; display:flex; align-items:baseline; flex-wrap:wrap; gap:.25rem 1.1rem}
 .cc-source b {font-size:1.02rem}.cc-source span {font-size:.95rem}
 .cc-facts {display:grid; grid-template-columns:max-content minmax(0,1fr); margin:.2rem 0 .4rem;gap:.35rem .9rem; font-size:1rem}
@@ -116,6 +122,16 @@ def mutate(path, **fields):
         return None
 
 
+def bookmarked_scope(term, subjects):
+    """Read only the public roster scope from the link when opening a new plan."""
+    term = term.upper()
+    codes = list(dict.fromkeys(code.upper() for code in subjects))
+    if (re.fullmatch(r"(?:SP|SU|FA|WI)[0-9]{2}", term) and 1 <= len(codes) <= 4
+            and all(re.fullmatch(r"[A-Z]{2,8}", code) for code in codes)):
+        return term, codes
+    return DEFAULT_TERM, DEFAULT_SUBJECTS.copy()
+
+
 def new_session(source, model, term, subjects):
     try:
         view = api(
@@ -128,6 +144,17 @@ def new_session(source, model, term, subjects):
         return False
     set_view(view)
     st.session_state.active_subjects = list(subjects) if source == "live" else []
+    # Only applied public filters belong in a shareable URL.
+    if source == "live" and (term != DEFAULT_TERM or subjects != DEFAULT_SUBJECTS):
+        if st.query_params.get("term") != term:
+            st.query_params["term"] = term
+        if st.query_params.get_all("subject") != subjects:
+            st.query_params["subject"] = list(subjects)
+    else:
+        for key in ("term", "subject"):
+            if key in st.query_params:
+                del st.query_params[key]
+
     st.session_state.history = []
     st.session_state.selected = None
     st.session_state.detail = {}
@@ -179,10 +206,6 @@ def connection_controls(view, status):
         copy += " " + t("当前对话使用本地规则。")
     if mode == "mock" and locale() not in {"en", "zh"}:
         copy += " " + t("离线规则支持英语和中文；也可使用示例或直接编辑需求。")
-    feedback = (view or {}).get("message", "")
-    if feedback.startswith("Local demo fallback"):
-        code = re.search(r"\bHTTP (\d{3})\b", feedback.partition(")")[0])
-        copy += " " + t("模型暂时无法连接，已使用本地规则。") + (f" (HTTP {code[1]})" if code else "")
     with st.container(horizontal=True, vertical_alignment="center"):
         if status["ready"]:
             st.caption(copy)
@@ -213,6 +236,55 @@ def connection_controls(view, status):
                 st.rerun()
 
 
+def subject_picker(term, view, settings_open):
+    if not re.fullmatch(r"(FA|SP|SU|WI)\d{2}", term):
+        st.caption(t("先选择有效学期，再选择院系。"))
+        return []
+
+    directories = st.session_state.setdefault("subject_directories", {})
+    if settings_open and term not in directories:
+        try:
+            directories[term] = api("GET", f"/subjects?term={term}")
+        except httpx.HTTPError:
+            directories[term] = None
+
+    directory = directories.get(term)
+    same_scope = view and view["source_mode"] == "live" and view["snapshot"]["term"] == term
+    active = list(st.session_state.get("active_subjects", [])) if same_scope else []
+    drafts = st.session_state.setdefault("subject_drafts", {})
+    if not settings_open and term not in directories:
+        # Mount the picker only after labels are known; Streamlit retains a chip's
+        # initial display text even when its option's formatted name changes.
+        return list(drafts.get(term, active))
+    if directory:
+        labels = {s["code"]: f"{s['code']} · {s['name']}" for s in directory["subjects"]}
+    else:
+        # A known applied scope remains usable even if the subject directory is offline.
+        labels = {code: code for code in active}
+
+    selected = [code for code in drafts.get(term, active or DEFAULT_SUBJECTS) if code in labels]
+    widget_key = f"subject_picker_{term}" if directory else f"subject_fallback_{term}"
+    if any(code not in labels for code in st.session_state.get(widget_key, [])):
+        st.session_state[widget_key] = selected
+    subjects = st.multiselect(
+        t("院系（最多 4 个）"), list(labels), default=selected, format_func=labels.__getitem__,
+        key=widget_key, placeholder=t("搜索院系名称或代码"), max_selections=4, disabled=not labels,
+    )
+    st.caption(t("按名称或代码搜索，例如 Computer Science 或 CS。"))
+    if labels:
+        drafts[term] = list(subjects)
+
+    if settings_open and (directory is None or directory.get("stale")):
+        if directory is None:
+            st.caption(t("暂时无法加载此学期的完整院系列表。"))
+        else:
+            st.caption(t("正在使用此学期已保存的院系列表。"))
+        if st.button(t("重试院系列表"), key="retry_subject_directory"):
+            directories.pop(term, None)
+            st.rerun()
+    return subjects
+
+
 def source_controls(view):
     if "model_picker" not in st.session_state:
         st.session_state.model_picker = view["model_mode"] if view else "mock"
@@ -223,7 +295,10 @@ def source_controls(view):
         st.session_state.source_picker = legacy_sources.get(
             old_source, view["source_mode"] if view else "live"
         )
-    with st.expander(t("更改学期与来源"), expanded=view is None):
+    settings = st.expander(
+        t("更改学期与来源"), expanded=view is None, key="source_settings", on_change="rerun"
+    )
+    with settings:
         left, right = st.columns(2)
         source = left.radio(
             t("课程来源"),
@@ -246,7 +321,8 @@ def source_controls(view):
         term, subjects = "DEMO", []
         if source == "live":
             left, right = st.columns(2)
-            options = list(dict.fromkeys([DEFAULT_TERM, *st.session_state.get("terms", [])]))
+            active_term = view["snapshot"]["term"] if view and view["source_mode"] == "live" else DEFAULT_TERM
+            options = list(dict.fromkeys([active_term, DEFAULT_TERM, *st.session_state.get("terms", [])]))
             term = (
                 left.selectbox(
                     t("学期代码"),
@@ -258,15 +334,8 @@ def source_controls(view):
                 .strip()
                 .upper()
             )
-            subjects = words(
-                right.text_input(
-                    t("院系代码（最多 4 个）"),
-                    "INFO",
-                    help=t("多个代码之间使用逗号，例如 INFO, CS。"),
-                    key="subject_codes",
-                ),
-                True,
-            )
+            with right:
+                subjects = subject_picker(term, view, settings.open)
             if st.button(t("查看 Cornell 已公布的学期")):
                 try:
                     st.session_state.terms = api("GET", "/terms")["terms"]
@@ -275,7 +344,7 @@ def source_controls(view):
                     st.error(describe_error(exc))
         if view and (view.get("schedule") or st.session_state.get("history")):
             st.caption(t("开始新规划会清空当前对话与课表。"))
-        if st.button(t("使用所选来源开始新规划")):
+        if st.button(t("使用所选来源开始新规划"), disabled=source == "live" and not subjects):
             if source == "live" and (
                 not re.fullmatch(r"(FA|SP|SU|WI)\d{2}", term) or not 1 <= len(subjects) <= 4
             ):
@@ -302,8 +371,7 @@ def source_context(view):
     scope = ", ".join(st.session_state.get("active_subjects", []))
     if real and not scope:
         scope = ", ".join(sorted({c["id"].split()[0] for c in snap["courses"]}))
-    mode = t(MODEL_LABELS[view["model_mode"]])
-    details = [term_name(snap["term"]), scope, t("{count} 门课程", count=len(snap["courses"])), mode]
+    details = [term_name(snap["term"]), scope, t("{count} 门课程", count=len(snap["courses"]))]
     st.html(
         '<div class="cc-source"><b>'
         + escape(title)
@@ -339,49 +407,85 @@ def send_example(message):
     send(t(message), offline_message=tr("en", message))
 
 
-def assistant_message(message):
-    # Older sessions stored display strings. New ones keep the provider's original
-    # feedback so fixed UI messages can be rendered again after a language change.
-    if isinstance(message, str):
-        return message
-    feedback = message["feedback"]
-    question = message["question"]
-    weekday = re.search(
-        r"Is keeping (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) free", question or ""
-    )
-    if weekday:
-        names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-        reply = t("{day}必须全天没有课，还是希望尽量留空？", day=weekdays(locale())[names.index(weekday[1])])
-    elif feedback.startswith("Local privacy check"):
-        reply = t("请使用本地成绩单导入，或手动填写已修课程。")
-    elif question:
-        reply = question
-    elif "Review the proposed profile" in feedback or "Review the interpreted profile" in feedback:
-        reply = t("已整理你的需求，请核对后生成课表。")
-    elif "Try a credit range" in feedback:
-        reply = t("可以告诉我学分范围、必须保留的课程或空闲时段。也可以直接编辑需求。")
-    elif "Check your credit bounds" in feedback:
-        reply = t("请检查学分、空闲日和权重。已保留之前的需求。")
+def chat_provider(mode):
+    if mode == "cornell":
+        return HOSTED_LABELS[mode].replace("Cornell AI Gateway · openai.gpt-", "Cornell AI · GPT-")
+    if mode == "live":
+        return HOSTED_LABELS[mode].replace("OpenAI gpt-", "OpenAI · GPT-")
+    return t("本地规则解析")
+
+
+def assistant_message(message, active_mode):
+    """Separate the assistant's reply from the source label emitted by intake."""
+    legacy = isinstance(message, str)
+    feedback = message if legacy else message["feedback"]
+    question = None if legacy else message.get("question")
+    body, note = feedback, ""
+    if feedback.startswith("Local privacy check:"):
+        return t("请使用本地成绩单导入，或手动填写已修课程。"), t("本机处理")
+
+    fallback = re.match(r"^Local demo fallback \(([^)]*)\) · ", feedback)
+    if fallback:
+        body = feedback[fallback.end() :]
+        note = t("本地规则 · AI 暂不可用")
+        status = re.search(r"\bHTTP [45][0-9]{2}\b", fallback[1])
+        if status:
+            note += f" ({status[0]})"
     else:
-        reply = feedback.removeprefix("Local demo parser · ") or t("请核对选课需求。")
-    if feedback.startswith("Local demo fallback"):
-        code = re.search(r"\bHTTP (\d{3})\b", feedback.partition(")")[0])
-        status = f" (HTTP {code[1]})" if code else ""
-        return t("模型暂时无法连接，已使用本地规则。") + status + " " + reply
-    if feedback.startswith(("Cornell AI Gateway · ", "OpenAI · ")):
-        return " · ".join([*feedback.split(" · ", 2)[:2], reply])
-    return reply
+        for mode, label in (
+            ("cornell", HOSTED_LABELS["cornell"]),
+            ("live", HOSTED_LABELS["live"]),
+            ("mock", "Local demo parser"),
+        ):
+            prefix = label + " · "
+            if feedback.startswith(prefix):
+                body = feedback[len(prefix) :]
+                if mode != active_mode:
+                    note = chat_provider(mode)
+                break
+
+    if legacy:
+        return body, note
+    if question:
+        weekday = re.fullmatch(
+            r"Is keeping (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) free mandatory or a preference\?"
+            r" 这一天必须没有课，还是尽量空出即可？",
+            question,
+        )
+        if weekday:
+            names = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+            return t(
+                "{day}必须全天没有课，还是希望尽量留空？", day=weekdays(locale())[names.index(weekday[1])]
+            ), note
+        return question, note
+    fixed_replies = {
+        "Review the interpreted profile before confirmation.": "已整理你的需求，请核对后生成课表。",
+        "Review the proposed profile, then confirm to generate a timetable. 请核对需求后确认。": "已整理你的需求，请核对后生成课表。",
+        "Try a credit range, required course, day off or topic, or edit the profile fields. 例如：12–15 学分，保留 DEMO 101。": "可以告诉我学分范围、必须保留的课程或空闲时段。也可以直接编辑需求。",
+        "Check your credit bounds, days and weights. Your draft was preserved.": "请检查学分、空闲日和权重。已保留之前的需求。",
+    }
+    if body in fixed_replies:
+        body = t(fixed_replies[body])
+    return body or t("请核对选课需求。"), note
 
 
 def chat(view):
-    st.subheader(t("选课对话"))
+    mode = view["model_mode"]
+    st.html(
+        f'<div class="cc-chat-heading"><h3>{escape(t("选课对话"))}</h3>'
+        f"<small>{escape(chat_provider(mode))}</small></div>"
+    )
     history = st.session_state.history[-6:]
     if history:
         parts = [f'<div class="cc-messages" role="log" aria-label="{escape(t("选课对话记录"))}">']
         for role, message in history:
             speaker = t("你") if role == "user" else t("选课助手")
-            display = message if role == "user" else assistant_message(message)
-            parts.append(f'<div class="cc-turn {role}"><strong>{speaker}</strong>{escape(display)}</div>')
+            display, note = (message, "") if role == "user" else assistant_message(message, mode)
+            source = f"<small>{escape(note)}</small>" if note else ""
+            parts.append(
+                f'<div class="cc-turn {escape(role)}"><header><strong>{escape(speaker)}</strong>'
+                f"{source}</header>{escape(display)}</div>"
+            )
         st.html("".join(parts) + "</div>")
     else:
         st.write(t("你想修多少学分？哪些课要保留，哪些时段需要空出来？"))
@@ -748,8 +852,9 @@ def main():
     status = connection_status()
     if "view" not in st.session_state and not st.session_state.get("roster_load_attempted"):
         st.session_state.roster_load_attempted = True
-        with st.spinner(t("正在读取 Cornell 2027 春季 INFO 课程…")):
-            new_session("live", "cornell" if status["ready"] else "mock", DEFAULT_TERM, DEFAULT_SUBJECTS)
+        term, subjects = bookmarked_scope(st.query_params.get("term", DEFAULT_TERM), st.query_params.get_all("subject"))
+        with st.spinner(t("正在读取 Cornell 的 {term} 课程…", term=term)):
+            new_session("live", "cornell" if status["ready"] else "mock", term, subjects)
     view = st.session_state.get("view")
     connection_controls(view, status)
     if view is None:

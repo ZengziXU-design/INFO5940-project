@@ -184,6 +184,8 @@ def test_initial_unavailable_roster_keeps_source_choice_explicit(monkeypatch):
     def response(method, url, *, json=None):
         if url.endswith("/capabilities"):
             return httpx.Response(200, request=httpx.Request(method, url), json=unconfigured())
+        if "/subjects?" in url:
+            return httpx.Response(503, request=httpx.Request(method, url), json={"detail": "Cornell unavailable"})
         calls.append(json["source_mode"])
         request = httpx.Request(method, url)
         if json["source_mode"] == "live":
@@ -226,6 +228,7 @@ def test_select_course_gateway_from_roster_controls(monkeypatch):
         requests.append(json)
         view = classroom_view()
         view.update(model_mode=json["model_mode"], source_mode=json["source_mode"], schedule=None)
+        view["snapshot"]["term"] = json["term"]
         return httpx.Response(200, request=httpx.Request(method, url), json=view)
 
     client = MagicMock()
@@ -333,10 +336,12 @@ def test_reconnect_switches_the_existing_conversation_to_cornell(monkeypatch):
 
 
 def test_fallback_exposes_actual_http_status_without_formatting_it_as_success():
-    text = app.assistant_message(
+    text, note = app.assistant_message(
         {
             "question": None,
-            "feedback": "Local demo fallback (Cornell AI Gateway · openai.gpt-4o HTTP 429) · Review the proposed profile",
-        }
+            "feedback": "Local demo fallback (Cornell AI Gateway · openai.gpt-4o HTTP 429) · Keep Tuesday free.",
+        },
+        "cornell",
     )
-    assert "HTTP 429" in text and "Offline rules" in text
+    assert text == "Keep Tuesday free."
+    assert "HTTP 429" in note and "Offline rules" in note

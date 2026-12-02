@@ -6,7 +6,7 @@ from threading import RLock
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from coursecompass.agent import codespace, intake
@@ -15,7 +15,7 @@ from coursecompass.data import catalog, store
 from coursecompass.domain import Course, Profile, Schedule, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.4.0")
+app = FastAPI(title="CourseCompass", version="0.4.1")
 PREFIX = "/api/v1"
 
 
@@ -188,6 +188,14 @@ def terms():
         return {"terms": catalog.published_terms()}
     except Exception as exc:
         raise HTTPException(503, "Cornell terms are unavailable. Retry or start the labeled demo.") from exc
+
+
+@app.get(PREFIX + "/subjects")
+def subjects(term: str = Query(pattern=r"^(?:SP|SU|FA|WI)[0-9]{2}$", max_length=4)):
+    try:
+        return catalog.published_subjects(term)
+    except ValueError as exc:
+        raise HTTPException(503, "Cornell subject directory unavailable for this term.") from exc
 
 
 def check_model_config(model_mode):

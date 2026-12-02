@@ -617,3 +617,11 @@ The student reported that opening CourseCompass did not connect the chat to AI a
 **Timestamp**: 2026-12-02T22:18:00Z
 
 The student clarified that their initial list of languages was illustrative. The classroom release offers English by default, Simplified Chinese for team review, and Spanish for the third previously verified planning flow. Links with a retired locale open in English. The existing language-switch test checks these three options and preservation of an edited planning draft.
+
+---
+
+## U01 Code Generation review — subject picker and chat labels
+
+**Timestamp**: 2026-12-02T22:27:13Z
+
+The student requested selectable, remembered subjects and a quieter model label in chat. The Mac release replaces comma-delimited subject entry with a searchable Cornell directory and shows normal provenance in the conversation heading. Verified applying and restoring SP27 INFO + CS in a browser and sending a live Cornell message. See the [code summary](construction/u01/code/code-summary.md).

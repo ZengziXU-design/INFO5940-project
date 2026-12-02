@@ -28,8 +28,6 @@
   "需要本地 API 密钥和调用许可。选课消息和必要的规划信息将交给 OpenAI。": "Se necesita una clave de API local y permiso para usarla. Tus mensajes y los datos necesarios para el plan se enviarán a OpenAI.",
   "学期代码": "Código del semestre",
   "可输入 Cornell 学期代码，例如 FA24 或 SP26。": "Introduce un código de semestre de Cornell, por ejemplo FA24 o SP26.",
-  "院系代码（最多 4 个）": "Códigos de departamento (hasta 4)",
-  "多个代码之间使用逗号，例如 INFO, CS。": "Separa los códigos con comas, por ejemplo INFO, CS.",
   "查看 Cornell 已公布的学期": "Ver los semestres publicados por Cornell",
   "开始新规划会清空当前对话与课表。": "Al iniciar un plan nuevo se borrarán la conversación y el horario actuales.",
   "使用所选来源开始新规划": "Iniciar un plan con estas fuentes",
@@ -107,7 +105,6 @@
   "自动检查": "Comprobación automática",
   "预览指定调整": "Previsualizar este cambio",
   "CourseCompass · 选课工作台": "CourseCompass · Planificador de cursos",
-  "正在读取 Cornell 2027 春季 INFO 课程…": "Cargando los cursos de INFO de Cornell de primavera de 2027…",
   "未能打开 Cornell 课表。可以重试、选择其他学期，或使用离线课堂示例。": "No se pudo abrir el catálogo de Cornell. Vuelve a intentarlo, elige otro semestre o usa el ejemplo sin conexión.",
   "重新载入 Cornell 课程": "Volver a cargar los cursos de Cornell",
   "使用离线课堂示例": "Usar el ejemplo de clase sin conexión",
@@ -138,5 +135,15 @@
   "连接失败，当前对话会使用本地规则。": "Ha fallado la conexión. Puedes continuar la conversación con reglas sin conexión.",
   "请使用本地成绩单导入，或手动填写已修课程。": "Importa el expediente en este equipo o introduce los códigos de los cursos completados a mano.",
   "请检查学分、空闲日和权重。已保留之前的需求。": "Comprueba los créditos, los días libres y el peso de las preferencias. Se han conservado tus requisitos anteriores.",
-  "离线规则支持英语和中文；也可使用示例或直接编辑需求。": "Las reglas sin conexión entienden inglés y chino. También puedes usar un ejemplo o editar tus requisitos directamente."
+  "离线规则支持英语和中文；也可使用示例或直接编辑需求。": "Las reglas sin conexión entienden inglés y chino. También puedes usar un ejemplo o editar tus requisitos directamente.",
+  "正在读取 Cornell 的 {term} 课程…": "Cargando los cursos de Cornell de {term}…",
+  "院系（最多 4 个）": "Materias (hasta 4)",
+  "搜索院系名称或代码": "Buscar por nombre o código de materia",
+  "暂时无法加载此学期的完整院系列表。": "La lista completa de materias de este semestre no está disponible.",
+  "正在使用此学期已保存的院系列表。": "Se muestra la lista guardada de materias de este semestre.",
+  "重试院系列表": "Volver a cargar las materias",
+  "先选择有效学期，再选择院系。": "Selecciona un semestre válido para elegir materias.",
+  "本地规则 · AI 暂不可用": "Reglas locales · IA no disponible",
+  "本机处理": "Procesado en este dispositivo",
+  "按名称或代码搜索，例如 Computer Science 或 CS。": "Busca por nombre o código, por ejemplo Computer Science o CS."
 }

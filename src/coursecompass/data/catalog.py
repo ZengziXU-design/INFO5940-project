@@ -49,7 +49,7 @@ async def _download(path, params, deadline):
             return payload
 
 
-def _official(path, params, cache_key, deadline=None):
+def _official(path, params, cache_key, deadline=None, *, normalize=None):
     if deadline is None:
         deadline = time.monotonic() + 30
     entry = store.cached(cache_key)
@@ -58,9 +58,13 @@ def _official(path, params, cache_key, deadline=None):
     try:
         payload = asyncio.run(_download(path, params, deadline))
         parsed = json.loads(payload)
-        if parsed.get("status") != "success" or not isinstance(parsed.get("data"), dict):
+        if (
+            not isinstance(parsed, dict)
+            or parsed.get("status") != "success"
+            or not isinstance(parsed.get("data"), dict)
+        ):
             raise ValueError("Cornell did not return a valid roster.")
-        data = parsed["data"]
+        data = normalize(parsed["data"]) if normalize is not None else parsed["data"]
         return data, store.put(cache_key, data), "live"
     except (httpx.HTTPError, TimeoutError, ValueError, TypeError) as error:
         if entry:
@@ -77,6 +81,39 @@ def published_terms() -> list[str]:
         for r in reversed(result.get("rosters", []))
         if re.fullmatch(r"(?:SP|SU|FA|WI)\d{2}", r.get("slug", ""))
     ]
+
+
+def _subject_directory(data):
+    rows = data.get("subjects")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Cornell returned no subject directory.")
+    names = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise TypeError("Malformed Cornell subject.")
+        code = row.get("value")
+        name = row.get("descrformal") or row.get("descr")
+        if not isinstance(code, str) or not re.fullmatch(r"[A-Z]{2,8}", code):
+            raise ValueError("Unexpected Cornell subject code.")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("Missing Cornell subject name.")
+        names[code] = name.strip()
+    return {"subjects": [{"code": code, "name": names[code]} for code in sorted(names)]}
+
+
+def published_subjects(term: str) -> dict:
+    data, _, mode = _official(
+        "/config/subjects.json",
+        {"roster": term},
+        f"subjects-v1:{term}",
+        time.monotonic() + 5,
+        normalize=_subject_directory,
+    )
+    return {
+        "subjects": data["subjects"],
+        "source": "live" if mode == "live" else "cached",
+        "stale": mode == "stale cache after retrieval failure",
+    }
 
 
 def _date(s):

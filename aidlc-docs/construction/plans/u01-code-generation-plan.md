@@ -24,3 +24,7 @@ Add an explicit Cornell model choice alongside local rules and direct OpenAI. Us
 ### Connection and interface language revision during code review
 
 Check the selected Cornell connection on entry, display the active provider, and allow students to reconnect or switch an existing plan to Cornell. Use English by default and add Chinese, Japanese, Korean, Hindi and Spanish catalogs to the planner and interactive timetable. Preserve the active plan when switching languages and keep official course material attributed in its source language. Verify live intake and a timetable adjustment on the prepared Mac.
+
+### Subject selection and conversation readability
+
+Replace comma-delimited subject entry with a searchable, term-specific Cornell directory. Keep the active plan separate from picker changes and remember the applied public scope on refresh. Display the active conversation model once, with exceptional turn-level labels for fallback or a different provider. Verify both controls in the browser.

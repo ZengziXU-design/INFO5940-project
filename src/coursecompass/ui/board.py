@@ -177,7 +177,11 @@ def source_link(source) -> str:
 
 
 def display_credits(value) -> str:
-    return f"{value:g}" if isinstance(value, (float, int)) else str(value)
+    text = str(value)
+    whole, point, fraction = text.partition(".")
+    if point and whole.isdecimal() and fraction.isdecimal():
+        return text.rstrip("0").rstrip(".")
+    return text
 
 
 def credit_label(value, locale):
