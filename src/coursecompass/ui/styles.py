@@ -379,6 +379,24 @@ APP_CSS = "<style>" + PALETTE_CSS + """
     box-shadow: none;
 }
 [data-testid="stDialog"] button[aria-label="Close"]:hover {background: var(--gray-4); color: var(--gray-12)}
+.cc-completion-hint {
+    display: block;
+    text-align: end;
+    min-height: 1.25rem;
+    padding: .25rem .125rem 0;
+    font: 400 var(--type-meta)/1.4 var(--cc-ui);
+    color: var(--gray-11);
+    visibility: hidden;
+}
+.cc-completion-hint.offered {visibility: visible}
+.cc-completion-hint kbd {
+    background: var(--gray-2);
+    color: var(--gray-12);
+    border: var(--hairline) solid var(--gray-7);
+    border-radius: var(--radius-inner);
+    padding: 0 .25em;
+    font: inherit;
+}
 /* Give the empty draft room for a full request. A follow-up needs only a short composer. */
 [data-testid="stMain"] .st-key-cc_conversation [data-testid="stChatInput"] > div {
     background: var(--ruby-2);

@@ -1,5 +1,6 @@
 """Check the screen's core calendar rendering and the initial user journey."""
 
+import json
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -215,6 +216,7 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
     minimum.set_value(12.0).run()
     at.chat_input[0].set_value("我想保留 DEMO 101，最多修 12 学分。").run()
     assert at.session_state["view"]["draft"]["pins"] == ["DEMO 101"]
+    assert not at.get("bidi_component")  # Follow-up hints should use normal Tab navigation.
     next(b for b in at.button if b.label == "生成课表").click().run()
     assert not at.exception
     view = at.session_state["view"]
@@ -359,7 +361,13 @@ def test_connected_first_visit_and_language_switch_preserve_the_plan(monkeypatch
     for lang in app.LANGUAGES:
         screen.selectbox(key="language").set_value(lang).run()
         assert not screen.exception
-        assert screen.chat_input[0].placeholder == app.tr(lang, "例如：我是 ECE 本科生，想修 12–15 学分，周五留空。")
+        example = app.tr(lang, "我是 ECE 本科生，想修 12–15 学分，周五留空。")
+        placeholder = app.tr(lang, "例如：{example}", example=example)
+        assert screen.chat_input[0].placeholder == placeholder
+        shortcut, = screen.get("bidi_component")
+        assert json.loads(shortcut.proto.json) == {
+            "suggestion": example, "placeholder": placeholder, "label": app.tr(lang, "填入示例")
+        }
         assert screen.number_input(key="profile_classroom_0_lo").value == 13.0
         assert screen.session_state["view"]["session_id"] == "classroom"
         assert screen.radio(key="model_picker").value == "cornell"

@@ -15,7 +15,7 @@ from coursecompass.data import catalog, program_requirements, store
 from coursecompass.domain import Course, Profile, Schedule, ScheduleDiagnostics, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.9.1")
+app = FastAPI(title="CourseCompass", version="0.9.2")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)

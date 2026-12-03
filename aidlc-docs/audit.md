@@ -687,3 +687,11 @@ The student requested shorter student-facing copy, removal of middle-dot separat
 **Timestamp**: 2026-12-03T00:23:27+00:00
 
 The student requested a stronger visual identity inspired by Minimal Gallery. The semester cover uses a locally bundled Cornell archival photograph and gives way to a compact term summary once a schedule is generated.
+
+---
+
+## U01 Code Generation review — opening chat example
+
+**Timestamp**: 2026-12-03T00:29:54+00:00
+
+The student asked to accept the visible opening example with Tab. The localized shortcut fills an editable draft. The browser check covered English, Chinese and Spanish, ordinary focus navigation, editing and explicit submission.

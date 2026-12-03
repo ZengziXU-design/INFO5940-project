@@ -25,6 +25,7 @@ from coursecompass.ui.board import (
     time_label,
 )
 from coursecompass.ui.board_i18n import localize_reason, weekdays
+from coursecompass.ui.completion import show_completion
 from coursecompass.ui.i18n import tr
 from coursecompass.ui.locales import LANGUAGES
 from coursecompass.ui.styles import APP_CSS
@@ -692,9 +693,12 @@ def chat(view):
         st.caption(t("上次未发送成功：{request}", request=retry))
         if st.button(t("重试这条消息"), key="retry_chat"):
             send(retry)
-    with st.container():
-        prompt = "输入选课需求或修改意见" if history else "例如：我是 ECE 本科生，想修 12–15 学分，周五留空。"
-        value = st.chat_input(t(prompt), max_chars=3000, key="planning_message")
+    with st.container(key="cc_composer", gap=None):
+        suggestion = t("我是 ECE 本科生，想修 12–15 学分，周五留空。")
+        prompt = t("输入选课需求或修改意见") if history else t("例如：{example}", example=suggestion)
+        value = st.chat_input(prompt, max_chars=3000, key="planning_message")
+        if not history:
+            show_completion(suggestion, prompt, t("填入示例"))
     if value and value.strip():
         send(value)
 
