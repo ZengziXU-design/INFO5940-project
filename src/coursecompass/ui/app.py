@@ -70,6 +70,7 @@ PROVIDER_ERRORS = {
     "SUBJECT_LIMIT": "一次最多选择四个院系。请缩小范围后重试。",
     "SUBJECT_DIRECTORY_UNAVAILABLE": "暂时无法核对此学期的院系，请稍后重试。",
     "SUBJECT_UNKNOWN": "此学期未列出该院系，请选择其他院系。",
+    "COURSE_LEVEL_RANGE_INVALID": "请填写 1000 至 9999 的课程编号，且上限不能低于下限。",
     "CREDIT_RANGE_REQUIRED": "请填写最低或最高学分，再生成课表。",
     "OPENAI_KEY_REQUIRED": "请在模型设置中输入自己的 OpenAI API 密钥。",
     "OPENAI_KEY_REJECTED": "OpenAI 未接受此密钥。请在模型设置中更换密钥。",
@@ -592,6 +593,8 @@ def assistant_message(message, active_mode):
             ), note
         return display_copy(question), note
     fixed_replies = {
+        "Course-number preference updated locally. Review the other preferences in your message.":
+            "已在本机更新课程编号范围，请核对其他偏好。",
         "Academic background updated locally. Other preferences in this message may need review.":
             "已在本机更新学业背景，请核对同一条消息中的其他偏好。",
         "Review the interpreted profile before confirmation.": "请核对选课偏好。",
@@ -703,8 +706,14 @@ def chat(view):
         send(value)
 
 
+COURSE_LEVEL_FIELDS = ("course_level_min", "course_level_max", "course_level_mode")
+
+
 def profile_for_editor(view):
     base = copy.deepcopy(view["draft"])
+    base.setdefault("course_level_min", None)
+    base.setdefault("course_level_max", None)
+    base.setdefault("course_level_mode", "prefer")
     for key in ACADEMIC_FIELDS:
         base.setdefault(key, None)
     for key in ("min_credits", "max_credits"):
@@ -715,7 +724,11 @@ def profile_for_editor(view):
     saved = st.session_state.get("manual_draft", {})
     if saved.get("session_id") == view["session_id"]:
         # A model or roster switch advances the revision even when the student's requirements survive.
+        # The bounds and match mode describe one range. A chat edit replaces the range as a unit.
+        range_changed = any(base[key] != saved["base"].get(key, base[key]) for key in COURSE_LEVEL_FIELDS)
         for key in base:
+            if range_changed and key in COURSE_LEVEL_FIELDS:
+                continue
             if key in {"eligible", "eligible_packages"} and base["term"] != saved["base"].get("term"):
                 continue
             if key != "term" and base[key] == saved["base"].get(key):
@@ -899,7 +912,8 @@ def show_generation_diagnosis(view):
     diagnosis = view["diagnostics"]
     ceiling = diagnosis.get("max_verified_credits")
     minimum = view["profile"].get("min_credits")
-    if view["message"].startswith("Pinned course "):
+    if (view["message"].startswith("Pinned course ")
+            or view["message"].endswith("required course-number range.")):
         summary = localize_reason(view["message"], locale())
     elif ceiling is not None and minimum is not None and Decimal(str(ceiling)) < Decimal(str(minimum)):
         shortfall = Decimal(str(minimum)) - Decimal(str(ceiling))
@@ -978,6 +992,43 @@ def review_eligibility(view, draft):
         st.caption(t("可尝试其他院系、学分范围或空闲时段。"))
 
 
+def course_level_controls(draft, prefix):
+    columns = st.columns(2)
+    bounds = []
+    for col, field, label, start in (
+        (columns[0], "course_level_min", "最低课程编号", 1000),
+        (columns[1], "course_level_max", "最高课程编号", 1999),
+    ):
+        current = draft.get(field)
+        options = list(range(start, 10000, 1000))
+        if current is not None and current not in options:
+            options.append(current)
+        key = prefix + field
+        if key not in st.session_state and current is not None:
+            st.session_state[key] = current
+        raw = col.selectbox(
+            t(label), options, index=None,
+            placeholder=t("不限"), help=t("可选择或输入四位课程编号。"),
+            accept_new_options=True, key=key,
+        )
+        # Streamlit returns a string for a number typed outside the listed bands.
+        value = int(raw) if raw is not None and re.fullmatch("[1-9][0-9]{3}", str(raw)) else raw
+        bounds.append(value)
+    low, high = bounds
+    mode = "prefer"
+    if low is not None or high is not None:
+        choices = {"prefer": t("优先推荐此范围"), "only": t("仅限此范围")}
+        mode = st.radio(t("课程编号范围"), list(choices), index=int(draft.get("course_level_mode") == "only"),
+                        format_func=choices.__getitem__, key=prefix + "course_level_mode",
+                        horizontal=True, label_visibility="collapsed")
+    valid = all(value is None or isinstance(value, int) for value in bounds) and (
+        low is None or high is None or low <= high
+    )
+    if not valid:
+        st.error(t(PROVIDER_ERRORS["COURSE_LEVEL_RANGE_INVALID"]))
+    return {"course_level_min": low, "course_level_max": high, "course_level_mode": mode}, valid
+
+
 def profile_editor(view):
     with st.container(border=True, key="cc_requirements"):
         st.subheader(t("选课偏好"))
@@ -990,16 +1041,17 @@ def profile_editor(view):
                                 placeholder="—", step=0.5, key=prefix + "lo")
         hi = upper.number_input(t("最高学分"), min_value=0.0, value=draft["max_credits"],
                                 placeholder="—", step=0.5, key=prefix + "hi")
+        course_range, valid_range = course_level_controls(draft, prefix)
         summary = st.container()
         if view.get("diagnostics"):
             show_generation_diagnosis(view)
             review_eligibility(view, draft)
         with st.expander(t("学业背景与其他偏好")):
             profile = fields(view, draft)
-        profile.update(min_credits=lo, max_credits=hi)
+        profile.update(min_credits=lo, max_credits=hi, **course_range)
         invalid_bounds = lo is not None and hi is not None and lo > hi
         invalid_weights = not any(profile["weights"].values())
-        valid = not invalid_bounds and not invalid_weights
+        valid = valid_range and not invalid_bounds and not invalid_weights
         if profile != base:
             st.session_state.manual_draft = {
                 "session_id": view["session_id"], "revision": view["revision"],

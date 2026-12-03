@@ -1,5 +1,6 @@
 """Validated records shared by the catalog, solver, session API and timetable."""
 
+import re
 from datetime import date as Date
 from decimal import Decimal
 from math import isfinite
@@ -17,6 +18,12 @@ DEFAULT_WEIGHTS = {
 }
 Credit = Annotated[Decimal, Field(ge=0, allow_inf_nan=False)]
 Weekday = Annotated[int, Field(ge=0, le=6)]
+CourseNumber = Annotated[int, Field(ge=1000, le=9999)]
+
+
+def course_number(course_id: str) -> int | None:
+    suffix = re.search(r"(?:^|\s)([0-9]{4})[A-Z]?$", course_id, re.IGNORECASE)
+    return int(suffix[1]) if suffix else None
 
 
 class Record(BaseModel):
@@ -86,6 +93,9 @@ class Snapshot(Record):
 class Profile(Record):
     major: str | None = Field(default=None, max_length=100)
     degree_level: Literal["undergraduate", "masters", "doctoral"] | None = None
+    course_level_min: CourseNumber | None = None
+    course_level_max: CourseNumber | None = None
+    course_level_mode: Literal["prefer", "only"] = "prefer"
     degree_program: str | None = Field(default=None, max_length=100)
     college: str | None = Field(default=None, max_length=100)
     campus: str | None = Field(default=None, max_length=100)
@@ -104,6 +114,21 @@ class Profile(Record):
     credit_choices: dict[str, Credit] = Field(default_factory=dict)
     weekly_hours: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     preferred_free_days: list[Weekday] = Field(default_factory=list)
+
+    @property
+    def has_course_level_range(self) -> bool:
+        return self.course_level_min is not None or self.course_level_max is not None
+
+    def matches_course_level(self, course_id: str) -> bool:
+        if not self.has_course_level_range:
+            return True
+        number = course_number(course_id)
+        return (number is not None
+                and (self.course_level_min is None or number >= self.course_level_min)
+                and (self.course_level_max is None or number <= self.course_level_max))
+
+    def permits_course_level(self, course_id: str) -> bool:
+        return self.course_level_mode != "only" or self.matches_course_level(course_id)
 
     def accepts_credits(self, amount: Decimal) -> bool:
         return (
@@ -134,6 +159,9 @@ class Profile(Record):
     def valid_bounds(self):
         if self.min_credits is not None and self.max_credits is not None and self.max_credits < self.min_credits:
             raise ValueError("Maximum credits must be at least minimum credits.")
+        if (self.course_level_min is not None and self.course_level_max is not None
+                and self.course_level_max < self.course_level_min):
+            raise ValueError("Maximum course number must be at least minimum course number.")
         return self
 
 

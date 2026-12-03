@@ -94,5 +94,8 @@
   "Preference weights must be finite and nonnegative.": "Los pesos de las preferencias deben ser finitos y no negativos.",
   "Choose at least one positive preference weight.": "Asigna un peso mayor que cero a al menos una preferencia.",
   "Section {section} requires students at {campus}.": "La sección {section} está reservada al alumnado de {campus}.",
-  "Confirm the published enrollment restrictions for section {section}.": "Comprueba las restricciones de inscripción publicadas para la sección {section}."
+  "Confirm the published enrollment restrictions for section {section}.": "Comprueba las restricciones de inscripción publicadas para la sección {section}.",
+  "{course} is outside the required course-number range.": "{course} queda fuera del rango de números de curso requerido.",
+  "No courses in this catalog match the required course-number range.": "Ningún curso de este catálogo está dentro del rango de números requerido.",
+  "No timetable meets the confirmed requirements within the required course-number range.": "No hay ningún horario que cumpla tus requisitos dentro del rango de números de curso elegido."
 }

@@ -94,5 +94,8 @@
   "Preference weights must be finite and nonnegative.": "Preference weights must be finite and nonnegative.",
   "Choose at least one positive preference weight.": "Choose at least one positive preference weight.",
   "Section {section} requires students at {campus}.": "Section {section} requires students at {campus}.",
-  "Confirm the published enrollment restrictions for section {section}.": "Confirm the published enrollment restrictions for section {section}."
+  "Confirm the published enrollment restrictions for section {section}.": "Confirm the published enrollment restrictions for section {section}.",
+  "{course} is outside the required course-number range.": "{course} is outside the required course-number range.",
+  "No courses in this catalog match the required course-number range.": "No courses in this catalog match the required course-number range.",
+  "No timetable meets the confirmed requirements within the required course-number range.": "No timetable meets the confirmed requirements within the required course-number range."
 }

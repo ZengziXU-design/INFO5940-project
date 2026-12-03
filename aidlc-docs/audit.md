@@ -695,3 +695,11 @@ The student requested a stronger visual identity inspired by Minimal Gallery. Th
 **Timestamp**: 2026-12-03T00:29:54+00:00
 
 The student asked to accept the visible opening example with Tab. The localized shortcut fills an editable draft. The browser check covered English, Chinese and Spanish, ordinary focus navigation, editing and explicit submission.
+
+---
+
+## U01 Code Generation review — course-number preferences
+
+**Timestamp**: 2026-12-03T01:02:26+00:00
+
+The student requested control over course numbers in chat and the preferences panel. Students can choose either or both bounds, prefer courses in that range, or require every course to match. An explicit range takes precedence over the degree-based ranking. The preference remains empty at the start of a plan.

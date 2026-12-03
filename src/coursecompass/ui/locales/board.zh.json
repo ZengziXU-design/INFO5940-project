@@ -94,5 +94,8 @@
   "Preference weights must be finite and nonnegative.": "偏好权重必须是非负的有限数值。",
   "Choose at least one positive preference weight.": "请为至少一项偏好设置大于零的权重。",
   "Section {section} requires students at {campus}.": "教学班 {section} 仅面向 {campus} 的学生。",
-  "Confirm the published enrollment restrictions for section {section}.": "请核对教学班 {section} 公布的选课条件。"
+  "Confirm the published enrollment restrictions for section {section}.": "请核对教学班 {section} 公布的选课条件。",
+  "{course} is outside the required course-number range.": "{course} 超出限定的课程编号范围。",
+  "No courses in this catalog match the required course-number range.": "当前课表中没有符合限定编号范围的课程。",
+  "No timetable meets the confirmed requirements within the required course-number range.": "在限定的课程编号范围内，无法排出符合已确认条件的课表。"
 }

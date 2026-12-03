@@ -18,7 +18,7 @@ from coursecompass.domain import (
     ScheduleDiagnostics,
     Snapshot,
 )
-from coursecompass.scoring.ranking import assess, level_penalty, normalized_weights, topic_fit
+from coursecompass.scoring.ranking import assess, normalized_weights, profile_level_penalty, topic_fit
 
 MAX_PACKAGES = 90
 SEARCH_SECONDS = 3.0
@@ -87,6 +87,8 @@ def _incompatible_campus(profile: Profile, course: Course, package: Package) -> 
 
 
 def _problem(profile: Profile, course: Course, package: Package) -> tuple[str, str] | None:
+    if not profile.permits_course_level(course.id):
+        return "blocked", f"{course.id} is outside the required course-number range."
     if course.id in profile.excluded or course.eligibility == "ineligible":
         return "blocked", f"{course.id} is excluded or ineligible."
     other_campus = _incompatible_campus(profile, course, package)
@@ -214,7 +216,7 @@ def _diagnostics(profile: Profile, courses: list[Course]) -> ScheduleDiagnostics
         can_confirm_sections = sorted(usable_sections & unchecked_sections)
         if can_confirm_course or can_confirm_sections:
             fit = topic_fit(course, targets) or 0
-            candidates.append((-fit, level_penalty(profile.degree_level, course.id), course.id,
+            candidates.append((-fit, profile_level_penalty(profile, course.id), course.id,
                                can_confirm_course, can_confirm_sections))
     ordered = sorted(candidates)
     return ScheduleDiagnostics(
@@ -242,7 +244,13 @@ def recommend_detailed(
         if pin not in by_id:
             status = "infeasible" if snapshot.complete else "incomplete"
             return Recommendation(None, status, f"Pinned course {pin} is absent from this term snapshot.")
-    by_priority = sorted(snapshot.courses, key=lambda c: (c.id not in profile.pins, level_penalty(profile.degree_level, c.id), c.id))
+        if not profile.permits_course_level(pin):
+            return Recommendation(None, "infeasible", f"Pinned course {pin}: {pin} is outside the required course-number range.")
+    courses = [course for course in snapshot.courses if profile.permits_course_level(course.id)]
+    if snapshot.courses and not courses:
+        status = "infeasible" if snapshot.complete else "incomplete"
+        return Recommendation(None, status, "No courses in this catalog match the required course-number range.")
+    by_priority = sorted(courses, key=lambda c: (c.id not in profile.pins, profile_level_penalty(profile, c.id), c.id))
     for course in by_priority:
         issues = []
         valid = []
@@ -314,7 +322,7 @@ def recommend_detailed(
     if profile.max_credits is not None:
         model.add(total <= int(profile.max_credits * scale))
 
-    penalties = {course.id: level_penalty(profile.degree_level, course.id) for course, _ in options}
+    penalties = {course.id: profile_level_penalty(profile, course.id) for course, _ in options}
 
     class BestVerified(cp_model.CpSolverSolutionCallback):
         def __init__(self):
@@ -341,7 +349,8 @@ def recommend_detailed(
                 picks = [_pick(profile, c, p) for c, p in selected]
                 if not validate(profile, snapshot, picks):
                     self.best, self.key = _schedule(picks), key
-                    self.scored = result.score is not None or bool(profile.degree_level)
+                    self.scored = (result.score is not None or bool(profile.degree_level)
+                                   or (profile.has_course_level_range and profile.course_level_mode == "prefer"))
 
     solver = cp_model.CpSolver()
     solver.parameters.num_search_workers = 1
@@ -398,13 +407,15 @@ def recommend_detailed(
             # No nonempty schedule fits the other constraints, even at a zero minimum.
             maximum = Decimal(0)
 
-    diagnostics = _diagnostics(profile, snapshot.courses)
+    diagnostics = _diagnostics(profile, courses)
     if maximum is not None and maximum < profile.min_credits:
         diagnostics.max_verified_credits = maximum
     return Recommendation(
         None,
         "incomplete" if unresolved or not snapshot.complete else "infeasible",
-        "No timetable meets the confirmed requirements using the currently verified sections.",
+        ("No timetable meets the confirmed requirements within the required course-number range."
+         if profile.course_level_mode == "only" and profile.has_course_level_range
+         else "No timetable meets the confirmed requirements using the currently verified sections."),
         diagnostics,
     )
 
@@ -471,6 +482,8 @@ def preview_edit(
     active_ids = {p.course_id for p in schedule.picks}
     if not course or course_id in active_ids:
         return None, ["Choose an available individual course outside the active timetable."], None
+    if not profile.permits_course_level(course_id):
+        return None, [f"{course_id} is outside the required course-number range."], outgoing_id
     if outgoing_id in profile.pins:
         return None, [f"Pinned course {outgoing_id} cannot be replaced."], outgoing_id
     if outgoing_id and outgoing_id not in active_ids:
@@ -519,10 +532,10 @@ def preview_edit(
 ACTION_ORDER = {"add": 0, "swap": 0, "choose": 1, "blocked": 2}
 
 
-def _card_key(card, degree_level=None):
+def _card_key(card, penalty=0):
     return (
         ACTION_ORDER[card["action"]],
-        level_penalty(degree_level, card["course_id"]),
+        penalty,
         -(card["score"] if card["score"] is not None else -1),
         -card["coverage"],
         card["course_id"],
@@ -536,7 +549,8 @@ def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> li
     active_ids = {p.course_id for p in schedule.picks}
     cards = []
     for course in snapshot.courses:
-        if course.id in active_ids or course.id in profile.excluded or course.eligibility == "ineligible":
+        if (course.id in active_ids or course.id in profile.excluded or course.eligibility == "ineligible"
+                or not profile.permits_course_level(course.id)):
             continue
         choices = []
         for package in course.packages:
@@ -571,4 +585,4 @@ def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> li
                     "dimensions": {},
                 }
             )
-    return sorted(cards, key=lambda card: _card_key(card, profile.degree_level))
+    return sorted(cards, key=lambda card: _card_key(card, profile_level_penalty(profile, card["course_id"])))

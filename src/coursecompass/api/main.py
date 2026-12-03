@@ -9,13 +9,13 @@ from uuid import uuid4
 from fastapi import FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 
-from coursecompass.agent import academic, codespace, intake, subject_intent
+from coursecompass.agent import academic, codespace, course_levels, intake, subject_intent
 from coursecompass.agent.cornell import load_course_key
 from coursecompass.data import catalog, program_requirements, store
 from coursecompass.domain import Course, Profile, Schedule, ScheduleDiagnostics, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.9.2")
+app = FastAPI(title="CourseCompass", version="0.10.0")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)
@@ -362,6 +362,8 @@ def parse_preferences(message, draft, question, snapshot, model_mode, personal_o
         key = personal_openai_key(model_mode, openai_key, personal_only=personal_only)
         updated, question, reply = intake.interpret(message, draft, question, model_mode, snapshot, key)
         return Profile.model_validate(updated.model_dump() if isinstance(updated, Profile) else updated), question, reply
+    except course_levels.CourseLevelRangeError:
+        raise HTTPException(422, "COURSE_LEVEL_RANGE_INVALID") from None
     except intake.ProviderUnavailable as exc:
         raise HTTPException(503, str(exc)) from None
     except HTTPException:
@@ -372,17 +374,35 @@ def parse_preferences(message, draft, question, snapshot, model_mode, personal_o
 
 def stated_planning_requests(message):
     """Separate a student's own instructions from the credit policy they are asking about."""
-    clauses = re.split(r"(?<=[.!?])\s+|(?<=[。！？;；])|[,，]\s*(?=I |my |我|quiero|mi )", message, flags=re.IGNORECASE)
+    clauses = re.split(
+        r"(?<=[.!?])\s+|(?<=[。！？;；])|[,，]\s*(?=I |my |only |prefer |我|只选|优先|quiero|prefiero|mi )",
+        message, flags=re.IGNORECASE,
+    )
     return " ".join(
         clause.strip() for clause in clauses
-        if re.match(r"(?:i (?:want|need|prefer|plan)\b|i['’]d like|my (?:goal|target)\b|我(?:想修|想选|计划|希望|要修|打算)|"
-                    r"quiero |(?:mi meta|mi objetivo) )", clause.strip(), re.IGNORECASE)
+        if re.match(r"(?:i (?:want|need|prefer|plan)\b|i['’]d like|my (?:goal|target)\b|"
+                    r"prefer |only (?:show|include|select) |我(?:想修|想选|计划|希望|要修|打算)|(?:我)?(?:只选|优先)|"
+                    r"quiero |prefiero |(?:mi meta|mi objetivo) )", clause.strip(), re.IGNORECASE)
         and not re.search(r"[?？]|\b(?:whether|if|know|check|find out)\b|是否|如果|查询|知道", clause, re.IGNORECASE)
         and not program_requirements.asks_about_requirements(clause)
     )
 
 
 LOCAL_BACKGROUND_REPLY = "Academic background updated locally. Other preferences in this message may need review."
+LOCAL_LEVEL_REPLY = "Course-number preference updated locally. Review the other preferences in your message."
+
+
+def local_update(message, background, draft):
+    try:
+        updated = course_levels.extract_course_levels(message, background)
+    except course_levels.CourseLevelRangeError:
+        raise HTTPException(422, "COURSE_LEVEL_RANGE_INVALID") from None
+    if updated is not background:
+        return updated, LOCAL_LEVEL_REPLY
+    if background != draft:
+        return background, LOCAL_BACKGROUND_REPLY
+    return None
+
 
 
 @app.post(PREFIX + "/preferences/parse", response_model=View)
@@ -415,13 +435,14 @@ def parse(req: Utterance, openai_key: OpenAIKeyHeader = None):
         if personal_request:
             # Run only the separately stated planning clauses through the local parser.
             # The official rule and numbers inside the question must never become a target.
-            updated, question, _ = intake.interpret(personal_request, background, question, "mock", snapshot)
+            updated, question, _ = parse_preferences(personal_request, background, question, snapshot, "mock", False, None)
         if advice.status == "clarify":
             next_query = query
     elif req.reference_only:
-        if background == draft:
+        local = local_update(message, background, draft)
+        if local is None:
             raise HTTPException(503, "AI_CONNECTION_REQUIRED")
-        updated, reply = background, LOCAL_BACKGROUND_REPLY
+        updated, reply = local
     else:
         scope_names = set()
         if live:
@@ -434,9 +455,13 @@ def parse(req: Utterance, openai_key: OpenAIKeyHeader = None):
         try:
             updated, question, reply = parse_preferences(message, draft, question, snapshot, model_mode, personal_only, openai_key)
         except HTTPException as exc:
-            if background == draft or (exc.status_code != 503 and exc.detail != "OPENAI_KEY_REQUIRED"):
+            if exc.status_code != 503 and exc.detail != "OPENAI_KEY_REQUIRED":
                 raise
-            updated, selection, reply = background, original_subjects, LOCAL_BACKGROUND_REPLY
+            local = local_update(message, background, draft)
+            if local is None:
+                raise
+            updated, reply = local
+            selection = original_subjects
         if scope_names:
             updated.interests = [
                 topic for topic in updated.interests if topic in draft.interests or topic.strip().casefold() not in scope_names
@@ -584,11 +609,8 @@ def save(req: Mutation):
         s.guard(req.revision)
         if not s.confirmed:
             raise HTTPException(409, "Confirm your preferences first.")
-        store.save_preferences(
-            s.profile.model_dump(
-                mode="json", include={"weights", "interests", "goals", "weekly_hours", "preferred_free_days"}
-            )
-        )
+        fields = store.soft_preference_fields(s.profile)
+        store.save_preferences(s.profile.model_dump(mode="json", include=fields))
         s.message = "Saved soft preferences on this laptop."
         return s.view()
 
@@ -600,7 +622,7 @@ def restore(req: Mutation):
         s.guard(req.revision)
         saved = store.load_preferences()
         if saved:
-            allowed = {"weights", "interests", "goals", "weekly_hours", "preferred_free_days"}
+            allowed = store.soft_preference_fields(s.draft)
             s.draft = Profile.model_validate(
                 {**s.draft.model_dump(), **{k: v for k, v in saved.items() if k in allowed}}
             )

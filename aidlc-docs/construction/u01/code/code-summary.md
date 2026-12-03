@@ -99,3 +99,9 @@ In the English Spring 2027 INFO planner, course-provided GPT-4o interpreted a 12
 ### Semester cover and timetable hierarchy
 
 Version 0.9.1 uses a Cornell archival campus image on the planning screen. The timetable has a compact term strip, a wider time grid and room-dependent course titles. The desktop and 390 px views were checked with the Spring 2027 INFO roster. Course-provided GPT-4o parsed a 12–15 credit request with Friday free. The four-course result totaled 12 credits. After confirming eligibility in the test profile, a manual swap placed INFO 6120 on Monday and Wednesday in place of INFO 3561. The source and image credit are in the README.
+
+### Course-number preferences
+
+Version 0.10.0 lets students set inclusive course-number bounds in chat or in the preferences panel. Either bound can be left open. A preferred range influences recommendations. A required range also applies during manual swaps.
+
+In a Chinese-language browser session using the Spring 2027 ECE roster and Cornell GPT-4o, a request for 3–4 credits and only courses numbered 5000 or higher produced ECE 5880 and ECE 6960 for a total of 4 credits. After returning to preferences and entering 1000–4998 manually, the planner generated ECE 1410 for 3 credits. Returning to the preferences panel retained the custom upper bound. All 332 automated tests and Ruff checks passed.

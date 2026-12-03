@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from math import isfinite
 
-from coursecompass.domain import Course, Package, Profile
+from coursecompass.domain import Course, Package, Profile, course_number
 
 DIMENSIONS = ("interest", "relevance", "teaching", "workload", "difficulty", "convenience")
 
@@ -29,10 +29,9 @@ def level_penalty(degree_level: str | None, course_id: str) -> int:
     """Prefer courses at the student's level. Course numbering does not grant permission."""
     if not degree_level:
         return 0
-    suffix = re.search(r"(?:^|\s)(\d{4})[A-Z]?$", course_id)
-    if not suffix:
+    number = course_number(course_id)
+    if number is None:
         return 1
-    number = int(suffix[1])
     # Cornell Registrar, University Catalog / General Information / Course Numbering.
     # 5000s also serve some advanced five-year undergraduates. The matching is soft.
     if 1100 <= number < 5000:
@@ -43,6 +42,12 @@ def level_penalty(degree_level: str | None, course_id: str) -> int:
         research_level = "masters" if number < 9000 else "doctoral"
         return 0 if degree_level == research_level else 2
     return 3
+
+
+def profile_level_penalty(profile: Profile, course_id: str) -> int:
+    if profile.has_course_level_range:
+        return 0 if profile.matches_course_level(course_id) else 1
+    return level_penalty(profile.degree_level, course_id)
 
 
 # These broad student terms share a meaning across the interface languages.

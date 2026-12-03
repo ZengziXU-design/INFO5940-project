@@ -278,5 +278,14 @@
   "搜索提前结束，课程资料不足以按偏好排序。": "The search ended early, and course data was insufficient to rank by preference.",
   "课程资料不足以按你的偏好排序。": "There isn’t enough course data to rank by your preferences.",
   "搜索提前结束，可能还有更符合你偏好的课表。": "The search ended early. Other timetables may better match your preferences.",
-  "仅比较了所选院系中已核实的教学班。": "Only verified sections in your selected subjects were compared."
+  "仅比较了所选院系中已核实的教学班。": "Only verified sections in your selected subjects were compared.",
+  "最低课程编号": "Minimum course number",
+  "最高课程编号": "Maximum course number",
+  "不限": "Any",
+  "可选择或输入四位课程编号。": "Choose or type a four-digit course number.",
+  "优先推荐此范围": "Prefer this range",
+  "仅限此范围": "Only this range",
+  "课程编号范围": "Course number range",
+  "已在本机更新课程编号范围，请核对其他偏好。": "Course number range updated locally. Review your other preferences.",
+  "请填写 1000 至 9999 的课程编号，且上限不能低于下限。": "Enter course numbers from 1000 to 9999. The maximum must be at least the minimum."
 }

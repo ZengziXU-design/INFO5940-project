@@ -278,5 +278,14 @@
   "搜索提前结束，课程资料不足以按偏好排序。": "La búsqueda terminó antes de completarse y faltan datos para ordenar los cursos según tus preferencias.",
   "课程资料不足以按你的偏好排序。": "Faltan datos para ordenar los cursos según tus preferencias.",
   "搜索提前结束，可能还有更符合你偏好的课表。": "La búsqueda terminó antes de completarse. Puede haber horarios más afines a tus preferencias.",
-  "仅比较了所选院系中已核实的教学班。": "Solo se compararon las secciones verificadas de las materias elegidas."
+  "仅比较了所选院系中已核实的教学班。": "Solo se compararon las secciones verificadas de las materias elegidas.",
+  "最低课程编号": "Número de curso mínimo",
+  "最高课程编号": "Número de curso máximo",
+  "不限": "Sin límite",
+  "可选择或输入四位课程编号。": "Selecciona o escribe un número de curso de cuatro cifras.",
+  "优先推荐此范围": "Preferir este rango",
+  "仅限此范围": "Solo este rango",
+  "课程编号范围": "Rango de números de curso",
+  "已在本机更新课程编号范围，请核对其他偏好。": "Se actualizó el rango de números de curso en este dispositivo. Revisa tus otras preferencias.",
+  "请填写 1000 至 9999 的课程编号，且上限不能低于下限。": "Introduce números de curso del 1000 al 9999. El máximo debe ser igual o superior al mínimo."
 }

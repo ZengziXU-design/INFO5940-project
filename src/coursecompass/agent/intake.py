@@ -15,6 +15,7 @@ from pypdf import PdfReader
 from coursecompass.agent import codespace
 from coursecompass.agent.academic import extract_background
 from coursecompass.agent.cornell import COURSE_MODEL, GATEWAY_URL, load_course_key
+from coursecompass.agent.course_levels import read_course_levels
 from coursecompass.domain import Course, Profile, Snapshot
 
 CODE = re.compile(r"(?<![a-zA-Z])([A-Z]{2,8})[\s-]*(\d{3,4}[A-Z]?)(?![a-zA-Z\d])", re.IGNORECASE | re.ASCII)
@@ -399,27 +400,31 @@ def interpret(
 ):
     if not message.strip() or len(message) > 3000:
         raise ValueError("Use a message between 1 and 3,000 characters.")
+    if model_mode in HOSTED_LABELS and re.search(
+        r"unofficial transcript|official transcript|student id|cumulative gpa|成绩单|学号|成績証明書|学籍番号|"
+        r"성적표|성적증명서|학번|expediente académico|certificado de notas|matrícula estudiantil|"
+        r"अंकतालिका|अंकपत्र|छात्र पहचान संख्या",
+        message,
+        re.IGNORECASE,
+    ):
+        return (
+            profile,
+            pending,
+            "Local privacy check: enter only completed course IDs in the requirements editor.",
+        )
+    background = extract_background(message, profile)
+    prepared, other_requests = read_course_levels(message, background)
+    if prepared is not background and not other_requests:
+        return prepared, pending, pending or "Review the interpreted profile before confirmation."
     if model_mode in HOSTED_LABELS:
-        if re.search(
-            r"unofficial transcript|official transcript|student id|cumulative gpa|成绩单|学号|成績証明書|学籍番号|"
-            r"성적표|성적증명서|학번|expediente académico|certificado de notas|matrícula estudiantil|"
-            r"अंकतालिका|अंकपत्र|छात्र पहचान संख्या",
-            message,
-            re.IGNORECASE,
-        ):
-            return (
-                profile,
-                pending,
-                "Local privacy check: enter only completed course IDs in the requirements editor.",
-            )
         try:
-            draft, question, response = _hosted(message, extract_background(message, profile), pending, snapshot, model_mode, personal_key)
+            draft, question, response = _hosted(other_requests, prepared, pending, snapshot, model_mode, personal_key)
             return draft, question, f"{HOSTED_LABELS[model_mode]}\n{response}"
         except (OpenAIError, ValueError, KeyError, IndexError) as exc:
             raise ProviderUnavailable(model_mode, exc) from None
     label = "Local demo parser"
     try:
-        draft, question, response = _local(message, extract_background(message, profile), pending, snapshot)
+        draft, question, response = _local(other_requests, prepared, pending, snapshot)
     except ValidationError:
         return (
             profile,

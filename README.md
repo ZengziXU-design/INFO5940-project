@@ -36,6 +36,8 @@ The team recorded the course data, browser interaction and test results in the [
 
 A plain local URL opens in English. Language-specific links such as `?lang=zh` reopen the requested language. Tell the assistant your major and degree level, for example “I’m a Computer Science undergraduate,” or enter them in the requirements editor. Review your background on the right and select subjects for this search. Where Cornell offers a matching subject, the panel provides a shortcut. Recommendations favor courses at the declared level using the [Cornell course numbering guide](https://catalog.cornell.edu/general-information/course-numbering/). Prerequisites, time conflicts and explicit course selections still apply.
 
+Set an optional course-number range in **Your preferences**, or say “Prefer 5000-level courses and above” or “Only include courses numbered 1000–4999.” The bounds are inclusive. Leave either end open. A preference favors matching courses when planning, and a required range also applies to manual swaps.
+
 Ask “What is the semester credit requirement for my program?” or use the credit lookup in the panel. Specify the exact degree and campus when the assistant asks for clarification. The response identifies its official sources, distinguishes term enrollment from credits for the degree, and reports when it cannot verify a rule. Set your personal target separately. Reference lookup and manual planning can operate independently of the AI gateway.
 
 After generating a timetable, use **Back to planning** to revise your inputs or ask a follow-up. Return to the current timetable to continue adjusting it, or confirm the edited requirements to generate a new recommendation.

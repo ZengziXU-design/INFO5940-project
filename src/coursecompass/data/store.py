@@ -41,12 +41,20 @@ def put(name, value):
     return now
 
 
+SOFT_FIELDS = {"weights", "interests", "goals", "weekly_hours", "preferred_free_days"}
+LEVEL_BOUNDS = {"course_level_min", "course_level_max"}
+
+
+def soft_preference_fields(profile):
+    return SOFT_FIELDS | LEVEL_BOUNDS if profile.course_level_mode == "prefer" else SOFT_FIELDS
+
+
 def save_preferences(preferences: dict):
     from coursecompass.domain import Profile
 
     if set(preferences) == DIMENSIONS:
         preferences = {"weights": preferences}
-    allowed = {"weights", "interests", "goals", "weekly_hours", "preferred_free_days"}
+    allowed = SOFT_FIELDS | LEVEL_BOUNDS
     if not preferences or set(preferences) - allowed:
         raise ValueError("Only soft preferences may be saved.")
     validated = Profile.model_validate(preferences)
