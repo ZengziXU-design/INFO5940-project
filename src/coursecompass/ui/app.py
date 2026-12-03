@@ -94,7 +94,8 @@ def api(method, path, *, openai_key=None, **kwargs):
     needs_key = (
         method == "POST" and path in {"/sessions", "/sessions/model"} and body.get("model_mode") == "live"
         or active == "live" and (method == "POST" and path == "/preferences/parse" and not body.get("reference_only")
-                                 or method == "GET" and path.startswith("/courses/"))
+                                 or method == "GET" and path.startswith("/courses/")
+                                 and not kwargs.get("params", {}).get("cache_only"))
     )
     if needs_key:
         key = openai_key if openai_key is not None else st.session_state.get("personal_openai_key")
@@ -1112,6 +1113,29 @@ def preview_panel(view):
     review_change()
 
 
+def description_for_board(view, course, language):
+    if language == "en" or not course:
+        return None
+    source = (course.get("description") or "").strip()
+    if not source or source == "Official description unavailable.":
+        return None
+
+    cache_only = view["model_mode"] == "mock" or not model_ready(view)
+    context = (view["session_id"], course["id"], source, language, view["model_mode"], cache_only)
+    previous = st.session_state.get("board_description")
+    if previous and previous[0] == context and (previous[1] or time.monotonic() < previous[2]):
+        return previous[1]
+
+    try:
+        result = api("GET", "/courses/" + quote(course["id"], safe="") + "/description",
+                     params={"session_id": view["session_id"], "language": language, "cache_only": cache_only})
+        translation = result if result.get("language") == language and result.get("text") else None
+    except httpx.HTTPError:
+        translation = None
+    st.session_state["board_description"] = (context, translation, time.monotonic() + 30)
+    return translation
+
+
 def workspace(view):
     courses = view["snapshot"]["courses"]
     picks = view["schedule"]["picks"]
@@ -1132,7 +1156,10 @@ def workspace(view):
     detail = st.session_state.detail.get(selected, {})
     if detail.get("reason") in PROVIDER_ERRORS:
         detail = {**detail, "reason": t(PROVIDER_ERRORS[detail["reason"]])}
-    event = show_board(view, selected, detail, locale=locale())
+    language = locale()
+    course = next((item for item in courses if item["id"] == selected), None)
+    translation = description_for_board(view, course, language)
+    event = show_board(view, selected, {**detail, "description_translation": translation}, locale=language)
     if event and event != st.session_state.last_action:
         st.session_state.last_action = event
         if event.get("revision") != view["revision"]:

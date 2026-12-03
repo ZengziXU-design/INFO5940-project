@@ -23,7 +23,7 @@ The first installation and first load of a Cornell roster need a network connect
 
 ### Try a real Cornell swap
 
-1. Open CourseCompass. In **Term and model settings**, choose Spring 2027 (SP27). Under **Your preferences**, select **Information Science (INFO)**. English is the default language. The language menu also offers Simplified Chinese and Spanish.
+1. Open CourseCompass. In **Term and model settings**, choose Spring 2027 (SP27). Under **Your preferences**, select **Information Science (INFO)**. English is the default language. The language menu also offers Simplified Chinese and Spanish. In the timetable, select a course to read its description in the interface language. Expand the English original to compare. If the planner cannot obtain a translation, supported browsers offer on-device translation and may download a language pack on first use. Course names follow the official roster.
 2. Tell the assistant “I want 12 to 15 credits. Friday must be free all day.” Check the credit fields and Friday in **Your preferences**. You can also enter these manually. Click **Generate timetable**.
 3. In the December 2 roster, this produced a 12-credit week with INFO 1340, 2770, 3200 and 3561. Search for **INFO 6120 (Ubiquitous Computing)** under **Alternative courses**. Click the course to check its section, enrollment requirements and Cornell source. For a student who meets those requirements, use **Back to planning**, enter INFO 6120 under **Academic background and other preferences** → **Courses with confirmed eligibility**, and generate again. For a different student or term, choose an eligible alternative.
 4. Click **Preview swap**, or drag the course onto the timetable. The preview shows INFO 3561 leaving, INFO 6120 joining and the credit total. Press Escape or choose **Cancel change** to keep the current week. Open the preview again and select **Confirm change**. INFO 6120 replaces both Monday and Wednesday 10:10–11:25 meetings. The total stays at 12 credits and Friday stays free.
@@ -58,13 +58,13 @@ The personal OpenAI key stays in the running app’s memory for that browser ses
 
 Course staff distribute individual Cornell keys by Cornell Secure File Transfer. If your download expired and you cannot use an existing course connection, request a replacement from course staff. The gateway URL and model identifier come from the [class development environment](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/.devcontainer/devcontainer.json) and [class test notebook](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/test.ipynb).
 
-After connecting, try “我想修 12 到 15 学分，周五必须全天无课。” The conversation heading identifies the selected model. The model receives planning messages and selected course evidence. Enter previously completed course IDs in the requirements editor.
+After connecting, try “我想修 12 到 15 学分，周五必须全天无课。” The conversation heading identifies the selected model. The model receives planning messages and selected course evidence. A translation request contains only the public course description and target language. Successful translations are cached on your Mac and refreshed when Cornell changes the source text. Enter previously completed course IDs in the requirements editor.
 
 The local API binds to the loopback interface. Planning sessions live in memory and end when the service restarts. The published roster cache uses SQLite under `~/.coursecompass/`. Set `COURSECOMPASS_DATA_DIR` to choose another local directory.
 
 ### Use the course key already saved in GitHub Codespaces
 
-CourseCompass runs on the Mac. A private GitHub port forward sends a planning message or selected course evidence to a helper in your authorized course Codespace. The helper calls Cornell with the course key and returns the model’s result. CourseCompass calculates and checks your timetable on your Mac.
+CourseCompass runs on the Mac. A private GitHub port forward sends a planning message, selected course evidence or a public description for translation to a helper in your authorized course Codespace. The helper calls Cornell with the course key and returns the model’s result. CourseCompass calculates and checks your timetable on your Mac.
 
 **Prepare the Codespace once.** In the browser editor for your course fork, drag [codespace_gateway.py](scripts/codespace_gateway.py) from your Mac into the root folder in VS Code’s **Explorer**, or right-click the folder and choose **Upload**. In the Codespace terminal, run these commands from the course repository root:
 
@@ -74,7 +74,7 @@ mv codespace_gateway.py "$HOME/.local/share/coursecompass/gateway_request.py"
 python3 "$HOME/.local/share/coursecompass/gateway_request.py" --serve
 ```
 
-Leave the helper running. If port **18766** appears in VS Code’s **Ports** tab, keep its visibility **Private**.
+When upgrading from 0.9.2 or earlier, replace the helper with the current script and restart it to enable translation. Leave the helper running. If port **18766** appears in VS Code’s **Ports** tab, keep its visibility **Private**.
 
 **Prepare your Mac once.** Install [GitHub CLI](https://cli.github.com/), sign in with `gh auth login --scopes codespace`, and run `gh codespace list`. Store the name of the Codespace you just prepared:
 

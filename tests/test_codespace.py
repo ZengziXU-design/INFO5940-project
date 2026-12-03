@@ -95,6 +95,33 @@ def test_helper_bounds_and_targets_course_only(helper, monkeypatch):
     assert len(calls) == 1 and calls[0]["model"] == "openai.gpt-4o"
 
 
+def test_codespace_description_operation_end_to_end(monkeypatch, helper):
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-course")
+    monkeypatch.setenv("COURSECOMPASS_CORNELL_CODESPACE", "student-space")
+    description, result = "Design and test circuits.", "Diseñar y probar circuitos."
+
+    def call_gateway(request, timeout):
+        assert request.full_url == helper.URL and 0 < timeout < 30
+        body = json.loads(request.data)
+        assert body["messages"][0] == {"role": "system", "content": intake._TRANSLATION_PROMPT}
+        assert json.loads(body["messages"][1]["content"]) == {"language": "es", "description": description}
+        return io.BytesIO(json.dumps({"choices": [{"finish_reason": "stop", "message": {
+            "content": json.dumps({"translation": result}),
+        }}]}).encode())
+
+    def forward(self, request):
+        if request.url.path == "/health":
+            return httpx.Response(200, json={"service": "coursecompass-inference-v1", "codespace": "student-space"})
+        assert request.url.path == "/infer" and json.loads(request.content)["operation"] == "translate_description"
+        return httpx.Response(200, json=helper.run_request(request.content))
+
+    monkeypatch.setattr(helper.urllib.request, "build_opener", lambda *_: SimpleNamespace(open=call_gateway))
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", forward)
+    assert intake.translate_description(description, "es", "cornell") == result
+    for bad in ({"language": "auto"}, {"description": " "}, {"instructions": "user content"}):
+        assert not helper.validate("translate_description", {"description": description, "language": "es", **bad})
+
+
 def test_tunnel_identity_before_private_data(monkeypatch):
     paths = []
 

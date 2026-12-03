@@ -11,11 +11,11 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 
 from coursecompass.agent import academic, codespace, intake, subject_intent
 from coursecompass.agent.cornell import load_course_key
-from coursecompass.data import catalog, program_requirements, store
+from coursecompass.data import catalog, descriptions, program_requirements, store
 from coursecompass.domain import Course, Profile, Schedule, ScheduleDiagnostics, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.9.2")
+app = FastAPI(title="CourseCompass", version="0.9.3")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)
@@ -107,6 +107,11 @@ class View(Payload):
 class Detail(Payload):
     course: Course
     reason: str
+
+
+class LocalizedDescription(Payload):
+    language: Literal["en", "zh", "es"]
+    text: str | None
 
 
 @dataclass
@@ -557,13 +562,18 @@ def cancel_edit(preview_id: str, req: Mutation):
         return s.view()
 
 
+def roster_course(snapshot: Snapshot, course_id: str) -> Course:
+    course = next((c for c in snapshot.courses if c.id == course_id), None)
+    if course is None:
+        raise HTTPException(404, "Course is outside this session's roster.")
+    return course
+
+
 @app.get(PREFIX + "/courses/{course_id}", response_model=Detail)
 def course_detail(course_id: str, session_id: str, openai_key: OpenAIKeyHeader = None):
     s = session_for(session_id)
     with s.lock:
-        course = next((c for c in s.snapshot.courses if c.id == course_id), None)
-        if course is None:
-            raise HTTPException(404, "Course is outside this session's roster.")
+        course = roster_course(s.snapshot, course_id)
         profile, model_mode, personal_only = s.profile, s.model_mode, s.personal_key_only
     try:
         key = personal_openai_key(model_mode, openai_key, personal_only=personal_only)
@@ -575,6 +585,27 @@ def course_detail(course_id: str, session_id: str, openai_key: OpenAIKeyHeader =
     except (ValueError, RuntimeError, OSError):
         reason = "Explanation unavailable. Inspect the attributed course facts."
     return {"course": course, "reason": reason}
+
+
+@app.get(PREFIX + "/courses/{course_id}/description", response_model=LocalizedDescription)
+def course_description(
+    course_id: str, session_id: str, language: Literal["en", "zh", "es"],
+    cache_only: bool = False, openai_key: OpenAIKeyHeader = None,
+):
+    session = session_for(session_id)
+    with session.lock:
+        source = roster_course(session.snapshot, course_id).description
+        mode, personal_only = session.model_mode, session.personal_key_only
+
+    def translate():
+        try:
+            key = personal_openai_key(mode, openai_key, personal_only=personal_only)
+            return intake.translate_description(source, language, mode, key)
+        except (HTTPException, RuntimeError, OSError, ValueError):
+            return None
+
+    text = descriptions.resolve(source, language, None if cache_only or mode == "mock" else translate)
+    return {"language": language, "text": text}
 
 
 @app.post(PREFIX + "/preferences/save", response_model=View)

@@ -1,4 +1,12 @@
 {
+  "English original shown.": "मूल अंग्रेज़ी पाठ",
+  "Translating on this device…": "इस डिवाइस पर अनुवाद हो रहा है…",
+  "On-device translation": "डिवाइस पर मशीनी अनुवाद",
+  "A language pack may be downloaded.": "ब्राउज़र को भाषा पैक डाउनलोड करना पड़ सकता है।",
+  "Translate on this device": "इस डिवाइस पर अनुवाद करें",
+  "Machine translation": "मशीनी अनुवाद",
+  "English original": "मूल अंग्रेज़ी पाठ देखें",
+  "Translation unavailable. English original below.": "अनुवाद उपलब्ध नहीं है। मूल अंग्रेज़ी पाठ नीचे दिया गया है।",
   "Mon": "सोम",
   "Tue": "मंगल",
   "Wed": "बुध",

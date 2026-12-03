@@ -101,19 +101,94 @@ button.try:hover {border-color:var(--ruby-8);background:var(--ruby-4)}
 .facts a {color:var(--ruby-11);text-underline-offset:2px}
 .facts ul {padding-inline-start:16px}
 .facts .reason {white-space:pre-line}
+.facts .description-text {white-space:pre-line}
+.facts .description-note {margin-bottom:4px}
+.device-translate {padding:2px 0;margin:2px 0 6px;border:0;background:transparent;color:var(--ruby-11);font-size:var(--type-meta);text-decoration:underline;text-underline-offset:2px}
+.facts .original-description {border:0;margin-top:6px;padding:0}
+.facts .original-description summary {color:var(--gray-11);font-size:var(--type-meta)}
 .source-entry span,.source-entry small {display:block}
 .source-entry small {color:var(--gray-11);font-size:var(--type-meta)}
 @container (max-width:960px){.board{grid-template-columns:minmax(190px,1fr) minmax(0,2fr);gap:16px}.facts{grid-column:1/-1}.facts .body{max-height:none}}
 @container (max-width:620px){.board{display:flex;flex-direction:column;gap:20px}.panel{width:100%}.week{order:-1}.candidate-results{max-height:320px}.panelhead{min-height:32px;padding-bottom:8px}}
 """
 JAVASCRIPT = """
+async function offerDeviceTranslation(host, section) {
+  if (!section || typeof globalThis.Translator?.availability !== 'function') return;
+  const source = section.querySelector('.description-text[lang="en"]');
+  const language = section.dataset.locale;
+  const key = JSON.stringify([language, source.textContent]);
+  const options = {sourceLanguage:'en', targetLanguage:language};
+  const cache = host.translatedDescriptions ??= new Map();
+  const button = section.querySelector('.device-translate');
+  const note = section.querySelector('.description-note');
+  const isCurrent = () => host.contains(section);
+
+  async function translate() {
+    const translator = await Translator.create(options);
+    try {
+      const text = (await translator.translate(source.textContent)).trim();
+      if (!text || text === source.textContent.trim()) throw Error('Empty translation');
+      return text;
+    } finally {
+      translator.destroy();
+    }
+  }
+  async function show() {
+    if (!isCurrent()) return;
+    button.hidden = true;
+    note.textContent = section.dataset.working;
+    let pending = cache.get(key);
+    if (!pending) {
+      pending = translate();
+      cache.set(key, pending);
+      if (cache.size > 64) cache.delete(cache.keys().next().value);
+    }
+    try {
+      const text = await pending;
+      if (!isCurrent()) return;
+      const translated = document.createElement('p');
+      translated.className = 'description-text';
+      translated.lang = language;
+      translated.textContent = text;
+      const original = section.querySelector('.original-description');
+      source.replaceWith(translated);
+      original.appendChild(source);
+      original.hidden = false;
+      note.textContent = section.dataset.attribution;
+    } catch {
+      if (cache.get(key) === pending) cache.delete(key);
+      if (!isCurrent()) return;
+      note.textContent = section.dataset.unavailable;
+      button.hidden = false;
+    }
+  }
+  button.onclick = show;
+  if (cache.has(key)) return show();
+  try {
+    const state = await Translator.availability(options);
+    if (!isCurrent()) return;
+    if (state === 'available') return show();
+    if (state === 'downloadable' || state === 'downloading') {
+      note.textContent = section.dataset.original;
+      button.hidden = false;
+    }
+  } catch {
+    // Keep the labeled English original if the browser disables native translation.
+  }
+}
+
 export default function({parentElement, data, setTriggerValue}) {
   const host = parentElement.querySelector('.mount');
   const sameSession = host.dataset.session === data.session;
   const oldSearch = sameSession ? host.querySelector('.course-search')?.value || '' : '';
   const oldScroll = sameSession ? host.querySelector('.candidate-results')?.scrollTop || 0 : 0;
+  const openOriginal = sameSession ? host.querySelector('.original-description[open]') : null;
   host.innerHTML = data.markup;
+  const original = host.querySelector('.original-description');
+  if (original && openOriginal && original.dataset.course === openOriginal.dataset.course &&
+      original.dataset.locale === openOriginal.dataset.locale) original.open = true;
   host.dataset.session = data.session;
+  void offerDeviceTranslation(host, host.querySelector('.device-description'));
   const cards = Array.from(host.querySelectorAll('.card'));
   const byId = new Map(cards.map(card => [card.dataset.id,card]));
   const search = host.querySelector('.course-search');
@@ -424,7 +499,39 @@ def package_summary(package, locale):
     )
 
 
-def course_details(course, reason, package_id=None, *, active=False, locale="en"):
+def course_description(course, translation, locale):
+    t = partial(label, locale)
+    heading = f"<h3>{h(t('Course description'))}</h3>"
+    source = (course.get("description") or "").strip()
+    if not source or source == "Official description unavailable.":
+        return f"<section>{heading}<p>{h(t('Course description unavailable.'))}</p></section>"
+    original = f'<p class="description-text" lang="en">{h(source)}</p>'
+    translated = translation.get("text") if isinstance(translation, dict) else None
+    if locale == "en":
+        content = original
+    elif isinstance(translated, str) and translated.strip() and translation.get("language") == locale:
+        content = (
+            f'<p class="parallel description-note">{h(t("Machine translation"))}</p>'
+            f'<p class="description-text" lang="{h(locale)}">{h(translated.strip())}</p>'
+            f'<details class="original-description" data-course="{h(course["id"])}" data-locale="{h(locale)}">'
+            f"<summary>{h(t('English original'))}</summary>{original}</details>"
+        )
+    else:
+        notice = h(t("Translation unavailable. English original below."))
+        return (
+            f'<section class="device-description" data-locale="{h(locale)}" data-unavailable="{notice}" '
+            f'data-original="{h(t("English original shown."))}" data-working="{h(t("Translating on this device…"))}" '
+            f'data-attribution="{h(t("On-device translation"))}">{heading}'
+            f'<p class="parallel description-note" aria-live="polite">{notice}</p>'
+            f'<button type="button" class="device-translate" hidden title="{h(t("A language pack may be downloaded."))}">'
+            f'{h(t("Translate on this device"))}</button>{original}'
+            f'<details class="original-description" data-course="{h(course["id"])}" data-locale="{h(locale)}" hidden>'
+            f'<summary>{h(t("English original"))}</summary></details></section>'
+        )
+    return f"<section>{heading}{content}</section>"
+
+
+def course_details(course, reason, package_id=None, *, active=False, locale="en", description_translation=None):
     t = partial(label, locale)
     heading = h(t("Course details"))
     panel = (
@@ -463,13 +570,6 @@ def course_details(course, reason, package_id=None, *, active=False, locale="en"
             )
             + "</ul></details>"
         )
-    description = course.get("description")
-    if not description or description == "Official description unavailable.":
-        description = t("Course description unavailable.")
-    if len(description) > 240:
-        desc = f"<details><summary>{h(t('Course description'))}</summary><p>{h(description)}</p></details>"
-    else:
-        desc = f"<p>{h(description)}</p>"
     evidence = course.get("evidence") or []
     items = "".join(
         f'<li class="source-entry"><strong>{h(localize_reason(e.get("label") or "Source", locale))}</strong>'
@@ -498,8 +598,8 @@ def course_details(course, reason, package_id=None, *, active=False, locale="en"
         + f'<span class="detail-code">{h(course["id"])}</span><div class="title">{h(course.get("title"))}</div>'
         + f'<dl class="parallel"><dt>{h(t("Instructor"))}</dt><dd>{h(instructor)}</dd>'
         + f'<dt>{h(t("Course source"))}</dt><dd>{provenance}</dd></dl>'
+        + course_description(course, description_translation, locale)
         + selected
-        + desc
         + (
             f"<details><summary>{h(t('Why this course'))}</summary>"
             f'<p class="reason">{h(explanation_lines(reason, locale))}</p></details>'
@@ -537,6 +637,7 @@ def board_markup(view, selected, detail=None, locale="en"):
             pkg,
             active=active,
             locale=locale,
+            description_translation=detail.get("description_translation"),
         )
         + "</div>"
     )
