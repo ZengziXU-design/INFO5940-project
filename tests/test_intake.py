@@ -11,51 +11,6 @@ from coursecompass.data.catalog import load_demo
 from coursecompass.domain import Profile
 
 
-@pytest.mark.parametrize(("mode", "language", "target", "host", "key"), [
-    ("cornell", "zh", "学生利用信号分析方法完成两个实验。", "api.ai.it.cornell.edu", "synthetic-course-key"),
-    ("live", "es", "El alumnado completa dos laboratorios de análisis de señales.", "api.openai.com",
-     "synthetic-personal-key"),
-])
-def test_translate_description_routes_only_catalog_text(monkeypatch, mode, language, target, host, key):
-    source = "Students complete two labs using signal analysis."
-    monkeypatch.setenv("COURSECOMPASS_CORNELL_CODESPACE", "")
-    monkeypatch.setattr(intake, "load_course_key", lambda: "synthetic-course-key")
-    calls = []
-
-    def reply(self, request):
-        calls.append(request.url.host)
-        assert request.headers["authorization"] == "Bearer " + key
-        body = json.loads(request.content)
-        assert max(body.get("max_tokens", 0), body.get("max_completion_tokens", 0)) >= 2048
-        system, data = body["messages"]
-        assert system["role"] == "system" and "Do not summarize" in system["content"]
-        assert json.loads(data["content"]) == {"language": language, "description": source}
-        return httpx.Response(200, json={
-            "id": "test", "model": body["model"], "object": "chat.completion", "created": 1,
-            "choices": [{"index": 0, "finish_reason": "stop",
-                         "message": {"role": "assistant", "content": json.dumps({"translation": target})}}],
-        })
-
-    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", reply)
-    assert intake.translate_description(source, language, mode, "synthetic-personal-key") == target
-    assert calls == [host]
-
-
-@pytest.mark.parametrize("invalid", ["", "   ", "Signal processing.", "電路。"])
-def test_reject_untranslated_description(monkeypatch, invalid):
-    monkeypatch.setattr(intake.codespace, "configured_name", lambda: "test-space")
-    monkeypatch.setattr(intake.codespace, "request", lambda *_: {"translation": invalid})
-    with pytest.raises(intake.ProviderUnavailable):
-        intake.translate_description("Signal processing.", "es", "cornell")
-
-
-def test_original_description_skips_inference(monkeypatch):
-    monkeypatch.setattr(intake, "_parsed", lambda *args: pytest.fail("called a provider"))
-    assert intake.translate_description("Signal processing.", "en", "live") == "Signal processing."
-    with pytest.raises(intake.ProviderUnavailable):
-        intake.translate_description("a" * 8001, "es", "live")
-
-
 @pytest.mark.parametrize(
     ("opening", "answer"),
     [

@@ -1,4 +1,4 @@
-"""Local interface catalogs. Official Cornell course titles retain their source language."""
+"""Local interface catalogs. Cornell's course descriptions retain their source language."""
 
 import json
 from functools import cache

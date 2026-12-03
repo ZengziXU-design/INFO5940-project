@@ -99,7 +99,3 @@ In the English Spring 2027 INFO planner, course-provided GPT-4o interpreted a 12
 ### Semester cover and timetable hierarchy
 
 Version 0.9.1 uses a Cornell archival campus image on the planning screen. The timetable has a compact term strip, a wider time grid and room-dependent course titles. The desktop and 390 px views were checked with the Spring 2027 INFO roster. Course-provided GPT-4o parsed a 12–15 credit request with Friday free. The four-course result totaled 12 credits. After confirming eligibility in the test profile, a manual swap placed INFO 6120 on Monday and Wednesday in place of INFO 3561. The source and image credit are in the README.
-
-### Course descriptions
-
-Version 0.9.3 displays the selected Cornell description in English, Simplified Chinese or Spanish. The official course title stays visible in every language. A translated description includes an expandable English original. If the configured provider cannot translate, the panel identifies the English source. A browser with native translation can use an installed language pair or offer to download it. A changed Cornell description gets a fresh translation.

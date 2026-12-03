@@ -100,7 +100,6 @@ def test_browser_key_is_scoped_to_direct_model_operations_on_loopback(monkeypatc
     app.api("GET", "/subjects?term=SP27")
     app.api("POST", "/schedules/recommend", json={})
     app.api("POST", "/sessions/model", json={"model_mode": "cornell"})
-    app.api("GET", "/courses/CS%201110/description", params={"language": "es", "cache_only": True})
     for call in client.request.call_args_list:
         assert "headers" not in call.kwargs
     app.api("GET", "/courses/CS%201110", params={"session_id": "plan"})
@@ -108,7 +107,7 @@ def test_browser_key_is_scoped_to_direct_model_operations_on_loopback(monkeypatc
     monkeypatch.setattr(app, "API", "https://example.com/api/v1")
     with pytest.raises(httpx.RequestError):
         app.api("POST", "/preferences/parse", json={"message": "hi"})
-    assert client.request.call_count == 5
+    assert client.request.call_count == 4
     monkeypatch.setattr(app, "API", "http://127.0.0.1:8000/api/v1")
     app.api("POST", "/preferences/parse", json={"message": "Program credits?", "reference_only": True})
     assert "headers" not in client.request.call_args.kwargs

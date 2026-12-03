@@ -204,7 +204,6 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
 
     monkeypatch.setattr(catalog, "load_live", recorded_roster)
     monkeypatch.setattr(intake, "interpret", recorded_reply)
-    monkeypatch.setattr(intake, "translate_description", lambda *args, **kwargs: "用于课堂练习的课程简介。")
     monkeypatch.setattr("httpx.Client", lambda **kwargs: nullcontext(client))
     at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
     at.selectbox(key="language").set_value("zh").run()
@@ -556,32 +555,3 @@ def test_editor_keeps_unsaved_package_confirmations_only_within_same_term(monkey
     assert app.profile_for_editor(old)[1]["eligible_packages"] == ["ECE-4700-A"]
     new = {"session_id": "student", "draft": {**base, "term": "FA27"}}
     assert app.profile_for_editor(new)[1]["eligible_packages"] == []
-
-
-def test_description_follows_selected_course_language_and_connection(monkeypatch):
-    from unittest.mock import Mock
-
-    view = {"session_id": "plan", "model_mode": "cornell"}
-    state = {"cornell_status": {"ready": True}}
-    monkeypatch.setattr(app.st, "session_state", state)
-    fetch = Mock(side_effect=[{"language": "es", "text": "Circuitos"},
-                              {"language": "zh", "text": "电路"},
-                              {"language": "zh", "text": None},
-                              {"language": "zh", "text": "光学"}])
-    monkeypatch.setattr(app, "api", fetch)
-    course = {"id": "ECE 1", "description": "Circuits"}
-    assert app.description_for_board(view, course, "en") is None
-    assert app.description_for_board(view, {"description": ""}, "zh") is None
-    assert not fetch.called
-    assert app.description_for_board(view, course, "es")["text"] == "Circuitos"
-    assert app.description_for_board(view, course, "es")["text"] == "Circuitos"
-    assert fetch.call_count == 1
-    assert app.description_for_board(view, course, "zh")["text"] == "电路"
-    state["cornell_status"]["ready"] = False
-    other = {"id": "ECE 2", "description": "Optics"}
-    assert app.description_for_board(view, other, "zh") is None
-    fetch.assert_called_with("GET", "/courses/ECE%202/description",
-                             params={"session_id": "plan", "language": "zh", "cache_only": True})
-    state["cornell_status"]["ready"] = True
-    assert app.description_for_board(view, other, "zh")["text"] == "光学"
-    assert fetch.call_count == 4

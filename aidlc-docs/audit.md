@@ -695,11 +695,3 @@ The student requested a stronger visual identity inspired by Minimal Gallery. Th
 **Timestamp**: 2026-12-03T00:29:54+00:00
 
 The student asked to accept the visible opening example with Tab. The localized shortcut fills an editable draft. The browser check covered English, Chinese and Spanish, ordinary focus navigation, editing and explicit submission.
-
----
-
-## U01 Code Generation review — course description language
-
-**Timestamp**: 2026-12-03T00:40:28+00:00
-
-The student requested course descriptions in the selected interface language and left the treatment of titles open. The timetable keeps Cornell's official titles and provides access to the source text alongside each machine translation.

@@ -128,8 +128,7 @@ def request(name, operation, content):
     if len(payload) > LIMIT:
         raise ValueError("Course request too large.")
     try:
-        timeout = 28 if operation == "translate_description" else 17
-        with httpx.Client(base_url=LOCAL_URL, timeout=timeout, trust_env=False,
+        with httpx.Client(base_url=LOCAL_URL, timeout=17, trust_env=False,
                           follow_redirects=False) as client:
             if not _same_codespace(client, name):
                 raise ValueError("The forwarded service is not the selected Codespace.")
