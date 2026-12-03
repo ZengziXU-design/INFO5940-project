@@ -163,3 +163,48 @@ def test_network_budget_bounds_slow_stream(monkeypatch):
     with pytest.raises(TimeoutError):
         asyncio.run(catalog._download("/test", {}, started + 0.05))
     assert time.monotonic() - started < 1
+
+
+def test_cornell_tech_note_shared_by_all_packages_requires_course_confirmation():
+    raw = record()
+    raw["enrollGroups"][0]["classSections"][0]["notes"] = [
+        {"descrlong": "Enrollment limited to: Cornell Tech students."},
+        {"descrlong": "Please bring a laptop and check the website for enrollment help."},
+    ]
+    raw["enrollGroups"][0]["classSections"].append(section(202, "DIS", day="W"))
+    course = catalog._course(raw, "SP27", "2026-12-02")
+    assert len(course.packages) == 2 and course.eligibility == "unknown"
+    assert [(e.text, e.source) for e in course.evidence if e.label == "Published eligibility text"] == [
+        ("Enrollment limited to: Cornell Tech students.", course.source)
+    ]
+    assert all(not p.enrollment_restrictions for p in course.packages)
+
+
+def test_enrollment_notes_and_consent_are_specific_to_selected_component():
+    raw = record()
+    group = raw["enrollGroups"][0]
+    group["classSections"][0]["notes"] = [{"descrlong": "Please see the help desk for enrollment issues."}]
+    restricted = section(202, "DIS", day="R")
+    restricted["notes"] = [{"descrlong": "Enrollment limited to: Systems Engineering Distance Learning Students."}]
+    restricted["addConsent"] = "I"
+    group["classSections"].append(restricted)
+    course = catalog._course(raw, "SP27", "2026-12-02")
+    assert course.eligibility == "eligible"
+    assert [p.enrollment_restrictions for p in course.packages] == [
+        [],
+        ["Instructor consent required.", "Enrollment limited to: Systems Engineering Distance Learning Students."],
+    ]
+
+
+def test_shared_consent_and_section_specific_notes_are_kept_separate():
+    raw = record()
+    group = raw["enrollGroups"][0]
+    group["classSections"][0]["addConsent"] = "D"
+    group["classSections"][1]["notes"] = [{"descrlong": "Application required. See course website."}]
+    group["classSections"].append(section(202, "DIS", day="R"))
+    course = catalog._course(raw, "SP27", "2026-12-02")
+    assert course.eligibility == "unknown"
+    assert [e.text for e in course.evidence if e.label == "Published eligibility text"] == [
+        "Department consent required."
+    ]
+    assert [p.enrollment_restrictions for p in course.packages] == [["Application required. See course website."], []]

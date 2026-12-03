@@ -40,6 +40,7 @@ class Meeting(Record):
 class Package(Record):
     id: str
     meetings: list[Meeting] = Field(default_factory=list)
+    enrollment_restrictions: list[str] = Field(default_factory=list)
     timing: Literal["scheduled", "async", "tba"] = "scheduled"
     complete: bool = True
     credit_min: Credit
@@ -95,6 +96,7 @@ class Profile(Record):
     excluded: list[str] = Field(default_factory=list)
     completed: list[str] = Field(default_factory=list)
     eligible: list[str] = Field(default_factory=list)
+    eligible_packages: list[str] = Field(default_factory=list)
     blocked: list[Meeting] = Field(default_factory=list)
     interests: list[str] = Field(default_factory=list)
     goals: list[str] = Field(default_factory=list)
@@ -133,6 +135,13 @@ class Profile(Record):
         if self.min_credits is not None and self.max_credits is not None and self.max_credits < self.min_credits:
             raise ValueError("Maximum credits must be at least minimum credits.")
         return self
+
+
+class ScheduleDiagnostics(Record):
+    max_verified_credits: Credit | None = None
+    eligible_course_ids: list[str] = Field(default_factory=list)
+    eligible_package_ids: dict[str, list[str]] = Field(default_factory=dict)
+    missing_section_count: int = Field(ge=0, default=0)
 
 
 class Pick(Record):

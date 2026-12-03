@@ -6,6 +6,7 @@ import copy
 import os
 import re
 import time
+from decimal import Decimal
 from html import escape
 from urllib.parse import quote, urlsplit
 
@@ -18,6 +19,7 @@ from coursecompass.ui.board import (
     credit_label,
     display_credits,
     package_for,
+    package_summary,
     show_board,
     time_label,
 )
@@ -571,20 +573,23 @@ def assistant_message(message, active_mode):
     return body or t("请核对选课需求。"), note
 
 
+def cornell_link(url, title):
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+        trusted = (parts.scheme == "https" and (host == "cornell.edu" or host.endswith(".cornell.edu"))
+                   and not parts.username and not parts.password and parts.port in (None, 443))
+    except ValueError:
+        trusted = False
+    if not trusted:
+        return ""
+    return (f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">'
+            f'{escape(title or host)} ↗</a>')
+
+
 def program_source_links(advice):
-    links = []
-    for item in advice.get("sources", []):
-        url = item.get("url", "")
-        try:
-            parts = urlsplit(url)
-            host = parts.hostname or ""
-            trusted = (parts.scheme == "https" and (host == "cornell.edu" or host.endswith(".cornell.edu"))
-                       and not parts.username and not parts.password and parts.port in (None, 443))
-        except ValueError:
-            trusted = False
-        if trusted:
-            links.append(f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">'
-                         f'{escape(item.get("title") or host)} ↗</a>')
+    links = [link for item in advice.get("sources", [])
+             if (link := cornell_link(item.get("url", ""), item.get("title")))]
     basis = {"reviewed": "已核对的 Cornell 政策资料", "live": "实时 Cornell 项目目录",
              "cached": "已缓存的 Cornell 项目目录"}
     status = advice.get("status")
@@ -684,6 +689,8 @@ def profile_for_editor(view):
     if saved.get("session_id") == view["session_id"]:
         # A model or roster switch advances the revision even when the student's requirements survive.
         for key in base:
+            if key in {"eligible", "eligible_packages"} and base["term"] != saved["base"].get("term"):
+                continue
             if key != "term" and base[key] == saved["base"].get(key):
                 draft[key] = saved["profile"].get(key, base[key])
     return base, draft
@@ -741,6 +748,13 @@ def fields(view, src):
             col.text_input(label, ", ".join(src[group]), key=prefix + group),
             group in {"pins", "excluded", "completed", "eligible"},
         )
+    if "eligible_packages" in src:
+        entry_key = prefix + "eligible_packages"
+        chosen = st.session_state.get(entry_key, src["eligible_packages"])
+        options = list(dict.fromkeys([*src["eligible_packages"], *chosen]))
+        if options:
+            updated["eligible_packages"] = st.multiselect(t("已确认符合条件的教学班"), options,
+                                                        default=src["eligible_packages"], key=entry_key)
     whole_days, other_blocks = set(), []
     for block in src["blocked"]:
         if (
@@ -853,8 +867,9 @@ def requirement_rows(profile):
     elif hi is not None:
         rows.append((t("最高学分"), display_credits(hi)))
     for key, title in (("pins", "固定课程"), ("excluded", "排除课程"), ("completed", "已修课程"),
-                       ("eligible", "已确认满足先修的课程"), ("interests", "兴趣"), ("goals", "学习或职业目标")):
-        if profile[key]:
+                       ("eligible", "已确认满足先修的课程"), ("eligible_packages", "已确认符合条件的教学班"),
+                       ("interests", "兴趣"), ("goals", "学习或职业目标")):
+        if profile.get(key):
             rows.append((t(title), ", ".join(profile[key])))
     day_names = weekdays(locale())
     if profile["blocked"]:
@@ -872,6 +887,89 @@ def requirement_rows(profile):
     return rows
 
 
+def show_generation_diagnosis(view):
+    diagnosis = view["diagnostics"]
+    ceiling = diagnosis.get("max_verified_credits")
+    minimum = view["profile"].get("min_credits")
+    if view["message"].startswith("Pinned course "):
+        summary = localize_reason(view["message"], locale())
+    elif ceiling is not None and minimum is not None and Decimal(str(ceiling)) < Decimal(str(minimum)):
+        shortfall = Decimal(str(minimum)) - Decimal(str(ceiling))
+        summary = t("按上次确认的条件，可核实的课程组合最高为 {available}，距目标下限 {requested} 还差 {shortfall}。",
+                    available=credit_label(ceiling, locale()), requested=credit_label(minimum, locale()),
+                    shortfall=credit_label(shortfall, locale()))
+    else:
+        summary = t("现有已核实的教学班无法同时满足上次确认的选课条件。")
+    st.warning(summary)
+    if diagnosis.get("missing_section_count"):
+        st.caption(t("另有 {count} 门课缺少完整的教学班资料，本次计算已跳过。",
+                     count=diagnosis["missing_section_count"]))
+
+
+def eligibility_controls(course, package_ids, course_only, draft, prefix):
+    cid = course["id"]
+    course_key, package_key = prefix + "eligible", prefix + "eligible_packages"
+    checked_courses = words(st.session_state.get(course_key, ", ".join(draft["eligible"])), True)
+    checked_packages = st.session_state.get(package_key, draft.get("eligible_packages", []))
+    needs_course = course.get("eligibility") == "unknown" and cid not in checked_courses
+    requirements = [entry["text"] for entry in course.get("evidence", [])
+                    if entry["label"] == "Published eligibility text" and entry["text"]]
+    for requirement in requirements:
+        st.html(f"<p>{escape(requirement)}</p>")
+    if needs_course and not requirements:
+        st.caption(t("本地资料没有列出具体条件，请向任课教师或院系核实。"))
+    link = cornell_link(course.get("source", ""), t("查看 Cornell 课程页"))
+    if link:
+        st.html(link)
+    if course_only:
+        if cid in checked_courses:
+            st.caption(t("已将 {course} 的选课资格加入本次需求。", course=cid))
+        else:
+            st.button(t("我确认自己符合 {course} 的选课条件", course=cid),
+                      key=prefix + "confirm_eligibility", on_click=st.session_state.update,
+                      kwargs={course_key: ", ".join([*checked_courses, cid])})
+    packages = {p["id"]: p for p in course["packages"] if p["id"] in package_ids}
+    if not packages:
+        return
+    package_id = st.selectbox(t("查看教学班的额外条件"), list(packages), index=None,
+                              placeholder=t("选择一个教学班"), key=prefix + "review_package_" + cid)
+    if not package_id:
+        return
+    package = packages[package_id]
+    st.html(package_summary(package, locale()))
+    for condition in package["enrollment_restrictions"]:
+        st.html(f"<p>{escape(condition)}</p>")
+    if package_id in checked_packages and not needs_course:
+        st.caption(t("已确认符合这个教学班的选课条件。"))
+        return
+    change = {package_key: list(dict.fromkeys([*checked_packages, package_id]))}
+    if needs_course:
+        change[course_key] = ", ".join([*checked_courses, cid])
+    wording = ("我确认符合此课程及教学班 {section} 的条件" if needs_course
+               else "我确认符合教学班 {section} 的条件")
+    st.button(t(wording, section=package_id), key=prefix + "confirm_section",
+              on_click=st.session_state.update, kwargs=change)
+
+
+def review_eligibility(view, draft):
+    diagnosis = view["diagnostics"]
+    roster = {course["id"]: course for course in view["snapshot"]["courses"]}
+    course_ids = diagnosis.get("eligible_course_ids", [])
+    package_ids = diagnosis.get("eligible_package_ids", {})
+    courses = {cid: roster[cid] for cid in [*course_ids, *package_ids] if cid in roster}
+    if courses:
+        with st.expander(t("核对可选课程的选课资格")):
+            st.caption(t("这些课程的时间符合你的要求。请逐门核对先修、许可或重修条件，再重新排课检查组合。"))
+            prefix = f"profile_{view['session_id']}_{view['revision']}_"
+            cid = st.selectbox(t("要核对的课程"), list(courses), index=None,
+                               format_func=lambda code: f"{code} · {courses[code]['title']}",
+                               placeholder=t("选择一门课程"), key=prefix + "review_course")
+            if cid:
+                eligibility_controls(courses[cid], package_ids.get(cid, []), cid in course_ids, draft, prefix)
+    if view["source_mode"] == "live":
+        st.caption(t("也可以增加搜索院系，或按实际情况修改学分和空闲时段，再生成课表。"))
+
+
 def profile_editor(view):
     with st.container(border=True, key="cc_requirements"):
         st.subheader(t("需求确认"))
@@ -879,6 +977,8 @@ def profile_editor(view):
         base, draft = profile_for_editor(view)
         subject_area = st.container() if live else None
         summary = st.container()
+        if view.get("diagnostics"):
+            review_eligibility(view, draft)
         with st.expander(t("编辑学业背景、学分与选课偏好")):
             st.caption(t("课程编号用逗号分隔。"))
             profile = fields(view, draft)
@@ -923,9 +1023,12 @@ def profile_editor(view):
                       or bool(st.session_state.get("failed_scope"))),
         ) and mutate("/preferences/confirm", profile=profile):
             st.session_state.pop("manual_draft", None)
-            if mutate("/schedules/recommend"):
+            if result := mutate("/schedules/recommend"):
                 st.session_state.detail = {}
-                st.session_state.planner_pane = "timetable"
+                succeeded = result.get("schedule") and (
+                    result["status"] == "feasible" or result["message"].startswith("Verified timetable")
+                )
+                st.session_state.planner_pane = "timetable" if succeeded else "conversation"
                 st.rerun()
 
 
@@ -1106,7 +1209,9 @@ def main():
     source_context(view)
     source_controls(view)
     message = view.get("message") or ""
-    if (
+    if view.get("diagnostics"):
+        show_generation_diagnosis(view)
+    elif (
         message
         and view.get("status") not in ("intake", "confirmed")
         and not message.startswith(("Local demo", "OpenAI ", "Cornell ", "Local privacy"))

@@ -45,16 +45,36 @@ def level_penalty(degree_level: str | None, course_id: str) -> int:
     return 3
 
 
+# These broad student terms share a meaning across the interface languages.
+# More specific requests (for example, analog IC design) retain their qualifiers.
+_IC_DESIGN_GOAL = re.compile(
+    r"(?:(?:我想|希望|想要|想)?(?:攻读|学习|研究|从事)?\s*(?:ic|芯片|集成电路)\s*设计"
+    r"|(?:ic|integrated[- ]circuit|chip) design|diseño de (?:chips|circuitos integrados))",
+    re.IGNORECASE,
+)
+_IC_DESIGN_EVIDENCE = re.compile(
+    r"\b(?:(?:ic|chip|integrated circuit|vlsi|asic) design"
+    r"|design (?:of|for) (?:integrated circuits|chips|asics))\b"
+)
+
+
 def topic_fit(course: Course, targets: list[str]) -> float | None:
     def words(text):
         return set(re.findall(r"\w+", text.casefold()))
 
-    terms = [words(term) for term in targets if term.strip()]
-    terms = [term for term in terms if term]
-    source = words(" ".join([course.title, course.description, *course.tags]))
+    terms = [(term.strip(), tokens) for term in targets if (tokens := words(term))]
+    description = " ".join([course.title, course.description, *course.tags])
+    source = words(description)
     if not terms or not source:
         return None
-    return sum(term <= source for term in terms) / len(terms)
+    matches = 0
+    for term, tokens in terms:
+        if tokens <= source:
+            matches += 1
+        elif _IC_DESIGN_GOAL.fullmatch(term):
+            evidence = re.sub(r"[^\w]+", " ", description.casefold())
+            matches += bool(_IC_DESIGN_EVIDENCE.search(evidence))
+    return matches / len(terms)
 
 
 def assess(profile: Profile, selections: list[tuple[Course, Package]]) -> Assessment:

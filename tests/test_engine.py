@@ -205,3 +205,116 @@ def test_manual_course_addition_or_replacement_respects_each_supplied_limit(low,
     changed, errors, _ = preview_edit(profile, classes, schedule, "400", outgoing_id=outgoing)
     assert not errors and not validate(profile, classes, changed.picks)
     assert changed.credits == (12 if high is not None else 16)
+
+
+def test_shortfall_distinguishes_missing_sections_from_practical_eligibility_checks():
+    from coursecompass.optimizer.engine import recommend_detailed
+
+    missing = Course(id="ECE 2100", title="Circuits", packages=[])
+    monday = course("ECE 2400", credits="10")
+    needs_consent = course("ECE 4000", (1,), credits="2")
+    useful = course("ECE 5500", (2,), credits="3")
+    useful.title = "Integrated circuit design"
+    busy = course("ECE 3100", credits="4")
+    future = course("ECE 6200", (3,), credits="6")
+    future.packages[0].timing = "tba"
+    for restricted in (needs_consent, useful, busy, future):
+        restricted.eligibility = "unknown"
+    first = course("A", (1,), credits="3")
+    overlaps_first = course("B", (1,), credits="4.5")
+    separate = course("C", (2,), credits="3")
+    catalog = snapshot(missing, monday, first, overlaps_first, separate, needs_consent, useful, busy, future, complete=False)
+    profile = Profile(min_credits=9, max_credits=10, blocked=[Meeting(days=[0], start=0, end=1440)], interests=["circuit design"])
+    result = recommend_detailed(profile, catalog)
+    assert result.schedule is None and result.status == "incomplete" and "ECE 2100" not in result.message
+    assert result.diagnostics.max_verified_credits == Decimal("7.5")
+    assert result.diagnostics.eligible_course_ids == ["ECE 5500", "ECE 4000"]
+    assert result.diagnostics.missing_section_count == 2
+    assert profile.eligible == [] and profile.min_credits == 9
+    solved = recommend_detailed(profile.model_copy(update={"min_credits": Decimal("7.5")}), catalog)
+    assert solved.schedule.credits == Decimal("7.5") and solved.diagnostics is None
+
+
+def test_shortfall_keeps_upper_bound_and_pins_and_never_claims_a_truncated_bound(monkeypatch):
+    from coursecompass.optimizer.engine import recommend_detailed
+
+    catalog = snapshot(course("A", (0,), credits="7"), course("B", (1,), credits="5"))
+    goal = Profile(min_credits=8, max_credits=9, pins=["B"])
+    assert recommend_detailed(goal, catalog).diagnostics.max_verified_credits == 5
+    missing = recommend_detailed(goal.model_copy(update={"pins": ["X"]}), catalog)
+    assert "Pinned course X" in missing.message and missing.diagnostics is None
+    truncated = goal.model_copy(update={"pins": []})
+    assert recommend_detailed(truncated, catalog, seconds=0).diagnostics is None
+    monkeypatch.setattr("coursecompass.optimizer.engine.MAX_PACKAGES", 1)
+    result = recommend_detailed(truncated, catalog)
+    assert result.status == "search_limit" and result.diagnostics is None
+
+
+def test_no_usable_courses_distinguishes_zero_from_conflicting_required_courses():
+    from coursecompass.optimizer.engine import recommend_detailed
+
+    catalog = snapshot(course("A"), course("B"))
+    none = recommend_detailed(Profile(min_credits=1, blocked=[Meeting(days=[0], start=0, end=1440)]), catalog)
+    assert none.diagnostics.max_verified_credits == 0
+    pinned = recommend_detailed(Profile(min_credits=1, pins=["A", "B"]), catalog)
+    assert pinned.diagnostics.max_verified_credits is None
+
+
+def test_mixed_section_eligibility_is_independent_of_common_course_attestation():
+    from coursecompass.optimizer.engine import recommend_detailed
+
+    mixed = course("ECE 5999", (1,))
+    mixed.eligibility = "unknown"
+    first = mixed.packages[0]
+    second = first.model_copy(update={"id": "ECE-5999-201"})
+    first.enrollment_restrictions = ["Enrollment limited to: graduate students."]
+    second.enrollment_restrictions = ["Instructor permission required."]
+    mixed.packages.append(second)
+    cat = snapshot(mixed)
+    goal = Profile(min_credits=4, pins=[mixed.id])
+    before = recommend_detailed(goal, cat)
+    assert before.status == "clarification" and mixed.id in before.message
+    assert before.diagnostics.eligible_course_ids == []
+    assert before.diagnostics.eligible_package_ids == {mixed.id: sorted([first.id, second.id])}
+    assert not goal.eligible and not goal.eligible_packages
+    course_only = goal.model_copy(update={"eligible": [mixed.id]})
+    pending = recommend_detailed(course_only, cat)
+    assert pending.schedule is None and "section" in pending.message and pending.diagnostics.eligible_package_ids
+    assert recommend_detailed(goal.model_copy(update={"eligible_packages": [second.id]}), cat).schedule is None
+    both = course_only.model_copy(update={"eligible_packages": [second.id]})
+    assert recommend_detailed(both, cat).schedule.picks[0].package_id == second.id
+    other_pick = Pick(course_id=mixed.id, package_id=first.id, credits=4)
+    assert "section" in validate(both, cat, [other_pick])[0]
+    # An explicitly unrestricted sibling section may independently satisfy a course-level attestation.
+    mixed.packages.append(first.model_copy(update={"id":"ECE-5999-301", "enrollment_restrictions":[]}))
+    checks = recommend_detailed(goal, cat).diagnostics
+    assert checks.eligible_course_ids == [mixed.id] and checks.eligible_package_ids == before.diagnostics.eligible_package_ids
+
+
+def test_published_campus_restriction_survives_attestation_but_does_not_block_other_sections():
+    from coursecompass.domain import Evidence
+    from coursecompass.optimizer.engine import recommend_detailed
+
+    restricted = course("ECE 5765")
+    first = restricted.packages[0]
+    first.enrollment_restrictions = ["Enrollment limited to: Cornell Tech students."]
+    unknown = Profile(min_credits=4, pins=[restricted.id])
+    assert recommend_detailed(unknown, snapshot(restricted)).diagnostics.eligible_package_ids == {restricted.id: [first.id]}
+    checked = unknown.model_copy(update={"eligible_packages": [first.id]})
+    assert recommend_detailed(checked, snapshot(restricted)).schedule is not None
+    ithaca = checked.model_copy(update={"campus": "Ithaca"})
+    blocked = recommend_detailed(ithaca, snapshot(restricted))
+    assert blocked.schedule is None and blocked.status == "infeasible" and "Cornell Tech" in blocked.message
+    no_pin = ithaca.model_copy(update={"pins": []})
+    assert recommend_detailed(no_pin, snapshot(restricted)).diagnostics.eligible_package_ids == {}
+    second = first.model_copy(update={"id":"ITHACA-LAB", "enrollment_restrictions":[]})
+    restricted.packages.append(second)
+    assert recommend_detailed(ithaca, snapshot(restricted)).schedule.picks[0].package_id == second.id
+    # The shared restriction applies to every section, including if the user changed campuses after approving.
+    restricted.eligibility = "unknown"
+    restricted.evidence = [Evidence(label="Published eligibility text", source="Cornell",
+                                    text="Enrollment limited to: Cornell Tech students.")]
+    confirmed = ithaca.model_copy(update={"eligible": [restricted.id]})
+    assert recommend_detailed(confirmed, snapshot(restricted)).status == "infeasible"
+    restricted.evidence[0].text = "Cornell Tech students may wish to take this class."
+    assert recommend_detailed(confirmed, snapshot(restricted)).schedule is not None

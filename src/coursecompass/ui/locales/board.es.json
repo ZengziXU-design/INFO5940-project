@@ -94,5 +94,7 @@
   "Local explanation fallback ({reason})": "Se ha usado la explicación local ({reason})",
   "{provider} unavailable": "{provider} no está disponible",
   "Preference weights must be finite and nonnegative.": "Los pesos de las preferencias deben ser finitos y no negativos.",
-  "Choose at least one positive preference weight.": "Asigna un peso mayor que cero a al menos una preferencia."
+  "Choose at least one positive preference weight.": "Asigna un peso mayor que cero a al menos una preferencia.",
+  "Section {section} requires students at {campus}.": "La sección {section} está reservada al alumnado de {campus}.",
+  "Confirm the published enrollment restrictions for section {section}.": "Comprueba las restricciones de inscripción publicadas para la sección {section}."
 }

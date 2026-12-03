@@ -12,10 +12,10 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 from coursecompass.agent import academic, codespace, intake, subject_intent
 from coursecompass.agent.cornell import load_course_key
 from coursecompass.data import catalog, program_requirements, store
-from coursecompass.domain import Course, Profile, Schedule, Snapshot
+from coursecompass.domain import Course, Profile, Schedule, ScheduleDiagnostics, Snapshot
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.8.0")
+app = FastAPI(title="CourseCompass", version="0.8.1")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)
@@ -100,6 +100,7 @@ class View(Payload):
     source_mode: str
     model_mode: str
     subjects: list[str]
+    diagnostics: ScheduleDiagnostics | None = None
     program_advice: ProgramAdvice | None = None
 
 
@@ -127,6 +128,7 @@ class Session:
     alternatives: list = field(default_factory=list)
     pending: dict | None = None
     previous: Schedule | None = None
+    diagnostics: ScheduleDiagnostics | None = None
     program_advice: ProgramAdvice | None = None
     lookup_query: str | None = None
     lock: RLock = field(default_factory=RLock)
@@ -152,6 +154,7 @@ class Session:
                 "model_mode",
                 "subjects",
                 "program_advice",
+                "diagnostics",
             )
         }
 
@@ -299,14 +302,34 @@ def new_session(req: Start, openai_key: OpenAIKeyHeader = None):
 
 
 def apply_scope(session, snapshot, subjects):
-    if snapshot.term != session.snapshot.term:
+    term_changed = snapshot.term != session.snapshot.term
+    if term_changed:
         session.lookup_query, session.program_advice = None, None
+
+        def published_conditions(roster):
+            return {
+                course.id: {e.text for e in course.evidence if e.label == "Published eligibility text"}
+                for course in roster.courses
+            }
+
+        old, new = published_conditions(session.snapshot), published_conditions(snapshot)
+        unchanged = {cid for cid in old.keys() & new.keys() if old[cid] == new[cid]}
+
+    def update_profile(profile):
+        changes = {"term": snapshot.term}
+        if term_changed:
+            # Section numbers can be reused and course admission rules can change.
+            changes["eligible_packages"] = []
+            changes["eligible"] = [cid for cid in profile.eligible if cid in unchanged]
+        return profile.model_copy(update=changes)
+
+    session.profile = update_profile(session.profile)
+    session.draft = update_profile(session.draft)
     session.snapshot, session.subjects = snapshot, subjects
-    session.profile = session.profile.model_copy(update={"term": snapshot.term})
-    session.draft = session.draft.model_copy(update={"term": snapshot.term})
     session.confirmed, session.status, session.message = False, "intake", ""
     session.schedule, session.previous, session.pending = None, None, None
     session.alternatives = []
+    session.diagnostics = None
 
 
 @app.post(PREFIX + "/sessions/scope", response_model=View)
@@ -425,7 +448,7 @@ def parse(req: Utterance, openai_key: OpenAIKeyHeader = None):
             apply_scope(s, snapshot, selection)
         s.draft, s.question, s.message = updated, question, reply
         s.program_advice, s.lookup_query = advice, next_query
-        s.pending = None
+        s.pending, s.diagnostics = None, None
         s.revision += 1
         return s.view()
 
@@ -444,7 +467,7 @@ def confirm_profile(req: ConfirmProfile):
             raise HTTPException(422, "SUBJECTS_REQUIRED")
         if profile.term != s.snapshot.term:
             raise HTTPException(422, "Start a session for the selected term before confirming this profile.")
-        s.pending = None
+        s.pending, s.diagnostics = None, None
         if s.schedule and engine.validate(profile, s.snapshot, s.schedule.picks):
             s.previous, s.schedule, s.alternatives = s.schedule, None, []
         elif s.schedule:
@@ -463,10 +486,10 @@ def recommend(req: Mutation):
         if not s.confirmed or s.question or s.draft != s.profile:
             raise HTTPException(409, "Confirm your current planning profile first.")
         profile, snapshot = s.profile, s.snapshot
-    schedule, status, message = engine.recommend(profile, snapshot)
+    schedule, status, message, diagnostics = engine.recommend_detailed(profile, snapshot)
     with s.lock:
         s.guard(req.revision)
-        s.status, s.message, s.pending = status, message, None
+        s.status, s.message, s.pending, s.diagnostics = status, message, None, diagnostics
         if schedule is not None:
             errors = engine.validate(profile, s.snapshot, schedule.picks)
             if errors:

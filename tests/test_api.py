@@ -89,3 +89,18 @@ def test_cornell_and_personal_openai_credentials_are_independent(monkeypatch):
     assert ready.status_code == 200 and ready.json()["model_mode"] == "cornell"
     assert "course-test-only" not in ready.text
     assert client.post(base + "/sessions", json={"model_mode": "live"}).status_code == 422
+
+
+def test_shortfall_diagnostics_are_scoped_to_the_attempt_and_cleared_on_revision():
+    initial = client.post(base + "/sessions", json={}).json()
+    profile = {**initial["draft"], "min_credits": 80, "max_credits": 85}
+    confirmed = post("/preferences/confirm", initial, profile=profile).json()
+    failed = post("/schedules/recommend", confirmed).json()
+    assert failed["schedule"] is None
+    assert 0 < float(failed["diagnostics"]["max_verified_credits"]) < 80
+    assert failed["profile"] == confirmed["profile"]
+    again = client.get(base + "/sessions/" + failed["session_id"]).json()
+    assert again["diagnostics"] == failed["diagnostics"]
+    edited = post("/preferences/confirm", failed, profile=initial["draft"]).json()
+    assert edited["diagnostics"] is None
+    assert post("/schedules/recommend", edited).json()["schedule"]

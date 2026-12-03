@@ -1,13 +1,24 @@
 """Enumerate feasible CP-SAT assignments and independently validate before publishing."""
 
+import re
 from decimal import Decimal
 from itertools import combinations, islice, zip_longest
 from time import monotonic
+from typing import NamedTuple
 
 from ortools.sat.python import cp_model
 
-from coursecompass.domain import Course, Meeting, Package, Pick, Profile, Schedule, Snapshot
-from coursecompass.scoring.ranking import assess, level_penalty, normalized_weights
+from coursecompass.domain import (
+    Course,
+    Meeting,
+    Package,
+    Pick,
+    Profile,
+    Schedule,
+    ScheduleDiagnostics,
+    Snapshot,
+)
+from coursecompass.scoring.ranking import assess, level_penalty, normalized_weights, topic_fit
 
 MAX_PACKAGES = 90
 SEARCH_SECONDS = 3.0
@@ -53,11 +64,38 @@ def _meeting_valid(meeting: Meeting) -> bool:
     )
 
 
+# Only a positive, exclusive enrollment rule can contradict the recorded campus.
+# A location in the title, an instructor address or a recommendation is insufficient.
+_CAMPUS_RULE = re.compile(
+    r"(?:^|[.;\n]\s*)enrollment (?:is )?(?:limited|restricted) to\s*:?\s*"
+    r"(Cornell Tech|Ithaca)(?: campus)? students(?: only)?(?=[.;\n]|$)",
+    re.IGNORECASE,
+)
+
+
+def _incompatible_campus(profile: Profile, course: Course, package: Package) -> str | None:
+    campus = (profile.campus or "").strip().casefold().removesuffix(" campus")
+    if campus not in {"ithaca", "cornell tech"}:
+        return None
+    restrictions = [e.text for e in course.evidence if e.label == "Published eligibility text"]
+    for note in [*restrictions, *package.enrollment_restrictions]:
+        for match in _CAMPUS_RULE.finditer(note):
+            required = match[1].casefold()
+            if required != campus:
+                return "Cornell Tech" if required == "cornell tech" else "Ithaca"
+    return None
+
+
 def _problem(profile: Profile, course: Course, package: Package) -> tuple[str, str] | None:
     if course.id in profile.excluded or course.eligibility == "ineligible":
         return "blocked", f"{course.id} is excluded or ineligible."
+    other_campus = _incompatible_campus(profile, course, package)
+    if other_campus:
+        return "blocked", f"Section {package.id} requires students at {other_campus}."
     if course.eligibility != "eligible" and course.id not in profile.eligible:
         return "clarification", f"Confirm prerequisite or repeat eligibility for {course.id}."
+    if package.enrollment_restrictions and package.id not in profile.eligible_packages:
+        return "clarification", f"Confirm the published enrollment restrictions for section {package.id}."
     if not package.complete:
         return "incomplete", f"{course.id} has an unverified required section pairing."
     known_async = package.timing == "async" and not package.meetings
@@ -140,24 +178,70 @@ def _pick(profile: Profile, course: Course, package: Package) -> Pick:
     return Pick(course_id=course.id, package_id=package.id, credits=_credit(profile, course, package))
 
 
-def recommend(
+class Recommendation(NamedTuple):
+    schedule: Schedule | None
+    status: str
+    message: str
+    diagnostics: ScheduleDiagnostics | None = None
+
+
+def _diagnostics(profile: Profile, courses: list[Course]) -> ScheduleDiagnostics:
+    # Assess each section independently with its potential confirmations enabled.
+    # Other limits, including a known campus mismatch, still apply. No student
+    # attestation or change to their timetable is made during this check.
+    candidates = []
+    missing = 0
+    targets = [*profile.interests, *profile.goals]
+    for course in courses:
+        if course.id in profile.excluded or course.eligibility == "ineligible":
+            continue
+        needs_course = course.eligibility == "unknown" and course.id not in profile.eligible
+        unchecked_sections = {
+            p.id for p in course.packages if p.enrollment_restrictions and p.id not in profile.eligible_packages
+        }
+        hypothetical = profile.model_copy(update={
+            "eligible": [*profile.eligible, course.id],
+            "eligible_packages": [*profile.eligible_packages, *unchecked_sections],
+        })
+        problems = [_problem(hypothetical, course, package) for package in course.packages]
+        if all(problem is not None and problem[0] == "incomplete" for problem in problems):
+            missing += 1
+        usable_sections = {
+            package.id for package, problem in zip(course.packages, problems)
+            if not problem and (profile.max_credits is None or _credit(hypothetical, course, package) <= profile.max_credits)
+        }
+        can_confirm_course = needs_course and bool(usable_sections - unchecked_sections)
+        can_confirm_sections = sorted(usable_sections & unchecked_sections)
+        if can_confirm_course or can_confirm_sections:
+            fit = topic_fit(course, targets) or 0
+            candidates.append((-fit, level_penalty(profile.degree_level, course.id), course.id,
+                               can_confirm_course, can_confirm_sections))
+    ordered = sorted(candidates)
+    return ScheduleDiagnostics(
+        eligible_course_ids=[cid for _, _, cid, course_only, _ in ordered if course_only],
+        eligible_package_ids={cid: sections for _, _, cid, _, sections in ordered if sections},
+        missing_section_count=missing,
+    )
+
+
+def recommend_detailed(
     profile: Profile, snapshot: Snapshot, *, seconds: float | None = None
-) -> tuple[Schedule | None, str, str]:
+) -> Recommendation:
     if profile.min_credits is None and profile.max_credits is None:
-        return None, "clarification", NEED_CREDITS
+        return Recommendation(None, "clarification", NEED_CREDITS)
     if snapshot.term != profile.term:
-        return None, "incomplete", "Choose a catalog snapshot matching the confirmed term."
+        return Recommendation(None, "incomplete", "Choose a catalog snapshot matching the confirmed term.")
     try:
         normalized_weights(profile.weights)
     except ValueError as error:
-        return None, "clarification", str(error)
+        return Recommendation(None, "clarification", str(error))
     options = []
-    unresolved = []
+    unresolved = False
     by_id = {c.id: c for c in snapshot.courses}
     for pin in profile.pins:
         if pin not in by_id:
             status = "infeasible" if snapshot.complete else "incomplete"
-            return None, status, f"Pinned course {pin} is absent from this term snapshot."
+            return Recommendation(None, status, f"Pinned course {pin} is absent from this term snapshot.")
     by_priority = sorted(snapshot.courses, key=lambda c: (c.id not in profile.pins, level_penalty(profile.degree_level, c.id), c.id))
     for course in by_priority:
         issues = []
@@ -172,13 +256,16 @@ def recommend(
             issues.append(("incomplete", f"No complete section data is available for {course.id}."))
         if not valid and course.id in profile.pins:
             reason = next((i for i in issues if i[0] in {"clarification", "incomplete"}), issues[0])
-            return (
+            diagnostics = _diagnostics(profile, [course]) if reason[0] == "clarification" else None
+            actionable = diagnostics and (diagnostics.eligible_course_ids or diagnostics.eligible_package_ids)
+            return Recommendation(
                 None,
                 ("infeasible" if reason[0] == "blocked" else reason[0]),
                 f"Pinned course {course.id}: {reason[1]}",
+                diagnostics if actionable else None,
             )
         if course.id not in profile.excluded and course.eligibility != "ineligible":
-            unresolved.extend(i[1] for i in issues if i[0] in {"clarification", "incomplete"})
+            unresolved = unresolved or any(issue[0] in {"clarification", "incomplete"} for issue in issues)
         options.extend(valid)
     truncated = len(options) > MAX_PACKAGES
     if truncated:
@@ -202,7 +289,7 @@ def recommend(
         else:
             model.add_at_most_one(group)
     if set(profile.pins) - by_course.keys():
-        return None, "search_limit", "The package limit excluded at least one pinned offering."
+        return Recommendation(None, "search_limit", "The package limit excluded at least one pinned offering.")
     for i, (_, a) in enumerate(options):
         for j in range(i):
             if options[i][0].id != options[j][0].id and _clashes(a, options[j][1]):
@@ -210,7 +297,7 @@ def recommend(
     amounts = [v for v in [*credits, profile.min_credits, profile.max_credits] if v is not None]
     places = max(0, *(-v.normalize().as_tuple().exponent for v in amounts))
     if places > 8 or any(abs(v) > 1_000_000 for v in amounts):
-        return (
+        return Recommendation(
             None,
             "incomplete",
             "The credit precision or range exceeds the supported solver representation.",
@@ -219,7 +306,11 @@ def recommend(
     total = sum(int(v * scale) * bit for v, bit in zip(credits, variables))
     model.add(sum(variables) >= 1)
     if profile.min_credits is not None:
-        model.add(total >= int(profile.min_credits * scale))
+        # A named assumption lets the diagnostic solve remove just the minimum
+        # without changing the catalog, eligibility, time blocks, pins or maximum.
+        require_minimum = model.new_bool_var("require_minimum")
+        model.add(total >= int(profile.min_credits * scale)).only_enforce_if(require_minimum)
+        model.add_assumption(require_minimum)
     if profile.max_credits is not None:
         model.add(total <= int(profile.max_credits * scale))
 
@@ -280,24 +371,49 @@ def recommend(
             else "Verified timetable; no supported preference score was available."
         )
         if limited:
-            return (
+            return Recommendation(
                 callback.best,
                 "search_limit",
                 msg + " Search stopped at its limit; other choices may score higher.",
             )
         if not snapshot.complete or unresolved:
             msg += " Ranking covers verified offerings in the available catalog."
-        return callback.best, "feasible", msg
+        return Recommendation(callback.best, "feasible", msg)
     if limited:
-        return None, "search_limit", "Search reached its time or package limit without a verified timetable."
-    if unresolved or not snapshot.complete:
-        detail = unresolved[0] if unresolved else "The term catalog has partial coverage."
-        return None, "incomplete", f"No verified timetable in the available data. {detail}"
-    return (
+        return Recommendation(None, "search_limit", "Search reached its time or package limit without a verified timetable.")
+    maximum = None
+    if profile.min_credits is not None:
+        model.clear_assumptions()
+        model.add(require_minimum == 0)
+        model.maximize(total)
+        solver.parameters.enumerate_all_solutions = False
+        solver.parameters.max_time_in_seconds = max(0.0, deadline - monotonic())
+        relaxed_status = solver.solve(model)
+        if relaxed_status == cp_model.OPTIMAL:
+            picks = [_pick(profile, c, p) for (c, p), bit in zip(options, variables) if solver.value(bit)]
+            relaxed = profile.model_copy(update={"min_credits": Decimal(0)})
+            if not validate(relaxed, snapshot, picks):
+                maximum = sum((p.credits for p in picks), Decimal(0))
+        elif relaxed_status == cp_model.INFEASIBLE and not profile.pins:
+            # No nonempty schedule fits the other constraints, even at a zero minimum.
+            maximum = Decimal(0)
+
+    diagnostics = _diagnostics(profile, snapshot.courses)
+    if maximum is not None and maximum < profile.min_credits:
+        diagnostics.max_verified_credits = maximum
+    return Recommendation(
         None,
-        "infeasible",
-        f"No complete combination satisfies the pins, availability and {profile.credit_range_label()} credits in this catalog.",
+        "incomplete" if unresolved or not snapshot.complete else "infeasible",
+        "No timetable meets the confirmed requirements using the currently verified sections.",
+        diagnostics,
     )
+
+
+def recommend(
+    profile: Profile, snapshot: Snapshot, *, seconds: float | None = None
+) -> tuple[Schedule | None, str, str]:
+    """Return the schedule, status and message used by existing Python callers."""
+    return recommend_detailed(profile, snapshot, seconds=seconds)[:3]
 
 
 def _active_packages(snapshot: Snapshot, schedule: Schedule):

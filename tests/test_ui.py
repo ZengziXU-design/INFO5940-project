@@ -402,3 +402,125 @@ def test_fallback_exposes_actual_http_status_without_formatting_it_as_success():
     )
     assert text == "Keep Tuesday free."
     assert "HTTP 429" in note and "Offline rules" in note
+
+
+def start_ece_planner(monkeypatch, roster):
+    from contextlib import nullcontext
+
+    from fastapi.testclient import TestClient
+
+    from coursecompass.api import main
+
+    client = TestClient(main.app)
+    monkeypatch.setattr(main, "cornell_status", lambda: unconfigured()["cornell"])
+    monkeypatch.setattr(catalog, "published_terms", lambda: ["SP27"])
+    monkeypatch.setattr(catalog, "published_subjects", lambda term: {
+        "subjects": [{"code": "ECE", "name": "Electrical and Computer Engineering"}],
+    })
+    monkeypatch.setattr(catalog, "load_live", lambda term, subjects: roster)
+    monkeypatch.setattr("httpx.Client", lambda **kwargs: nullcontext(client))
+    at = AppTest.from_file(str(Path(app.__file__))).run(timeout=10)
+    at.multiselect(key="subject_picker_SP27").select("ECE").run()
+    return at
+
+
+def test_failed_generation_explains_credit_ceiling_and_accepts_individual_eligibility(monkeypatch):
+    from coursecompass.domain import Course, Evidence, Meeting, Package, Snapshot
+
+    def section(code, day):
+        return Package(id=code, credit_min=4, credit_max=4,
+                       meetings=[Meeting(days=[day], start=600, end=650)])
+
+    roster = Snapshot(id="diagnosis-test", source="Cornell", term="SP27", complete=False, courses=[
+        Course(id="ECE 1110", title="Available course", packages=[section("1110", 1)]),
+        Course(id="ECE 2100", title="No published section"),
+        Course(id="ECE 4740", title="Integrated circuits", eligibility="unknown", packages=[section("4740", 2)],
+               source="https://classes.cornell.edu/browse/roster/SP27/class/ECE/4740",
+               evidence=[Evidence(label="Published eligibility text", text="Permission of instructor.",
+                                  source="https://classes.cornell.edu/")]),
+    ])
+    at = start_ece_planner(monkeypatch, roster)
+    next(w for w in at.number_input if w.label == "Minimum credits").set_value(8.0).run()
+    at.button(key="confirm_profile").click().run()
+    assert not at.exception and any("up to 4 credits" in w.value and "8 credits" in w.value for w in at.warning)
+    at.selectbox(key="language").set_value("es").run()
+    assert any("hasta 4 créditos" in w.value for w in at.warning)
+    at.selectbox(key="language").set_value("zh").run()
+    assert any("最高为 4 学分" in w.value and "8 学分 还差 4 学分" in w.value for w in at.warning)
+    assert all("ECE 2100" not in w.value for w in at.warning)
+    review_picker = next(w for w in at.selectbox if w.label == "要核对的课程")
+    review_picker.select("ECE 4740").run()
+    details = "".join(node.proto.body for node in at.get("html"))
+    assert "Permission of instructor." in details and "roster/SP27/class/ECE/4740" in details
+    assert not at.session_state["view"]["profile"]["eligible"]
+    next(b for b in at.button if b.label == "我确认自己符合 ECE 4740 的选课条件").click().run()
+    assert not at.session_state["view"]["profile"]["eligible"]
+    at.button(key="confirm_profile").click().run()
+    view = at.session_state["view"]
+    assert not at.exception and view["schedule"]["credits"] == "8" and not view["diagnostics"]
+    assert view["profile"]["eligible"] == ["ECE 4740"] and view["profile"]["min_credits"] == "8.0"
+
+
+def test_mixed_section_permissions_apply_only_to_the_reviewed_section(monkeypatch):
+    from coursecompass.domain import Course, Evidence, Meeting, Package, Snapshot
+
+    def section(code, day, condition):
+        return Package(id=code, credit_min=4, credit_max=4, enrollment_restrictions=[condition],
+                       meetings=[Meeting(days=[day], start=600, end=650)])
+
+    roster = Snapshot(id="two-policies", source="Cornell", term="SP27", courses=[
+        Course(id="ECE 4700", title="A course prerequisite plus section permissions", eligibility="unknown",
+               evidence=[Evidence(label="Published eligibility text", text="Prerequisite: ECE 2000.", source="")],
+               packages=[section("ECE-4700-A", 1, "Instructor permission for section A."),
+                         section("ECE-4700-B", 2, "Department permission for section B.")]),
+        Course(id="ECE 5100", title="Section-specific eligibility only",
+               packages=[section("ECE-5100-A", 3, "Enrollment is limited to Cornell Tech students."),
+                         section("ECE-5100-B", 4, "Prior approval for thesis students.")]),
+    ])
+    at = start_ece_planner(monkeypatch, roster)
+    next(w for w in at.number_input if w.label == "Minimum credits").set_value(8.).run()
+    next(w for w in at.selectbox if w.label == "Campus").select("Ithaca").run()
+    at.button(key="confirm_profile").click().run()
+
+    def choose_item(label, value):
+        return next(w for w in at.selectbox if w.label == label).select(value).run()
+
+    def selected_packages():
+        return next(w for w in at.multiselect if w.label == "Sections you have confirmed eligibility for")
+
+    choose_item("Course to review", "ECE 4700")
+    choose_item("Review section-specific conditions", "ECE-4700-A")
+    evidence = "".join(node.proto.body for node in at.get("html"))
+    assert "Prerequisite: ECE 2000." in evidence and "Instructor permission for section A." in evidence
+    assert "Department permission for section B." not in evidence
+    assert not at.session_state["view"]["profile"]["eligible_packages"]
+    next(b for b in at.button if b.label == "I meet the course and section ECE-4700-A conditions").click().run()
+    assert selected_packages().value == ["ECE-4700-A"]
+    choose_item("Course to review", "ECE 5100")
+    picker = next(w for w in at.selectbox if w.label == "Review section-specific conditions")
+    assert picker.options == ["ECE-5100-B"]
+    picker.select("ECE-5100-B").run()
+    next(b for b in at.button if b.label == "I meet the conditions for section ECE-5100-B").click().run()
+    assert selected_packages().value == ["ECE-4700-A", "ECE-5100-B"]
+    selected_packages().unselect("ECE-4700-A").run()
+    assert selected_packages().value == ["ECE-5100-B"]
+    choose_item("Course to review", "ECE 4700")
+    choose_item("Review section-specific conditions", "ECE-4700-B")
+    next(b for b in at.button if b.label == "I meet the conditions for section ECE-4700-B").click().run()
+    at.button(key="confirm_profile").click().run()
+    result = at.session_state["view"]
+    assert not at.exception and result["profile"]["eligible"] == ["ECE 4700"]
+    assert set(result["profile"]["eligible_packages"]) == {"ECE-4700-B", "ECE-5100-B"}
+    assert {p["package_id"] for p in result["schedule"]["picks"]} == {"ECE-4700-B", "ECE-5100-B"}
+
+
+def test_editor_keeps_unsaved_package_confirmations_only_within_same_term(monkeypatch):
+    base = Profile(term="SP27").model_dump(mode="json")
+    saved = {**base, "eligible_packages": ["ECE-4700-A"]}
+    monkeypatch.setattr(app.st, "session_state", {
+        "manual_draft": {"session_id": "student", "base": base, "profile": saved},
+    })
+    old = {"session_id": "student", "draft": base}
+    assert app.profile_for_editor(old)[1]["eligible_packages"] == ["ECE-4700-A"]
+    new = {"session_id": "student", "draft": {**base, "term": "FA27"}}
+    assert app.profile_for_editor(new)[1]["eligible_packages"] == []

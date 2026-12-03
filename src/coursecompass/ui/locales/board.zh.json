@@ -94,5 +94,7 @@
   "Local explanation fallback ({reason})": "已使用本地说明（{reason}）",
   "{provider} unavailable": "{provider} 暂不可用",
   "Preference weights must be finite and nonnegative.": "偏好权重必须是非负的有限数值。",
-  "Choose at least one positive preference weight.": "请为至少一项偏好设置大于零的权重。"
+  "Choose at least one positive preference weight.": "请为至少一项偏好设置大于零的权重。",
+  "Section {section} requires students at {campus}.": "教学班 {section} 仅面向 {campus} 的学生。",
+  "Confirm the published enrollment restrictions for section {section}.": "请核对教学班 {section} 公布的选课条件。"
 }

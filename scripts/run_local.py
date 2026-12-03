@@ -65,7 +65,7 @@ def main():
     release = installed_release(args.api_port, args.ui_port)
     if (args.api_port, args.ui_port) == (8000, 8501):
         # Each older running release may still hold an in-memory student timetable.
-        while release and release != version and args.ui_port < 8510:
+        while release and release != version and args.ui_port < 65535:
             args.api_port += 1
             args.ui_port += 1
             release = installed_release(args.api_port, args.ui_port)

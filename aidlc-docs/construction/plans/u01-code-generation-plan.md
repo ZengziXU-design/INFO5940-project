@@ -47,3 +47,8 @@ Load published semesters in the term picker and apply roster changes to the curr
 - [x] Capture explicit major and degree in chat and the editor; use the degree level in course selection and explain the limits of number-based ranking.
 - [x] Answer credit questions using attributable Cornell sources, including ambiguities, historical coverage and unavailable evidence. Keep the student's credit target and subject choices explicit.
 - [x] Verify English entry and navigation between intake, an existing timetable and regeneration on the prepared Mac.
+
+### Explain an unavailable timetable
+
+- [x] Reproduce the Spring 2027 ECE request, verify any reported credit ceiling against all other confirmed constraints, and distinguish uncertainty from a proven result.
+- [x] Show eligibility evidence and preserve the student's credit target and blocked time while they decide what to change.

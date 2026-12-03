@@ -94,5 +94,7 @@
   "Local explanation fallback ({reason})": "Local explanation fallback ({reason})",
   "{provider} unavailable": "{provider} unavailable",
   "Preference weights must be finite and nonnegative.": "Preference weights must be finite and nonnegative.",
-  "Choose at least one positive preference weight.": "Choose at least one positive preference weight."
+  "Choose at least one positive preference weight.": "Choose at least one positive preference weight.",
+  "Section {section} requires students at {campus}.": "Section {section} requires students at {campus}.",
+  "Confirm the published enrollment restrictions for section {section}.": "Confirm the published enrollment restrictions for section {section}."
 }

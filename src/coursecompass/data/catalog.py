@@ -156,6 +156,33 @@ def _slot(record, section):
         return None
 
 
+# Section notes also contain room, textbook, and help-desk announcements.
+# Keep explicit enrollment conditions and application/permission requirements.
+_ENROLLMENT_NOTE = re.compile(
+    r"\b(?:enrol{1,2}ment (?:is )?(?:limited|restricted|reserved|open only) to|"
+    r"(?:open|available) only to|only open to|reserved (?:for|exclusively)|"
+    r"(?:permission|consent|approval) (?:is )?required|"
+    r"(?:by|with|requires?) (?:the )?(?:(?:instructor|department)(?:al|'s)? )?(?:permission|consent|approval)|"
+    r"(?:application|audition) (?:is )?required|(?:must|required to) (?:apply|register under|obtain permission)|"
+    r"permission of (?:the )?(?:instructor|department)|(?:students|majors) only|prerequisites?\s*:|corequisites?\s*:|"
+    r"must submit [^.]{0,120}\b(?:application|form)\b|see https?://\S+ to apply\b)",
+    re.IGNORECASE,
+)
+
+
+def _section_restrictions(section):
+    result = []
+    consent = section.get("addConsent")
+    if consent not in (None, "", "N"):
+        authority = {"I": "Instructor", "D": "Department"}.get(consent, "Enrollment")
+        result.append(f"{authority} consent required.")
+    for note in section.get("notes") or []:
+        text = note.get("descrlong") if isinstance(note, dict) else None
+        if isinstance(text, str) and _ENROLLMENT_NOTE.search(text):
+            result.append(" ".join(text.split()))
+    return result
+
+
 def _component_packages(group, course_id):
     required = group.get("componentsRequired") or []
     sections = group.get("classSections") or []
@@ -194,10 +221,12 @@ def _component_packages(group, course_id):
                 elif not async_declared or any(record.get(k) for k in ("pattern", "timeStart", "timeEnd")):
                     unknown = True
         timing = "tba" if unknown else ("scheduled" if meetings else "async")
+        notes = dict.fromkeys(note for part in parts for note in _section_restrictions(part))
         package_id = course_id.replace(" ", "-") + "-" + "+".join(str(s["classNbr"]) for s in parts)
         packages.append(
             Package(
-                id=package_id, meetings=meetings, timing=timing, complete=True, credit_min=lo, credit_max=hi
+                id=package_id, meetings=meetings, timing=timing, complete=True, credit_min=lo, credit_max=hi,
+                enrollment_restrictions=list(notes),
             )
         )
     return packages
@@ -249,7 +278,18 @@ def _course(raw, term, stamp):
                 date=stamp[:10],
             )
         )
-    requires_consent = any(s.get("addConsent") not in (None, "", "N") for s in sections)
+    # A shared rule can be confirmed for the course. A rule applying only to
+    # one lecture/lab combination must stay with that exact package.
+    offered = list(unique.values())
+    usable = [p for p in offered if p.timing != "tba" and p.complete] or offered
+    restrictions_by_package = [{r.casefold() for r in p.enrollment_restrictions} for p in usable]
+    common = set.intersection(*restrictions_by_package) if restrictions_by_package else set()
+    if common:
+        for note in usable[0].enrollment_restrictions:
+            if note.casefold() in common:
+                evidence.append(Evidence(label="Published eligibility text", text=note, source=url, date=stamp[:10]))
+        for package in offered:
+            package.enrollment_restrictions = [r for r in package.enrollment_restrictions if r.casefold() not in common]
     title = raw.get("titleLong") or raw.get("titleShort") or course_id
     tags = list(dict.fromkeys([subject.lower()] + re.findall(r"[a-z]{4,}", title.lower())))
     return Course(
@@ -258,8 +298,8 @@ def _course(raw, term, stamp):
         description=description or "Official description unavailable.",
         instructor=", ".join(names) or "Instructor unavailable",
         tags=tags,
-        packages=list(unique.values())[:MAX_PACKAGES_PER_COURSE],
-        eligibility="unknown" if restrictions or requires_consent else "eligible",
+        packages=offered[:MAX_PACKAGES_PER_COURSE],
+        eligibility="unknown" if restrictions or common else "eligible",
         evidence=evidence,
         source=url,
     )

@@ -94,3 +94,37 @@ def test_failed_or_stale_scope_keeps_active_timetable_and_preview(live, monkeypa
     assert changed["alternatives"] == [] and not changed["confirmed"]
     assert changed["draft"]["max_credits"] == "18"
     assert post("schedules/recommend", changed).status_code == 409
+
+
+def test_section_confirmation_is_scoped_to_one_semester(live):
+    edited = dict(live["draft"], min_credits=3, eligible_packages=["INFO-1010-12345"])
+    confirmed = post("preferences/confirm", live, profile=edited).json()
+    expanded = post("sessions/scope", confirmed, term="SP27", subjects=["INFO", "CS"]).json()
+    assert expanded["draft"]["eligible_packages"] == ["INFO-1010-12345"]
+    changed_term = post("sessions/scope", expanded, term="FA26", subjects=["INFO", "CS"]).json()
+    for key in ("draft", "profile"):
+        assert changed_term[key]["eligible_packages"] == []
+        assert changed_term[key]["min_credits"] == "3"
+
+
+def test_new_term_requires_review_of_changed_course_conditions(monkeypatch):
+    from coursecompass.domain import Course, Evidence, Snapshot
+
+    def roster(term, subjects):
+        def offering(code, condition):
+            rule = Evidence(label="Published eligibility text", text=condition, source="Cornell Class Roster")
+            return Course(id=code, title=code, eligibility="unknown", evidence=[rule])
+
+        changing = "Instructor consent required." if term == "SP27" else "Department consent required."
+        return Snapshot(id=term, term=term, source="Cornell Class Roster", courses=[
+            offering("ECE 1000", "Prerequisite A"), offering("ECE 2000", changing),
+        ])
+
+    monkeypatch.setattr(catalog, "load_live", roster)
+    live = client.post("sessions", json={"source_mode": "live", "model_mode": "mock",
+                                         "term": "SP27", "subjects": ["ECE"]}).json()
+    profile = dict(live["draft"], min_credits=3, eligible=["ECE 1000", "ECE 2000"])
+    confirmed = post("preferences/confirm", live, profile=profile).json()
+    changed = post("sessions/scope", confirmed, term="FA27", subjects=["ECE"]).json()
+    for key in ("draft", "profile"):
+        assert changed[key]["eligible"] == ["ECE 1000"]
