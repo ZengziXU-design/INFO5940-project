@@ -9,10 +9,10 @@
 
 On the prepared Mac, double-click [Start-CourseCompass.command](Start-CourseCompass.command). Open the local URL printed in Terminal; the default is [127.0.0.1:8501](http://127.0.0.1:8501). If older CourseCompass releases are running, the launcher selects the next available pair of local ports and prints the new address. Leave that Terminal window open while planning. Control-C stops the two services it launched.
 
-On another teammate's laptop, install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+For a fresh setup, install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```sh
-git clone --branch codex/u01-functional-design https://github.com/ZengziXU-design/INFO5940-project.git
+git clone https://github.com/ZengziXU-design/INFO5940-project.git
 cd INFO5940-project
 uv python install 3.12
 uv sync --locked
@@ -20,6 +20,8 @@ uv run --locked python scripts/run_local.py
 ```
 
 The first installation and first load of a Cornell roster need a network connection. Subsequent requests can use the dated local roster cache. Automated tests use a synthetic four-course fixture. Run `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` in the project root to check the build.
+
+After the app opens, [connect your own model credential](#connecting-a-teammate) before trying the chat walkthrough.
 
 ### Try a real Cornell swap
 
@@ -48,19 +50,21 @@ CourseCompass uses Cornell’s published Class Roster. Choose a term in settings
 
 ### Connecting a teammate
 
-For a group demo on one Mac, everyone can take turns in the planner on that Mac. The host’s existing course connection handles the model requests. A teammate running a separate copy on their own laptop uses their own credential. The local launch URL only opens the copy running on that computer.
+Use your own credential when running CourseCompass on your laptop. For a group demo on one Mac, the host can use their existing connection. A local launch URL opens CourseCompass only on the computer running it.
 
-| Where is your key? | How to connect |
+| Your credential | How to connect |
 | --- | --- |
-| You have the key file from INFO 5940 | On your Mac, double-click [Connect-Cornell.command](Connect-Cornell.command) and paste your individual course key into the hidden prompt. You can also run `./Connect-Cornell.command "/path/to/your-key.txt"` with a file containing only the token. Open the planner with the default course-provided GPT-4o. Other systems can set `CORNELL_AI_API_KEY` privately in the launching shell. |
-| Your course key is already in your own Codespace | Follow the [private Codespace steps](#use-the-course-key-already-saved-in-github-codespaces) with your own GitHub login and course Codespace. Your key stays there. |
-| You want to use a personal OpenAI account | In the AI settings, select the personal OpenAI option, enter your key in the masked field and confirm. Planning messages and requests for course explanations use GPT-4.1 mini and are billed to the account behind that key. |
+| INFO 5940 course key | On a Mac set up with the commands above, run `uv run --locked sh ./Connect-Cornell.command` from the repository root. Paste your individual key into the hidden prompt. A prepared Mac can also open [Connect-Cornell.command](Connect-Cornell.command) directly. In CourseCompass, choose **Course-provided GPT-4o** under **Term and model settings**. If the page was already open, click **Reconnect Cornell AI**. On other systems, set `CORNELL_AI_API_KEY` privately in the shell that launches the app. |
+| Course key available only in your own Codespace | Follow the [private Codespace setup](#use-the-course-key-already-saved-in-github-codespaces) with your own GitHub account and course Codespace. The credential stays there. |
+| Personal OpenAI API key | Open **Term and model settings**, select **Use my OpenAI key**, enter the key in **Your OpenAI API key**, and click **Use this key for this session**. The first AI request verifies the key. |
 
-The personal OpenAI key stays in the running app’s memory for that browser session. You can remove it in the AI settings. A new browser session needs its own key. Adding a key and switching the AI for an existing plan preserves the conversation and timetable. Personal keys are available from the [OpenAI API keys page](https://platform.openai.com/api-keys).
+For the Mac course-key setup, you can pass a file containing only the key through `uv run --locked sh ./Connect-Cornell.command "/path/to/your-key.txt"`. Both a locally installed course key and a personal OpenAI API key work directly from your laptop.
+
+The personal option uses GPT-4.1 mini. Requests are billed to the OpenAI API account associated with the key. You can [create an API key](https://platform.openai.com/api-keys) and [check how API and ChatGPT billing work](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform). CourseCompass keeps the personal key in memory for the current browser session. Use **Remove key and switch to course AI** to remove it. Switching models preserves your conversation and timetable.
 
 Course staff distribute individual Cornell keys by Cornell Secure File Transfer. If your download expired and you cannot use an existing course connection, request a replacement from course staff. The gateway URL and model identifier come from the [class development environment](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/.devcontainer/devcontainer.json) and [class test notebook](https://github.com/AyhamB/INFO-5940-Codespace/blob/main/test.ipynb).
 
-After connecting, try “我想修 12 到 15 学分，周五必须全天无课。” The conversation heading identifies the selected model. The model receives planning messages and selected course evidence. Enter previously completed course IDs in the requirements editor.
+To verify the connection, send “I want 12 to 15 credits. Friday must be free all day.” Check that the model responds and the preferences panel shows your credits and Friday constraint. The conversation heading identifies the selected model. The model receives planning messages and selected course evidence. Enter previously completed course IDs in the requirements editor.
 
 The local API binds to the loopback interface. Planning sessions live in memory and end when the service restarts. The published roster cache uses SQLite under `~/.coursecompass/`. Set `COURSECOMPASS_DATA_DIR` to choose another local directory.
 
