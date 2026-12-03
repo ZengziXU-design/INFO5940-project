@@ -10,79 +10,88 @@ from urllib.parse import urlsplit
 import streamlit as st
 
 from coursecompass.ui.board_i18n import LOCALES, explanation_lines, label, localize_reason, weekdays
+from coursecompass.ui.palette import PALETTE_CSS
 
-DAYS = ("一", "二", "三", "四", "五", "六", "日")
-COLORS = ("sage", "blue", "clay", "mauve", "olive")
-CSS = """
-:host {color-scheme:light;color:#242a2b;font:15px/1.55 "Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
-* {box-sizing:border-box}
-.board {--ink:#242a2b;--muted:#4d5958;--edge:#cfd3cc;--wine:#90293e;display:grid;grid-template-columns:minmax(218px,1.05fr) minmax(400px,2.3fr) minmax(235px,1.15fr);gap:14px;align-items:start;color:var(--ink)}
-h2,h3,p,ul {margin:0}
-h2 {font-size:clamp(17px,1.5vw,21px);line-height:1.3;font-weight:680;letter-spacing:-.015em}
-h3 {font-size:15px;line-height:1.45}
-button,input,select,summary {font:inherit;color:var(--ink)}
+COLORS = ("jade", "blue", "ruby", "amber", "gray")
+COURSE_COLORS = "\n".join(
+    f".{hue} {{--block-bg:var(--{hue}-3);--block-hover:var(--{hue}-4);"
+    f"--block-active:var(--{hue}-5);--block-edge:var(--{hue}-7);--block-ink:var(--{hue}-12)}}"
+    for hue in COLORS
+)
+CSS = PALETTE_CSS + COURSE_COLORS + """
+:host {color-scheme:light;color:var(--gray-12);font:var(--type-body)/1.45 "Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+*,*::before,*::after {box-sizing:border-box}
+.mount {container-type:inline-size}
+.board {display:grid;grid-template-columns:minmax(212px,1fr) minmax(390px,2.1fr) minmax(224px,1fr);gap:20px;align-items:start;color:var(--gray-12)}
+h2,h3,p,ul,dl,dd {margin:0}
+h2,h3,.facts .title {font-size:var(--type-body);line-height:1.35;font-weight:650}
+h2 {letter-spacing:-.015em}
+button,input,select,summary {font:inherit;color:inherit}
 button,summary,select {cursor:pointer}
 button,a,input,select,summary {scroll-margin:12px}
-:focus-visible {outline:3px solid #34717c;outline-offset:2px}
-.panel {overflow:hidden;min-width:0;background:#fff;border:1px solid var(--edge);border-radius:10px}
-.panelhead {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:17px 16px 12px}
-.meta,.hint,.status,.field-label {font-size:13px;line-height:1.45;color:var(--muted)}
-.hint {margin:0 16px 12px}
-.candidate-controls {padding:0 14px 12px}
-input[type="search"],select {border:1px solid #abb5ae;border-radius:5px;background:#fff;padding:7px 9px;max-width:100%;width:100%;color:var(--ink)}
-input::placeholder {color:#515e5b;opacity:1}
-.candidate-results {max-height:clamp(330px,49vh,570px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 10px 8px}
-.card {margin:2px 0 6px;padding:9px 10px 10px;border:1px solid #e0e3dc;border-inline-start:3px solid transparent;background:#fafbf8;border-radius:5px}
+:focus-visible {outline:var(--hairline) solid var(--ruby-11);outline-offset:2px}
+button:focus-visible,summary:focus-visible {text-decoration:underline;text-underline-offset:2px}
+.panel {min-width:0}
+.panelhead {min-height:40px;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:0 0 12px}
+.meta,.hint,.status,.field-label,.parallel {font-size:var(--type-meta);line-height:1.45;color:var(--gray-11)}
+.meta {display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
+.candidate-controls {padding:0 0 8px}
+input[type="search"],select {appearance:auto;max-width:100%;width:100%;min-height:36px;border:var(--hairline) solid var(--gray-7);border-radius:var(--radius);background:var(--gray-1);padding:6px 8px;color:var(--gray-12)}
+input[type="search"]:hover,select:hover {border-color:var(--gray-8)}
+input::placeholder {color:var(--gray-11);opacity:1}
+.candidate-results {max-height:clamp(330px,58vh,640px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.card {padding:10px 8px;margin:0;border-block-end:var(--hairline) solid var(--gray-6)}
+.card:first-child {border-block-start:var(--hairline) solid var(--gray-6)}
 .card[draggable="true"] {cursor:grab}
-.card.conflict,.card.blocked {background:#eeefeb;border-color:#d8dcd5}
-.card.conflict .name,.card.blocked .name {color:var(--muted)}
-.card[aria-current="true"] {border-inline-start-color:var(--wine);background:#fbf1f2}
-.card .open {display:block;width:100%;padding:2px 0;text-align:left;border:0;background:transparent}
-.code {display:block;font-weight:750;line-height:1.35;font-size:15px}
-.name {display:block;overflow-wrap:anywhere;margin-top:2px;color:#2d3837;font-size:14px}
+.card.conflict,.card.blocked {background:var(--gray-2)}
+.card.conflict .name,.card.blocked .name {color:var(--gray-11)}
+.card[aria-current="true"] {background:var(--ruby-3)}
+.card .open {display:block;width:100%;padding:0;text-align:start;border:0;background:transparent}
+.code {display:block;font-weight:650;font-size:var(--type-body);line-height:1.35}
+.name {display:block;overflow-wrap:anywhere;margin-top:1px;color:var(--gray-12);font-size:var(--type-body)}
 .status {margin-top:5px}
-.conflicttext {color:#784429}
-button.try {display:inline-block;margin-top:7px;background:#fff;color:#79253a;border:1px solid #aa6c78;border-radius:5px;padding:4px 10px;font-size:13px;font-weight:650}
-button.try:hover {color:white;background:#842139}
-.card .field-label {display:block;margin:6px 0 2px}
-.card select {font-size:13px}
-.empty {padding:12px;color:var(--muted);font-size:14px}
+.conflicttext {color:var(--amber-11)}
+button.try,.card select {margin-top:7px;min-height:30px;font-size:var(--type-meta);font-weight:600;color:var(--ruby-11)}
+button.try {padding:3px 8px;border:var(--hairline) solid var(--ruby-7);border-radius:var(--radius-inner);background:var(--ruby-2)}
+button.try:hover {border-color:var(--ruby-8);background:var(--ruby-4)}
+.card select {width:auto}
+.empty {padding:8px 0;color:var(--gray-11)}
 [hidden] {display:none!important}
-.week {padding-bottom:13px;border-top:4px solid var(--wine)}
-.week .panelhead {padding-top:14px}
-.week h2 {font-family:"STIX Two Text","Iowan Old Style",Georgia,"Songti SC",serif;font-size:clamp(21px,2.1vw,29px);font-weight:650}
-.week .meta {font-variant-numeric:tabular-nums}
-.week.dragover {outline:3px dashed var(--wine);outline-offset:-4px}
-.calendar-scroll {overflow-x:auto;padding:0 9px}
-.cal {display:grid;grid-template-columns:44px repeat(var(--days),minmax(53px,1fr));min-width:calc(44px + var(--days) * 53px)}
-.dow {font-size:13px;font-weight:700;padding:7px 1px;text-align:center;color:#364140;background:#eff1eb;border-bottom:1px solid #acb5ae}
+.week.dragover .calendar-scroll {outline:var(--hairline) dashed var(--ruby-11);outline-offset:2px;background:var(--ruby-3)}
+.calendar-scroll {overflow-x:auto;container:calendar / inline-size;border:var(--hairline) solid var(--gray-7);border-radius:var(--radius);background:var(--gray-1)}
+.cal {display:grid;grid-template-columns:40px repeat(var(--days),minmax(50px,1fr));min-width:calc(40px + var(--days) * 50px)}
+.dow {font-size:var(--type-meta);font-weight:650;padding:6px 1px;text-align:center;color:var(--gray-12);background:var(--gray-2);border-bottom:var(--hairline) solid var(--gray-6)}
 .times,.day {height:var(--height);position:relative}
-.times span {position:absolute;transform:translateY(-2px);font-size:11px;color:var(--muted);left:1px;font-variant-numeric:tabular-nums}
-.day {border-left:1px solid #dce0da;border-bottom:1px solid #cfd4cd;background:repeating-linear-gradient(to bottom,#d8ddd6 0,#d8ddd6 1px,transparent 1px,transparent var(--hour))}
-.slot {position:absolute;left:2px;right:2px;border:0;border-left:3px solid var(--block-ink);border-radius:3px;background:var(--tint);color:var(--block-ink);padding:1px 3px;text-align:left;overflow:hidden;font-size:12px;line-height:1.18;font-weight:750}
-.slot[aria-pressed="true"] {box-shadow:inset 0 0 0 1.5px var(--block-ink)}
-.slot small {display:block;font-size:10px;font-weight:550;white-space:nowrap}
-.sage {--block-ink:#204c43;--tint:#d9ede6}.blue {--block-ink:#153e64;--tint:#deebf6}.clay {--block-ink:#6b3921;--tint:#f8e6d8}.mauve {--block-ink:#553568;--tint:#eee4f4}.olive {--block-ink:#4b500e;--tint:#edeecf}
-.legend,.untimed {display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:10px 12px 0}
-.legend button,.untimed button {background:white;border:1px solid #adbbb4;border-radius:4px;padding:4px 7px;font-size:12px;color:var(--ink)}
-.legend button {display:inline-flex;align-items:center;gap:5px}
-.legend button::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--block-ink)}
-.legend button[aria-pressed="true"] {border-color:var(--block-ink);background:var(--tint)}
-.legend button:hover,.untimed button:hover,.card .open:hover .code {text-decoration:underline}
-.facts .body {padding:0 16px 16px;overflow:auto;max-height:clamp(435px,65vh,700px);scrollbar-gutter:stable}
-.detail-code {display:block;color:var(--wine);font-weight:750;font-size:15px}
-.facts .title {font-size:19px;font-weight:720;line-height:1.25;margin:3px 0 8px;overflow-wrap:anywhere}
-.facts p,.facts li {font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.facts section,.facts details {border-top:1px solid var(--edge);margin-top:10px;padding-top:8px}
-.facts h3 {margin-bottom:5px}
-.facts summary {color:#414e49;font-size:14px;font-weight:650}
-.facts a {color:#79253a;text-underline-offset:2px}
-.facts ul {padding-left:18px}
+.times,.dow:first-child {position:sticky;left:0;z-index:1;background:var(--gray-2)}
+.times span {position:absolute;inset-inline-end:4px;font-size:var(--type-meta);color:var(--gray-11);font-variant-numeric:tabular-nums;line-height:1.1}
+.day {border-inline-start:var(--hairline) solid var(--gray-6);background:repeating-linear-gradient(to bottom,var(--gray-6) 0,var(--gray-6) var(--hairline),transparent var(--hairline),transparent var(--hour))}
+.slot {position:absolute;display:flex;flex-direction:column;align-items:flex-start;left:2px;right:2px;border:var(--hairline) solid var(--block-edge);border-radius:var(--radius-inner);background:var(--block-bg);color:var(--block-ink);padding:1px 3px;text-align:start;overflow:hidden;font-size:var(--type-meta);line-height:1.15;font-weight:650}
+.slot:hover,.legend button:hover {background:var(--block-hover)}
+.slot[aria-pressed="true"],.legend button[aria-pressed="true"] {background:var(--block-active);border-color:var(--block-ink)}
+.slot small {display:block;font:inherit;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slot .until {display:none}
+@container calendar (min-width:520px){.slot .until {display:inline}}
+.legend,.untimed {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;padding-top:8px;font-size:var(--type-meta)}
+.legend button,.untimed button {display:inline-flex;align-items:center;gap:6px;background:var(--gray-1);border:var(--hairline) solid var(--gray-7);border-radius:var(--radius-inner);padding:3px 6px;font-size:var(--type-meta);color:var(--gray-12);min-height:28px}
+.legend button::before {content:"";width:8px;height:8px;background:var(--block-ink)}
+.card .open:hover .code {text-decoration:underline;text-underline-offset:2px}
+.facts .body {padding-bottom:8px;overflow:auto;max-height:clamp(400px,68vh,760px);scrollbar-gutter:stable}
+.detail-code {display:block;font-weight:650;color:var(--ruby-11)}
+.facts .title {margin:2px 0 8px;overflow-wrap:anywhere}
+.facts p,.facts li {line-height:1.45;overflow-wrap:anywhere}
+.facts dl {display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:2px}
+.facts dt {color:var(--gray-11)}
+.facts section,.facts details {border-top:var(--hairline) solid var(--gray-6);margin-top:10px;padding-top:8px}
+.facts h3 {margin-bottom:4px}
+.facts summary {color:var(--gray-12);font-size:var(--type-body);font-weight:600}
+.facts details[open] > summary {margin-bottom:5px}
+.facts a {color:var(--ruby-11);text-underline-offset:2px}
+.facts ul {padding-inline-start:16px}
 .facts .reason {white-space:pre-line}
-.facts .parallel {font-size:13px;color:var(--muted)}
-@container (max-width:890px){.board{grid-template-columns:minmax(202px,1fr) minmax(0,2fr)}.facts{grid-column:1/-1}.facts .body{max-height:420px}}
-@container (max-width:620px){.board{display:flex;flex-direction:column;gap:10px}.panel{width:100%}.week{order:-1}.candidate-results{max-height:300px}.facts .body{max-height:none}}
-.mount {container-type:inline-size}
+.source-entry span,.source-entry small {display:block}
+.source-entry small {color:var(--gray-11);font-size:var(--type-meta)}
+@container (max-width:960px){.board{grid-template-columns:minmax(190px,1fr) minmax(0,2fr);gap:16px}.facts{grid-column:1/-1}.facts .body{max-height:none}}
+@container (max-width:620px){.board{display:flex;flex-direction:column;gap:20px}.panel{width:100%}.week{order:-1}.candidate-results{max-height:320px}.panelhead{min-height:32px;padding-bottom:8px}}
 """
 JAVASCRIPT = """
 export default function({parentElement, data, setTriggerValue}) {
@@ -90,15 +99,10 @@ export default function({parentElement, data, setTriggerValue}) {
   const sameSession = host.dataset.session === data.session;
   const oldSearch = sameSession ? host.querySelector('.course-search')?.value || '' : '';
   const oldScroll = sameSession ? host.querySelector('.candidate-results')?.scrollTop || 0 : 0;
-  const oldSelection = sameSession ? Array.from(host.querySelectorAll('.card select'), el => [el.closest('.card').dataset.id, el.value]) : [];
   host.innerHTML = data.markup;
   host.dataset.session = data.session;
   const cards = Array.from(host.querySelectorAll('.card'));
   const byId = new Map(cards.map(card => [card.dataset.id,card]));
-  for (const [id,val] of oldSelection) {
-    const sel = byId.get(id)?.querySelector('select');
-    if (val && sel && Array.from(sel.options).some(o => o.value===val)) sel.value = val;
-  }
   const search = host.querySelector('.course-search');
   if (search) {
     const filter = () => {
@@ -126,13 +130,33 @@ export default function({parentElement, data, setTriggerValue}) {
       select.focus();
       return;
     }
+    const outgoing = select?.value || card?.dataset.out || null;
+    if (select && type === 'preview') select.value = '';
     setTriggerValue('action', {type,course_id:id,package_id:pkg || null,
-      outgoing_id:type==='preview' ? (select?.value || card?.dataset.out || null) : null,
+      outgoing_id:type==='preview' ? outgoing : null,
       revision:data.revision,nonce:crypto.randomUUID()});
   };
   const week = host.querySelector('.week');
+  const requestedDetail = sameSession && host.dataset.focusDetail;
+  if (requestedDetail && host.querySelector('.detail-code')?.textContent === requestedDetail) {
+    const heading = host.querySelector('.facts h2');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'nearest', behavior:'instant'});
+    delete host.dataset.focusDetail;
+  }
   host.querySelectorAll('button[data-action]').forEach(button => {
-    button.onclick = () => fire(button.dataset.action,button.dataset.id,button.dataset.pkg);
+    button.onclick = event => {
+      if (button.dataset.action === 'detail' && (host.clientWidth <= 620 || event.detail === 0)) {
+        host.dataset.focusDetail = button.dataset.id;
+      }
+      fire(button.dataset.action,button.dataset.id,button.dataset.pkg);
+    };
+  });
+  host.querySelectorAll('.card select').forEach(select => {
+    select.onchange = () => {
+      const card = select.closest('.card');
+      if (select.value) fire('preview', card.dataset.id, card.dataset.pkg);
+    };
   });
   host.querySelectorAll('[draggable=true]').forEach(card => {
     card.ondragstart = e => {
@@ -166,7 +190,7 @@ def time_label(minutes: int) -> str:
 
 def date_span(meeting):
     start, end = meeting.get("start_date"), meeting.get("end_date")
-    return f" · {start or '…'} – {end or '…'}" if start or end else ""
+    return f" ({start or '…'} – {end or '…'})" if start or end else ""
 
 
 def source_link(source) -> str:
@@ -231,7 +255,7 @@ def alternative_list(view, courses, selected, locale):
         classes = "card" + (" conflict" if conflicts else "") + (" blocked" if not editable else "")
         course_label = f'<span class="code">{h(course_id)}</span><span class="name">{h(title)}</span>'
         status = (
-            f'<p class="status conflicttext">{h(t("Time conflict · {courses}", courses=", ".join(conflicts)))}</p>'
+            f'<p class="status conflicttext">{h(t("Conflicts with {courses}", courses=", ".join(conflicts)))}</p>'
             if conflicts
             else ""
         )
@@ -239,20 +263,19 @@ def alternative_list(view, courses, selected, locale):
         if action == "choose":
             options = "".join(f'<option value="{h(other)}">{h(other)}</option>' for other in outgoing)
             choose = (
-                f'<label class="field-label">{h(t("Course to replace"))}<select required '
-                f'aria-label="{h(t("Course to replace with {course}", course=course_id))}" '
+                f'<select required aria-label="{h(t("Course to replace with {course}", course=course_id))}" '
                 f'data-required="{h(t("Select a scheduled course"))}">'
-                f'<option value="">{h(t("Select a scheduled course"))}</option>{options}</select></label>'
+                f'<option value="">{h(t("Preview a swap…"))}</option>{options}</select>'
             )
         if action == "swap" and outgoing and not conflicts:
             status = f'<p class="status">{h(t("Can replace {course}", course=outgoing[0]))}</p>'
         if action == "blocked":
             reason = localize_reason(alt.get("reason") or "See course details.", locale)
-            status += f'<p class="status">{h(t("Change unavailable."))} {h(reason)}</p>'
+            status = f'<p class="status">{h(reason)}</p>'
         button_text = h(t("Preview addition" if action == "add" else "Preview swap"))
         button = (
             course_button(course_id, button_text, css="try", action="preview", package_id=package)
-            if editable
+            if editable and action != "choose"
             else ""
         )
         cards.append(
@@ -275,12 +298,9 @@ def alternative_list(view, courses, selected, locale):
     empty = (
         f'<p class="empty matches-empty" hidden>{h(t("No matches. Try another course code or title."))}</p>'
     )
-    hint = t(
-        "Select a course to see its details. Drag it onto the timetable or use a preview button to try a change."
-    )
     return (
         f'<aside class="panel candidates"><div class="panelhead"><h2>{h(t("Alternative courses"))}</h2>'
-        f'<span class="meta">{h(course_count(len(cards), locale))}</span></div><p class="hint">{h(hint)}</p>'
+        f'<span class="meta">{h(course_count(len(cards), locale))}</span></div>'
         + controls
         + '<div class="candidate-results">'
         + (
@@ -301,12 +321,13 @@ def timetable(view, courses, locale, selected=None):
     for index, pick in enumerate(schedule["picks"]):
         ident = pick["course_id"]
         pkg = package_for(courses.get(ident, {}), pick["package_id"])
-        legend.append(
-            course_button(ident, h(ident + (" · " + t("Pinned") if ident in pins else "")),
-                          css=COLORS[index % len(COLORS)], pressed=ident == selected)
-        )
+        pinned_label = f" ({t('Pinned')})" if ident in pins else ""
+        pick_label = h(ident + pinned_label)
+        if pkg.get("meetings"):
+            legend.append(course_button(ident, pick_label, css=COLORS[index % len(COLORS)], pressed=ident == selected))
         if not pkg.get("meetings") and "async" in str(pkg.get("timing", "")).lower():
-            untimed.append(course_button(ident, f"{h(ident)} · {h(credit_label(pick['credits'], locale))}"))
+            untimed.append(course_button(ident, f"{pick_label} ({h(credit_label(pick['credits'], locale))})",
+                                         pressed=ident == selected))
         for meeting in pkg.get("meetings", []):
             for day in meeting["days"]:
                 meetings.append((day, meeting["start"], meeting["end"], ident, index, date_span(meeting)))
@@ -338,22 +359,22 @@ def timetable(view, courses, locale, selected=None):
                 if len(overlap) > 1
                 else ""
             )
-            title = f"{ident} · {day_names[d]} {span_label}{dates}"
+            title = f"{ident}, {day_names[d]} {span_label}{dates}"
             blocks.append(
                 f'<button class="slot {COLORS[index % len(COLORS)]}" style="top:{top:.3f}%;height:{span:.3f}%;{lane}" '
                 f'data-action="detail" data-id="{h(ident)}" aria-pressed="{str(ident == selected).lower()}" '
                 f'aria-label="{h(title)}" title="{h(title)}">'
-                f"{h(ident)}<small>{span_label}</small></button>"
+                f'<span>{h(ident)}</span><small>{time_label(start)}<span class="until">–{time_label(end)}</span></small></button>'
             )
         columns.append('<div class="day">' + "".join(blocks) + "</div>")
     return (
         f'<section class="panel week" aria-label="{h(t("Weekly timetable"))}">'
         f'<div class="panelhead"><h2>{h(t("Weekly timetable"))}</h2><span class="meta">'
-        f"{h(credit_label(schedule['credits'], locale))} · {h(course_count(len(schedule['picks']), locale))}</span></div>"
+        f"<span>{h(credit_label(schedule['credits'], locale))}</span> <span>{h(course_count(len(schedule['picks']), locale))}</span></span></div>"
         f'<div class="calendar-scroll"><div class="cal" style="--days:{day_count};--height:{height}px;--hour:{height / hours:.2f}px">{header}'
         f'<div class="times">{times}</div>{"".join(columns)}</div></div>'
         + (
-            f'<div class="untimed"><b>{h(t("Asynchronous · No fixed time"))}</b> '
+            f'<div class="untimed"><b>{h(t("No fixed meeting time"))}</b> '
             + "".join(untimed)
             + "</div>"
             if untimed
@@ -390,7 +411,7 @@ def course_details(course, reason, package_id=None, *, active=False, locale="en"
     t = partial(label, locale)
     heading = h(t("Course details"))
     panel = (
-        f'<aside class="panel facts" aria-label="{heading}"><div class="panelhead"><h2>{heading}</h2></div>'
+        f'<aside class="panel facts" aria-label="{heading}"><div class="panelhead"><h2 tabindex="-1">{heading}</h2></div>'
     )
     if not course:
         return (
@@ -434,8 +455,8 @@ def course_details(course, reason, package_id=None, *, active=False, locale="en"
         desc = f"<p>{h(description)}</p>"
     evidence = course.get("evidence") or []
     items = "".join(
-        f"<li>{h(localize_reason(e.get('label') or 'Source', locale))} · {h(e.get('text'))} "
-        f"{source_link(e.get('source'))} {h(e.get('date') or '')}</li>"
+        f'<li class="source-entry"><strong>{h(localize_reason(e.get("label") or "Source", locale))}</strong>'
+        f'<span>{h(e.get("text"))}</span><small>{source_link(e.get("source"))} {h(e.get("date") or "")}</small></li>'
         for e in evidence
     )
     hours = course.get("workload_hours")
@@ -458,8 +479,8 @@ def course_details(course, reason, package_id=None, *, active=False, locale="en"
         panel
         + '<div class="body">'
         + f'<span class="detail-code">{h(course["id"])}</span><div class="title">{h(course.get("title"))}</div>'
-        + f'<p class="parallel">{h(t("Instructor"))} · {h(instructor)}</p>'
-        + f'<p class="parallel">{h(t("Course source"))} · {provenance}</p>'
+        + f'<dl class="parallel"><dt>{h(t("Instructor"))}</dt><dd>{h(instructor)}</dd>'
+        + f'<dt>{h(t("Course source"))}</dt><dd>{provenance}</dd></dl>'
         + selected
         + desc
         + (

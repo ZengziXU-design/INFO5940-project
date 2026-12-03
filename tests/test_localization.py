@@ -18,6 +18,7 @@ def test_catalog_keys_fields_and_chinese_source_text(language):
     for source in english:
         message = tr(language, source)
         assert message.strip()
+        assert "·" not in message
         assert fields(message) == fields(source)
         if language == "zh":
             assert message == source

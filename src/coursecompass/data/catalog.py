@@ -335,7 +335,7 @@ def load_live(term: str, subjects: list[str]) -> Snapshot:
                     courses.setdefault(course.id, course)
     if not courses:
         raise ValueError(f"No published courses returned for {term} and {', '.join(subjects)}.")
-    source = "Cornell Class Roster · partial subject scope · " + " · ".join(provenance)
+    source = "Cornell Class Roster (selected subjects)\n" + "\n".join(provenance)
     digest = hashlib.sha256("|".join(c.model_dump_json() for c in courses.values()).encode()).hexdigest()[:16]
     return Snapshot(
         term=term,

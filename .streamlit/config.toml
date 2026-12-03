@@ -1,14 +1,40 @@
+# Radix Colors light scales. Native widgets use the same tokens as ui/palette.py.
 [theme]
 base = "light"
-primaryColor = "#90293E"
-backgroundColor = "#FAFAF7"
-secondaryBackgroundColor = "#F1F3EF"
-textColor = "#242A2B"
-linkColor = "#79253A"
-borderColor = "#ABB5AE"
+primaryColor = "#ca244d"
+backgroundColor = "#fcfcfc"
+secondaryBackgroundColor = "#f0f0f0"
+textColor = "#202020"
+linkColor = "#ca244d"
+borderColor = "#cecece"
 font = "sans-serif"
-baseRadius = "0.45rem"
+baseFontSize = 16
+headingFontSizes = ["24px", "16px", "16px", "16px", "16px", "16px"]
+headingFontWeights = [700, 650, 650, 600, 600, 600]
+codeFontSize = "12px"
+baseRadius = "6px"
+buttonRadius = "3px"
 showWidgetBorder = true
+redColor = "#e54666"
+redBackgroundColor = "#feeaed"
+redTextColor = "#64172b"
+orangeColor = "#ffba18"
+orangeBackgroundColor = "#fff7c2"
+orangeTextColor = "#4f3422"
+yellowColor = "#ffc53d"
+yellowBackgroundColor = "#fff7c2"
+yellowTextColor = "#4f3422"
+blueColor = "#0090ff"
+blueBackgroundColor = "#e6f4fe"
+blueTextColor = "#113264"
+greenColor = "#29a383"
+greenBackgroundColor = "#e6f7ed"
+greenTextColor = "#1d3b31"
+grayColor = "#8d8d8d"
+grayBackgroundColor = "#f0f0f0"
+grayTextColor = "#202020"
+codeTextColor = "#202020"
+codeBackgroundColor = "#f0f0f0"
 
 [client]
 toolbarMode = "minimal"

@@ -68,7 +68,7 @@ def test_personal_key_is_request_scoped_and_used_for_chat_and_evidence(monkeypat
         updated = parse(plan, key).json()
         assert float(updated["draft"]["min_credits"]) == 9 and key not in str(updated)
         evidence = details(updated, key).json()["reason"]
-        assert evidence.startswith("OpenAI gpt-4.1-mini") and key not in evidence
+        assert evidence.startswith("Evidence selected by OpenAI gpt-4.1-mini\n") and key not in evidence
     assert seen == [f"Bearer {key}" for key in keys for _ in range(2)]
 
 

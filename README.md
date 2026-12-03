@@ -23,10 +23,10 @@ The first installation and first load of a Cornell roster need a network connect
 
 ### Try a real Cornell swap
 
-1. New tabs open in English on the newest term in Cornell’s published Class Roster. A bookmarked term opens directly. Subjects start empty on a fresh plan. For the recorded walkthrough, select Spring 2027 (SP27), then choose Information Science (INFO) in the requirements panel. The language menu offers English, 简体中文 (Simplified Chinese) and Español (Spanish). Changing language keeps your current plan and conversation. Cornell course titles, catalog descriptions and attributed source material keep their published wording. The course-provided GPT-4o is selected by default. If your course connection needs setup, you can still choose subjects, load the roster and enter your preferences manually. Loading courses and computing a timetable run independently of AI chat.
-2. Enter “I want 12 to 15 credits. Friday must be free all day.” Check the credit range and Friday block, then click **Confirm and generate timetable**.
-3. In the December 2 snapshot, the initial 12-credit week contains INFO 1340, 2770, 3200 and 3561. Find **INFO 6120 · Ubiquitous Computing** in the alternative-course search. Open the course detail to inspect its published section and Cornell source.
-4. Click **Preview swap**. Read the proposed removal of **INFO 3561 · Computing Cultures** and the before/after credits. Click **Cancel change** to keep 3561. Try again by dragging 6120 onto the timetable or by clicking the preview action, then **Confirm change**. Both Monday and Wednesday 10:10–11:25 meetings switch, the total stays at 12 and Friday stays empty. If the published roster changes, select a card marked as eligible for a swap and use its actual preview.
+1. Open CourseCompass. In **Term and model settings**, choose Spring 2027 (SP27). Under **Your preferences**, select **Information Science (INFO)**. English is the default language. The language menu also offers Simplified Chinese and Spanish.
+2. Tell the assistant “I want 12 to 15 credits. Friday must be free all day.” Check the credit fields and Friday in **Your preferences**. You can also enter these manually. Click **Generate timetable**.
+3. In the December 2 roster, this produced a 12-credit week with INFO 1340, 2770, 3200 and 3561. Search for **INFO 6120 (Ubiquitous Computing)** under **Alternative courses**. Click the course to check its section, enrollment requirements and Cornell source. For a student who meets those requirements, use **Back to planning**, enter INFO 6120 under **Academic background and other preferences** → **Courses with confirmed eligibility**, and generate again. For a different student or term, choose an eligible alternative.
+4. Click **Preview swap**, or drag the course onto the timetable. The preview shows INFO 3561 leaving, INFO 6120 joining and the credit total. Press Escape or choose **Cancel change** to keep the current week. Open the preview again and select **Confirm change**. INFO 6120 replaces both Monday and Wednesday 10:10–11:25 meetings. The total stays at 12 credits and Friday stays free.
 
 The team recorded the course data, browser interaction and test results in the [validation record](aidlc-docs/construction/u01/code/code-summary.md).
 
@@ -36,7 +36,7 @@ A plain local URL opens in English. Language-specific links such as `?lang=zh` r
 
 Ask “What is the semester credit requirement for my program?” or use the credit lookup in the panel. Specify the exact degree and campus when the assistant asks for clarification. The response identifies its official sources, distinguishes term enrollment from credits for the degree, and reports when it cannot verify a rule. Set your personal target separately. Reference lookup and manual planning can operate independently of the AI gateway.
 
-After generating a timetable, use **Back to conversation and preferences** to revise your inputs or ask a follow-up. Return to the current timetable to continue adjusting it, or confirm the edited requirements to generate a new recommendation.
+After generating a timetable, use **Back to planning** to revise your inputs or ask a follow-up. Return to the current timetable to continue adjusting it, or confirm the edited requirements to generate a new recommendation.
 
 ### Cornell data and hosted inference
 
@@ -81,7 +81,7 @@ mkdir -p "$HOME/Library/Application Support/CourseCompass"
 printf '%s\n' 'your-exact-codespace-name' > "$HOME/Library/Application Support/CourseCompass/cornell-codespace"
 ```
 
-**Run a session.** On the Mac, double-click [Forward-Cornell.command](Forward-Cornell.command) and leave its Terminal window open. It forwards local `127.0.0.1:18767` to port `18766` in the selected Codespace. Double-click [Start-CourseCompass.command](Start-CourseCompass.command). The app checks whether the private connection is ready for GPT-4o requests. If only the local forward has stopped, click **Reconnect Cornell AI** to restart it from the app. The chat heading shows `Cornell AI · GPT-4o` for this mode.
+**Run a session.** On the Mac, double-click [Forward-Cornell.command](Forward-Cornell.command) and leave its Terminal window open. It forwards local `127.0.0.1:18767` to port `18766` in the selected Codespace. Double-click [Start-CourseCompass.command](Start-CourseCompass.command). The app checks whether the private connection is ready for GPT-4o requests. If only the local forward has stopped, click **Reconnect Cornell AI** to restart it from the app. The chat heading shows `Cornell GPT-4o` for this mode.
 
 If GitHub stopped the Codespace, reopen it, run the remote `python3 "$HOME/.local/share/coursecompass/gateway_request.py" --serve` command if the helper stopped, then click **Reconnect Cornell AI** on your Mac. If GitHub deletes the Codespace, repeat the preparation for a new one. A saved Codespace takes precedence over a Mac-installed course key. Set `COURSECOMPASS_CORNELL_CODESPACE` to an empty string in the launching shell to select that local key.
 

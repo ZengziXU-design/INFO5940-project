@@ -2,25 +2,28 @@ from unittest.mock import Mock
 
 import pytest
 
+from coursecompass.agent.intake import HOSTED_LABELS
 from coursecompass.ui import app
 
 CORNELL = "Cornell AI Gateway · openai.gpt-4o · "
 
 
+@pytest.mark.parametrize("prefix", [CORNELL, HOSTED_LABELS["cornell"] + "\n"])
 @pytest.mark.parametrize("legacy", [False, True])
-def test_successful_reply_keeps_its_text_but_omits_repeated_provider(monkeypatch, legacy):
+def test_successful_reply_keeps_its_text_but_omits_repeated_provider(monkeypatch, legacy, prefix):
     monkeypatch.setattr(app, "locale", lambda: "en")
     body = "Consider INFO 2770 · it fits your interests."
-    message = CORNELL + body if legacy else {"feedback": CORNELL + body, "question": body}
-    assert app.assistant_message(message, "cornell") == (body, "")
-    assert app.assistant_message(message, "live") == (body, "Cornell AI · GPT-4o")
+    message = prefix + body if legacy else {"feedback": prefix + body, "question": body}
+    visible = "Consider INFO 2770, it fits your interests."
+    assert app.assistant_message(message, "cornell") == (visible, "")
+    assert app.assistant_message(message, "live") == (visible, "Cornell GPT-4o")
 
 
 def test_previous_offline_or_direct_answers_and_privacy_turns_remain_attributed(monkeypatch):
     monkeypatch.setattr(app, "locale", lambda: "en")
     assert app.assistant_message("OpenAI gpt-4.1-mini · Try Tuesday.", "cornell") == (
         "Try Tuesday.",
-        "OpenAI · GPT-4.1-mini",
+        "OpenAI GPT-4.1 mini",
     )
     assert app.assistant_message("Local demo parser · A local answer.", "cornell") == (
         "A local answer.",
@@ -52,7 +55,7 @@ def test_chat_shows_model_once_and_escapes_user_and_assistant_text(monkeypatch):
     monkeypatch.setattr(app.st, "chat_input", lambda *a, **kw: None)
     app.chat({"model_mode": "cornell", "source_mode": "live"})
     rendered = "".join(markup)
-    assert rendered.count("Cornell AI · GPT-4o") == 1
+    assert rendered.count("Cornell GPT-4o") == 1
     assert rendered.count(CORNELL) == 1  # in the user's own message
     assert "&lt;img src=x&gt;" in rendered and "&lt;script&gt;ask&lt;/script&gt;" in rendered
     assert "<script>" not in rendered
@@ -79,11 +82,11 @@ def test_official_guidance_replies_have_escaped_sources_and_independent_turns(mo
 
 
 @pytest.mark.parametrize(("basis", "origin", "status", "expected"), [
-    ("reviewed", "live", "verified", "Reviewed Cornell policy · Source date: 2026-11-01"),
-    ("live", "cached", "partial", "Live Cornell catalog · Source date: 2026-11-01"),
-    ("cached", "live", "partial", "Cached Cornell catalog · Source date: 2026-11-01"),
-    ("reviewed", "cached", "clarify", "More program details needed · Cached program directory · Source date: 2026-12-02"),
-    ("reviewed", "unavailable", "unavailable", "Program requirements unverified · Program directory unavailable"),
+    ("reviewed", "live", "verified", "Reviewed Cornell policy, Source date: 2026-11-01"),
+    ("live", "cached", "partial", "Live Cornell catalog, Source date: 2026-11-01"),
+    ("cached", "live", "partial", "Cached Cornell catalog, Source date: 2026-11-01"),
+    ("reviewed", "cached", "clarify", "More program details needed, Cached program directory, Source date: 2026-12-02"),
+    ("reviewed", "unavailable", "unavailable", "Program requirements unverified, Program directory unavailable"),
 ])
 def test_program_provenance_describes_the_rule_separately_from_discovery(monkeypatch, basis, origin, status, expected):
     monkeypatch.setattr(app, "locale", lambda: "en")

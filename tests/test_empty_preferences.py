@@ -39,13 +39,15 @@ def test_requirements_are_empty_until_supplied_and_first_bound_enables_generatio
     assert "人工智能" in summary(page) and "目标学分" not in summary(page)
     assert page.button(key="confirm_profile").disabled
     page.number_input(key="profile_first_0_hi").set_value(10.0).run()
-    assert "最高学分" in summary(page) and "10" in summary(page)
+    assert page.number_input(key="profile_first_0_hi").value == 10
+    assert "最高学分" not in summary(page)
     assert not page.button(key="confirm_profile").disabled
     page.number_input(key="profile_first_0_lo").set_value(11.0).run()
     assert page.button(key="confirm_profile").disabled
     assert not page.session_state["manual_draft"]["valid"]
     page.number_input(key="profile_first_0_hi").set_value(11.0).run()
-    assert "11 学分" in summary(page) and not page.button(key="confirm_profile").disabled
+    assert page.number_input(key="profile_first_0_lo").value == page.number_input(key="profile_first_0_hi").value == 11
+    assert not page.button(key="confirm_profile").disabled
 
 
 def test_manual_fields_survive_scope_and_model_revisions_and_new_chat_values_take_precedence():

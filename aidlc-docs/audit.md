@@ -671,3 +671,11 @@ The student requested a visible academic profile, degree-aware course selection,
 **User input**: 出现了这个问题
 
 The student's screenshot showed Spring 2027 ECE, a 17–20 credit target, Monday unavailable and an IC design interest. The failure banner attributed the result to ECE 2100. Reproducing the original request established that the solver cited the first unresolved optional course. This review addresses verified credit shortfalls, actionable course-specific eligibility checks and multilingual IC design matching.
+
+---
+
+## U01 Code Generation review — planner interface
+
+**Timestamp**: 2026-12-03T00:14:12+00:00
+
+The student requested shorter student-facing copy, removal of middle-dot separators, official Radix UI colors, optical alignment, 0.5 px borders, three preferred text sizes with a 12 px minimum, restrained rounding and motion, and fewer decisions. The updates cover planning, timetable details and swap confirmation. The real-course walkthrough is recorded in the U01 code summary.

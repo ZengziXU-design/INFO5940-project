@@ -46,9 +46,9 @@ def _message_patterns():
 
 
 def localize_reason(text, locale="en"):
-    if not text or locale == "en" or locale not in LOCALES:
+    if not text:
         return text
-    catalog = _catalog(locale)
+    catalog = _catalog(locale if locale in LOCALES else "en")
     if text in catalog:
         return catalog[text]
     for pattern, template in _message_patterns():
@@ -65,9 +65,18 @@ def explanation_lines(text, locale):
     # Intake.explain produces one provider line, followed by topics and original cited facts.
     # Localize our metadata without replacing any text inside an attributed fact.
     lines = []
+    old_separator = " \N{MIDDLE DOT} "
     for line in text.splitlines():
+        if line.endswith(old_separator + "evidence selection"):
+            provider = line.removesuffix(old_separator + "evidence selection")
+            vendor, sep, model = provider.partition(old_separator)
+            provider = f"{vendor} ({model})" if sep else vendor
+            line = f"Evidence selected by {provider}"
         identifier, separator, value = line.partition(": ")
         if separator and identifier in {"Official course description", "Published eligibility text"}:
+            fact, sep, source = value.rpartition(old_separator)
+            if sep and (source.startswith(("https://", "http://")) or source == "CourseCompass classroom fixture"):
+                value = f"{fact}\n{source}"
             lines.append(f"{label(locale, identifier)}: {value}")
         else:
             lines.append(localize_reason(line, locale))

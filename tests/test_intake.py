@@ -175,10 +175,10 @@ def test_cornell_gateway_validates_replies_for_both_features(monkeypatch):
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", handle_request)
     snap = load_demo()
     draft, _, reply = intake.interpret("请帮我规划设计方向的课程", Profile(), None, "cornell", snap)
-    assert reply.startswith("Cornell AI Gateway · openai.gpt-4o") and "fallback" not in reply
+    assert reply.startswith("Cornell AI Gateway (openai.gpt-4o)\n") and "fallback" not in reply
     assert draft.interests == ["human-centered design"] and draft.blocked[0].days == [4]
     evidence = intake.explain(snap.courses[0], draft, "cornell")
-    assert evidence.startswith("Cornell AI Gateway") and snap.courses[0].evidence[0].source in evidence
+    assert evidence.startswith("Evidence selected by Cornell AI Gateway") and snap.courses[0].evidence[0].source in evidence
     assert "privacy" in intake.interpret("Official transcript: GPA", draft, None, "cornell", snap)[2]
     assert len(seen) == 2
 

@@ -40,7 +40,7 @@ WEIGHTS = {
 }
 MODEL = "gpt-4.1-mini"
 HOSTED_LABELS = {
-    "cornell": f"Cornell AI Gateway · {COURSE_MODEL}",
+    "cornell": f"Cornell AI Gateway ({COURSE_MODEL})",
     "live": f"OpenAI {MODEL}",
     "openai": f"OpenAI {MODEL}",
     "hosted": f"OpenAI {MODEL}",
@@ -414,7 +414,7 @@ def interpret(
             )
         try:
             draft, question, response = _hosted(message, extract_background(message, profile), pending, snapshot, model_mode, personal_key)
-            return draft, question, f"{HOSTED_LABELS[model_mode]} · {response}"
+            return draft, question, f"{HOSTED_LABELS[model_mode]}\n{response}"
         except (OpenAIError, ValueError, KeyError, IndexError) as exc:
             raise ProviderUnavailable(model_mode, exc) from None
     label = "Local demo parser"
@@ -424,9 +424,9 @@ def interpret(
         return (
             profile,
             pending,
-            f"{label} · Check your credit bounds, days and weights. Your draft was preserved.",
+            f"{label}\nCheck your credit bounds, days and weights. Your draft was preserved.",
         )
-    return draft, question, f"{label} · {response}"
+    return draft, question, f"{label}\n{response}"
 
 
 class _EvidenceChoice(_Schema):
@@ -457,7 +457,7 @@ def explain(course: Course, profile: Profile, model_mode: str, personal_key: str
             selected = list(dict.fromkeys(choice.evidence_indices))
             if any(i not in available for i in selected):
                 raise ValueError("Invalid evidence index.")
-            available, label = selected, f"{HOSTED_LABELS[model_mode]} · evidence selection"
+            available, label = selected, f"Evidence selected by {HOSTED_LABELS[model_mode]}"
         except (OpenAIError, ValueError, KeyError, IndexError) as exc:
             raise ProviderUnavailable(model_mode, exc) from None
     matched = [
@@ -470,7 +470,7 @@ def explain(course: Course, profile: Profile, model_mode: str, personal_key: str
         pieces.append("Matches confirmed topics: " + ", ".join(matched) + ".")
     for i in available:
         e = facts[i]
-        pieces.append(f"{e.label}: {e.text[:350]} · {e.source}")
+        pieces.append(f"{e.label}: {e.text[:350]}\n{e.source}")
     if not available:
         pieces.append("No attributed supporting evidence available.")
     return "\n".join(pieces)

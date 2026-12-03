@@ -17,8 +17,8 @@ GRAD_SCHOOL = "https://catalog.cornell.edu/graduate-school/"
 CS_MS = "https://www.cs.cornell.edu/master-science-computer-science/academic-planning"
 REVIEWED = "2026-12-02"
 DIRECTORY_SOURCE = {"title": "Cornell Fields of Study", "url": DIRECTORY}
-REG_SOURCE = {"title": "Cornell · Course Enrollment and Credits", "url": ENROLLMENT}
-GRAD_SOURCE = {"title": "Cornell Graduate School · Research Degrees", "url": GRAD_SCHOOL}
+REG_SOURCE = {"title": "Cornell course enrollment and credits", "url": ENROLLMENT}
+GRAD_SOURCE = {"title": "Research degrees at Cornell Graduate School", "url": GRAD_SCHOOL}
 
 # Reviewed program links also work on a first run without access to the directory.
 _KNOWN = (
@@ -276,10 +276,10 @@ def _college(message):
 def _label(row):
     title, slug, college, _ = row
     if slug in {"computer-science-cscn-meng", "electrical-computer-engineering-meng"}:
-        return title.split(" (")[0] + " M.Eng. · Ithaca"
+        return title.split(" (")[0] + " M.Eng., Ithaca"
     if slug in {"computer-science-nysc-meng", "electrical-computer-engineering-nyee-meng"}:
-        return title.split(" (")[0] + " M.Eng. · Cornell Tech (NYC)"
-    return f"{title} · {college}" if college else title
+        return title.split(" (")[0] + " M.Eng., Cornell Tech (NYC)"
+    return f"{title}, {college}" if college else title
 
 
 def _named_unknown(text):
@@ -394,12 +394,12 @@ def lookup_requirements(message, profile, language="en"):
             status = "verified"
             lines.append(_text(tracked[slug], language))
             if slug == "electrical-computer-engineering-meng":
-                sources.append({"title": "Cornell Engineering · Ithaca M.Eng. Requirements",
+                sources.append({"title": "Ithaca M.Eng. requirements at Cornell Engineering",
                                 "url": "https://catalog.cornell.edu/engineering/"})
             if slug == "computer-science-ms":
-                sources.append({"title": "Cornell Bowers · Master of Science in Computer Science", "url": CS_MS})
+                sources.append({"title": "Computer Science M.S. at Cornell Bowers", "url": CS_MS})
             if slug == "computer-science-nysc-meng":
-                sources.append({"title": "Cornell Tech · Student & Academic Affairs",
+                sources.append({"title": "Cornell Tech Student & Academic Affairs",
                                 "url": "https://admissions.tech.cornell.edu/admitted/student-academic-affairs/"})
         else:
             numbers, fetched, page_origin = _official_data(url, _program_numbers)

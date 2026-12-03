@@ -50,9 +50,10 @@ def test_board_has_matching_edit_and_inspection_targets():
     assert 'draggable="true"' in html
     assert 'data-action="preview" data-id="DEMO 315"' in html
     assert 'data-action="detail" data-id="DEMO 315"' in html
-    assert "时间冲突 · DEMO 210" in html
+    assert "与 DEMO 210 时间冲突" in html
+    assert "·" not in html
     assert html.count('class="slot ') == 6
-    assert "12 学分 · 3 门" in html
+    assert "12 学分" in html and "3 门" in html
     assert "11:00–11:50" in html
     assert "周五" in html
 
@@ -84,7 +85,7 @@ def test_explicit_async_credit_appears_without_inventing_meeting():
     pkg = course["packages"][0]
     pkg.update(timing="async", meetings=[])
     html = board_markup(view, course["id"])
-    assert "Asynchronous · No fixed time" in html
+    assert "No fixed meeting time" in html
     assert html.count('class="slot ') == 4
 
 
@@ -109,7 +110,7 @@ def test_board_localizes_all_controls_but_retains_roster_evidence():
             assert translated and fields(key) == fields(translated), (locale, key)
         html = board_markup(view, course["id"], locale=locale)
         assert f'lang="{locale}"' in html and weekdays(locale)[4] in html
-        for key in ("Alternative courses", "Weekly timetable", "Course details", "Change unavailable."):
+        for key in ("Alternative courses", "Weekly timetable", "Course details"):
             assert messages[key] in html
         assert localize_reason(alt["reason"], locale) in html
         assert "Cornell source &lt;original&gt;" in html and "Professor Díaz" in html
@@ -154,8 +155,8 @@ def test_streamlit_intake_screen_boots_and_renders_chat(monkeypatch):
                      if call.args[1].endswith("/sessions"))
     assert requested == {"source_mode": "live", "model_mode": "cornell", "term": "SP27", "subjects": []}
     assert at.title[0].value == "CourseCompass"
-    assert at.chat_input[0].placeholder == "Describe your preferences or request a change"
-    assert any(b.label == "Confirm and generate timetable" for b in at.button)
+    assert "ECE undergraduate" in at.chat_input[0].placeholder
+    assert any(b.label == "Generate timetable" for b in at.button)
 
 
 def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
@@ -196,7 +197,7 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
     minimum.set_value(12.0).run()
     at.chat_input[0].set_value("我想保留 DEMO 101，最多修 12 学分。").run()
     assert at.session_state["view"]["draft"]["pins"] == ["DEMO 101"]
-    next(b for b in at.button if b.label == "确认需求并生成课表").click().run()
+    next(b for b in at.button if b.label == "生成课表").click().run()
     assert not at.exception
     view = at.session_state["view"]
     assert view["schedule"]["credits"] == "12"
@@ -214,9 +215,13 @@ def test_live_planner_chat_generation_and_manual_replacement(monkeypatch):
     at.button(key="confirm_profile").click().run()
     assert not at.exception and at.button(key="back_to_conversation")
     assert at.session_state["view"]["profile"]["major"] == "Information Science"
+    current_schedule = at.session_state["view"]["schedule"]
     for label in ("预览指定调整", "取消调整", "预览指定调整", "确认调整"):
         next(b for b in at.button if b.label == label).click().run(timeout=10)
         assert not at.exception
+        assert bool(at.get("dialog")) == (label == "预览指定调整")
+        if label != "确认调整":
+            assert at.session_state["view"]["schedule"] == current_schedule
     assert {p["course_id"] for p in at.session_state["view"]["schedule"]["picks"]} == {
         "DEMO 101",
         "DEMO 315",
@@ -336,7 +341,7 @@ def test_connected_first_visit_and_language_switch_preserve_the_plan(monkeypatch
     for lang in app.LANGUAGES:
         screen.selectbox(key="language").set_value(lang).run()
         assert not screen.exception
-        assert screen.chat_input[0].placeholder == app.tr(lang, "输入选课需求或修改意见")
+        assert screen.chat_input[0].placeholder == app.tr(lang, "例如：我是 ECE 本科生，想修 12–15 学分，周五留空。")
         assert screen.number_input(key="profile_classroom_0_lo").value == 13.0
         assert screen.session_state["view"]["session_id"] == "classroom"
         assert screen.radio(key="model_picker").value == "cornell"
@@ -401,7 +406,7 @@ def test_fallback_exposes_actual_http_status_without_formatting_it_as_success():
         "cornell",
     )
     assert text == "Keep Tuesday free."
-    assert "HTTP 429" in note and "Offline rules" in note
+    assert "HTTP 429" in note and "local rules" in note
 
 
 def start_ece_planner(monkeypatch, roster):

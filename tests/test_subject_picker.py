@@ -57,7 +57,7 @@ def test_immediate_subject_and_term_changes_preserve_session_and_history(monkeyp
     screen.run()
     assert screen.selectbox(key="term_choice").options == ["Spring 2027 (SP27)", "Fall 2026 (FA26)"]
     picker = screen.multiselect[0]
-    assert picker.options == ["CHEM · Chemistry", "CS · Computer Science"]
+    assert picker.options == ["Chemistry (CHEM)", "Computer Science (CS)"]
     assert picker.value == ["CHEM"] and picker.proto.max_selections == 4
     picker.select("CS").run()
     assert not screen.exception
@@ -68,7 +68,7 @@ def test_immediate_subject_and_term_changes_preserve_session_and_history(monkeyp
     assert screen.query_params["subject"] == ["CHEM", "CS"]
     screen.selectbox(key="term_choice").set_value("SP27").run()
     assert not screen.exception
-    assert "CHEM · Chemistry" not in screen.multiselect[0].options
+    assert "Chemistry (CHEM)" not in screen.multiselect[0].options
     assert screen.multiselect[0].value == ["CS"]
     assert screen.session_state["view"]["session_id"] == "existing"
     assert screen.session_state["history"] == [("user", "I like chemistry.")]
@@ -108,7 +108,7 @@ def test_missing_directory_keeps_verified_scope_and_empty_draft(monkeypatch):
     screen.button(key="retry_subject_directory").click().run()
     assert not screen.exception
     assert screen.multiselect[0].key != partial_key
-    assert screen.multiselect[0].options[screen.multiselect[0].indices[0]] == "CHEM · Chemistry"
+    assert screen.multiselect[0].options[screen.multiselect[0].indices[0]] == "Chemistry (CHEM)"
     screen.multiselect[0].set_value([]).run()
     assert screen.multiselect[0].value == []
     assert screen.session_state["active_subjects"] == [] and "subject" not in screen.query_params

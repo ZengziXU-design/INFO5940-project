@@ -62,7 +62,7 @@ def test_session_and_both_remote_model_operations(monkeypatch, helper):
     catalog = load_demo()
     draft, _, note = intake.interpret("12-15 credits, Friday must be free", Profile(), None, "cornell", catalog)
     assert note.startswith("Cornell AI Gateway") and draft.blocked[0].days == [4]
-    assert intake.explain(catalog.courses[0], draft, "cornell").startswith("Cornell AI Gateway")
+    assert intake.explain(catalog.courses[0], draft, "cornell").startswith("Evidence selected by Cornell AI Gateway")
     assert requested == ["preferences", "evidence"]
 
 
