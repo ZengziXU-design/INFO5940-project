@@ -274,7 +274,7 @@ def test_unavailable_roster_retries_real_courses_without_offering_demo(monkeypat
     assert not at.exception
     assert starts == [("live", "cornell")]
     assert not any("demo" in b.label.lower() for b in at.button)
-    next(b for b in at.button if b.label == app.tr("en", "重新载入 Cornell 课程")).click().run()
+    next(b for b in at.button if b.label == "Retry Cornell roster").click().run()
     assert not at.exception
     assert starts == [("live", "cornell"), ("live", "cornell")]
 
@@ -361,12 +361,12 @@ def test_connected_first_visit_and_language_switch_preserve_the_plan(monkeypatch
     for lang in app.LANGUAGES:
         screen.selectbox(key="language").set_value(lang).run()
         assert not screen.exception
-        example = app.tr(lang, "我是 ECE 本科生，想修 12–15 学分，周五留空。")
-        placeholder = app.tr(lang, "例如：{example}", example=example)
+        example = app.tr(lang, "I’m an ECE undergraduate. I’d like 12–15 credits and Fridays free.")
+        placeholder = app.tr(lang, "e.g. {example}", example=example)
         assert screen.chat_input[0].placeholder == placeholder
         shortcut, = screen.get("bidi_component")
         assert json.loads(shortcut.proto.json) == {
-            "suggestion": example, "placeholder": placeholder, "label": app.tr(lang, "填入示例")
+            "suggestion": example, "placeholder": placeholder, "label": app.tr(lang, "to fill example")
         }
         assert screen.number_input(key="profile_classroom_0_lo").value == 13.0
         assert screen.session_state["view"]["session_id"] == "classroom"

@@ -9,6 +9,8 @@ import httpx
 
 from coursecompass.agent import academic
 from coursecompass.data import store
+from coursecompass.i18n import program_language as grammar
+from coursecompass.i18n.program_messages import text as _text
 
 DIRECTORY = "https://www.cornell.edu/academics/fields.cfm"
 CATALOG = "https://catalog.cornell.edu/programs/"
@@ -35,123 +37,22 @@ _KNOWN = (
     ("Information Science (ISCI-MPS)", "information-science-isci-mps", "Graduate School", "masters"),
     ("Information Science (PhD)", "information-science-phd", "Graduate School", "doctoral"),
 )
-# An entry belongs to a particular campus and track. These reviewed statements are
-# deliberately separate from the student's own planning bounds.
-_MESSAGES = {
-    "ask_major": (
-        "Which major and degree should I look up? For example, reply “Computer Science, B.A.” or “CS M.Eng., Ithaca”.",
-        "你想查哪个专业、哪种学位？可以回复“计算机科学 B.A.”或“CS M.Eng.，Ithaca”。",
-        "¿Qué especialidad y título quieres consultar? Por ejemplo, «Computer Science, B.A.» o «CS M.Eng., Ithaca».",
-    ),
-    "choose": (
-        "Which program do you mean? Reply with the degree, college or campus shown below.",
-        "你指的是哪个项目？请回复下列选项中的学位、学院或校区。",
-        "¿A qué programa te refieres? Responde con el título, la facultad o el campus que aparece abajo.",
-    ),
-    "undergrad": (
-        "Cornell generally expects full-time undergraduates to enroll in at least 12 college-approved academic credits per semester. Your college can approve exceptions.",
-        "Cornell 通常要求全日制本科生每学期注册至少 12 个本学院认可的学术学分。例外由所在学院批准。",
-        "Cornell espera que los estudiantes de grado a tiempo completo se inscriban en al menos 12 créditos académicos aprobados por su facultad por semestre. La facultad puede autorizar excepciones.",
-    ),
-    "research": (
-        "For full-time research degrees, Cornell generally uses 12 enrollment credits in fall and spring and 6 in summer. Research registration can count; 12 is not a minimum of 12 taught-course credits.",
-        "Cornell 的研究型学位通常以秋、春各 12 个注册学分及夏季 6 个注册学分认定全日制。研究注册可计入，因此不能把 12 当成每学期必须修的授课学分。",
-        "En titulaciones de investigación, Cornell suele considerar tiempo completo 12 créditos de inscripción en otoño y primavera y 6 en verano. Pueden incluir investigación; los 12 no son exclusivamente de clases.",
-    ),
-    "ithaca": (
-        "Ithaca CS M.Eng. lists 12–20 credit-bearing hours per semester for the standard full-time program and at least 30 credits for the degree. The catalog identifies exceptions for certain enrollment pathways.",
-        "Ithaca 校区 CS M.Eng. 的标准全日制项目每学期修 12–20 学分，整个学位至少 30 学分。个别注册路径有例外，详见项目目录。",
-        "El M.Eng. en CS de Ithaca establece 12–20 créditos por semestre en la modalidad ordinaria a tiempo completo y al menos 30 para el título. El catálogo contempla excepciones en algunas modalidades.",
-    ),
-    "tech": (
-        "Cornell Tech's full-time CS M.Eng. requires at least 12 enrollment credits each semester and 30 credits for the degree. Cornell Tech recommends an average of 15 per semester in the full-time track.",
-        "Cornell Tech 校区全日制 CS M.Eng. 每学期至少注册 12 学分，整个学位至少 30 学分。该校区建议全日制学生平均每学期修 15 学分。",
-        "El CS M.Eng. de Cornell Tech a tiempo completo requiere al menos 12 créditos por semestre y 30 para el título. El campus aconseja una media de 15 por semestre.",
-    ),
-    "ms_cs": (
-        "The Ithaca CS M.S. requires 34 degree credits, including 6–12 thesis research credits. The department does not divide this total into a required number of lecture credits per semester.",
-        "Ithaca 的计算机科学 M.S. 整个学位要求 34 学分，其中 6–12 学分用于论文研究。系里的要求没有把学位总数拆成每学期固定的授课学分。",
-        "El M.S. en CS de Ithaca requiere 34 créditos para el título, incluidos 6–12 de investigación de tesis. El departamento no distribuye ese total en una cuota semestral de clases.",
-    ),
-    "info_mps": (
-        "The Ithaca Information Science MPS lists at least 30 course credits on the two-semester track or 39 on the three-semester track, with a maximum of 19 each semester. The catalog does not give a track-specific semester minimum here.",
-        "Ithaca 的 Information Science MPS 两学期路径至少修 30 个课程学分，三学期路径至少修 39 个，每学期最多 19 个。此处未列这两条路径每学期必须修的最低学分。",
-        "El MPS en Information Science de Ithaca exige al menos 30 créditos de cursos en la vía de dos semestres o 39 en la de tres, con un máximo de 19 por semestre. La ficha no especifica un mínimo semestral por vía.",
-    ),
-    "ece_ithaca": (
-        "The regular Ithaca ECE M.Eng. follows Engineering’s full-time load of 12–20 credits per semester, subject to published pathway exceptions. The two-semester program requires 30 degree credits; the optional third-semester extension requires 36 in total.",
-        "Ithaca 的全日制 ECE M.Eng. 一般每学期修 12–20 学分，特定注册路径有例外。标准两学期项目共需 30 学分，选择延期至三学期则共需 36 学分。",
-        "El ECE M.Eng. ordinario de Ithaca sigue la carga de 12–20 créditos semestrales a tiempo completo, con excepciones según la modalidad. Exige 30 créditos en dos semestres o 36 si se prolonga a tres.",
-    ),
-    "ece_tech": (
-        "Cornell Tech lists a 12-credit minimum each semester for full-time ECE M.Eng. students. Exceeding 18 credits requires approval. The recommended average of 15 is a planning guide.",
-        "Cornell Tech 的全日制 ECE M.Eng. 每学期至少注册 12 学分，超过 18 学分需获批准。每学期平均 15 学分是项目建议的进度。",
-        "El ECE M.Eng. de Cornell Tech fija un mínimo de 12 créditos por semestre a tiempo completo. Superar 18 requiere autorización. Una media de 15 es una recomendación.",
-    ),
-    "term_min": (
-        "The program lists a minimum load of {amount} credits per semester.",
-        "项目页明确列出每学期的最低修读学分为 {amount}。",
-        "El programa especifica una carga mínima de {amount} créditos por semestre.",
-    ),
-    "term_max": (
-        "The program lists a maximum load of {amount} credits per semester.",
-        "项目页明确列出每学期的最高修读学分为 {amount}。",
-        "El programa especifica una carga máxima de {amount} créditos por semestre.",
-    ),
-    "degree_min": (
-        "The program page lists {total} as the minimum credits for the entire degree. Individual tracks may require more.",
-        "项目页列出的整个学位最低学分是 {total}，具体路径可能要求更多。",
-        "La ficha publica {total} como mínimo para todo el título. Algunas vías pueden exigir más.",
-    ),
-    "no_term": (
-        "I couldn't verify a semester course-credit rule specific to this program. Open its curriculum or ask the program advisor before using a number in your plan.",
-        "我未能核实这个项目特有的每学期授课学分要求。可打开项目课程要求，或向项目顾问确认后再设置排课学分。",
-        "No pude verificar una carga semestral de clases específica del programa. Revisa el plan de estudios o consulta a su asesor antes de fijar tu meta.",
-    ),
-    "unmatched": (
-        "I couldn't match the requested program and degree in the Cornell index available to me. Check its official name in Fields of Study and enter the major and degree together.",
-        "我在当前可用的 Cornell 目录里没有匹配到该专业和学位。请在官方专业目录核对名称，再输入专业和学位全称。",
-        "No encontré una coincidencia para ese programa y título en el índice disponible. Revisa su nombre en Fields of Study e indica la especialidad y el título completos.",
-    ),
-    "older": (
-        "These sources describe current published policy. For a past term or a different entering cohort, check the archived catalog for that academic year.",
-        "这些来源说明目前公开的规定。若查历史学期或不同入学年级，请核对对应年度的历史目录。",
-        "Las fuentes describen normas publicadas actualmente. Para otro curso o cohorte, consulta el catálogo archivado del año correspondiente.",
-    ),
-}
-
-
-def _text(key, lang, **values):
-    return _MESSAGES[key][{"zh": 1, "es": 2}.get(lang, 0)].format(**values)
 
 
 def asks_about_requirements(message):
-    credit = re.search(r"credits?|credit hours?|学分|學分|créditos?", message, re.IGNORECASE)
-    inquiry = re.search(
-        r"how many|how much|what (?:is|are) (?:the |my )?(?:minimum|maximum|credit|course load)|look up|official|minimum required|"
-        r"(?:degree|program|college) require|according to|do i (?:need|have) to|degree requirements?|credit requirements?|"
-        r"(?:项目|专业|学位|学院).{0,35}(?:需要|要求|规定).{0,12}学分(?:吗|么|[?？])|"
-        r"多少|学分(?:要求|规定)|要求的学分|查(?:一下|询)?|需要几|至少几|cuánt[oa]s?|requisitos?|consulta",
-        message, re.IGNORECASE,
-    )
-    return bool(credit and inquiry or re.search(
-        r"graduation requirements|degree requirements|program requirements|毕业要求|学位要求|项目要求|requisitos de graduación",
-        message, re.IGNORECASE,
-    ))
+    credit = re.search(grammar.CREDIT_WORD, message, re.IGNORECASE)
+    inquiry = re.search(grammar.CREDIT_INQUIRY, message, re.IGNORECASE)
+    return bool(credit and inquiry or re.search(grammar.DEGREE_REQUIREMENTS, message, re.IGNORECASE))
 
 
 def is_lookup_followup(message):
-    stripped = message.strip().strip(".。!！").casefold()
-    if len(stripped) > 110 or re.search(
-        r"学分|credits?|curso|课程|classes|schedule|周五|friday|推荐|想选|加上|排除|"
-        r"\b(?:add|remove|show|suggest|recommend|prefer|take|schedule|avoid|drop)\b", stripped
-    ):
+    stripped = message.strip().strip(grammar.SENTENCE_ENDINGS).casefold()
+    if len(stripped) > 110 or re.search(grammar.PLANNING_INTENT, stripped):
         return False
     level, _ = academic.mentioned_degree(stripped)
     if level or academic.mentioned_major(stripped):
         return True
-    return bool(re.fullmatch(r"(?:the |in |at |在)?(?:ithaca(?: campus)?|伊萨卡|伊萨卡校区|cornell tech|nyc|纽约(?:校区)?|"
-                             r"a&s|arts (?:and|&) sciences|文理学院|cals|(?:college of )?engineering|工学院|工程学院)", stripped))
+    return bool(re.fullmatch(grammar.CAMPUS_OR_COLLEGE, stripped))
 
 
 def _clean(html):
@@ -263,11 +164,7 @@ def _in_message(value, message):
 
 
 def _college(message):
-    for token, pattern in (
-        ("arts and sciences", r"arts\s*(?:&|and)\s*sciences|\ba\s*&\s*s\b|文理学院"),
-        ("agriculture and life sciences", r"agriculture and life sciences|\bcals\b|农业与生命科学学院"),
-        ("engineering", r"college of engineering|engineering college|^engineering$|工学院|工程学院"),
-    ):
+    for token, pattern in grammar.COLLEGES:
         if re.search(pattern, message, re.IGNORECASE):
             return token
     return None
@@ -284,17 +181,11 @@ def _label(row):
 
 def _named_unknown(text):
     # A specific field outside the directory cannot borrow the student's saved program.
-    patterns = (
-        r"(?:degree (?:in|for)|program (?:in|for)|masters?['’]?s? in|doctorate in)\s+([A-Za-z][A-Za-z &-]{2,64})",
-        r"(?:for|about|of)\s+(?:a |the )?([A-Za-z][A-Za-z &-]{2,55}?)\s+(?:program|master['’]?s?|m\.?eng|ph\.?d|m\.?s|b\.?a|b\.?s)\b",
-        r"(?:想查|查一下|查询|请查|想知道|请问|了解)(?:一下)?(?:康奈尔(?:大学)?的?)?([\u4e00-\u9fff]{2,18}?)(?:专业|硕士|本科|博士)",
-        r"^([\u4e00-\u9fff]{2,12}?)(?:专业|硕士|本科|博士)(?:项目|每学期|要求)",
-    )
-    for pattern in patterns:
+    for pattern in grammar.NAMED_PROGRAM:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             candidate = re.split(r"\b(?:requires?|credits?|at|program|degree|per|please)\b", match[1], flags=re.IGNORECASE)[0].strip()
-            if candidate.casefold() not in {"my", "my own", "this", "the", "our", "that", "我的", "这个", "我的这个", "我所学的"}:
+            if candidate.casefold() not in grammar.GENERIC_PROGRAM_NAMES:
                 return candidate or None
     return None
 
@@ -309,8 +200,7 @@ def _query_matches(message, profile, rows):
     names = sorted({row[0].rsplit(" (", 1)[0] for row in rows}, key=len, reverse=True)
     for turn in message.splitlines():
         # The question can be about a different program to the speaker's introduction.
-        parts = re.split(r"[;；。!?！？]|\.\s+(?=how |what |does |do |can |look |check |cuánt)|"
-                         r"[,，]\s*(?=(?:but |how |what |请|我想查|想查|想知道|请问|另外|cuánt))", turn, flags=re.IGNORECASE)
+        parts = re.split(grammar.QUESTION_CLAUSES, turn, flags=re.IGNORECASE)
         for clause in reversed(parts):
             if clause.strip() and (academic.mentioned_major(clause) or any(_in_message(n, clause) for n in names)):
                 if clause != turn and asks_about_requirements(clause):
@@ -327,9 +217,9 @@ def _query_matches(message, profile, rows):
                 college, campus = None, None
             level = new_level
         college = _college(turn) or college
-        if re.search(r"cornell tech|nyc|new york city|纽约", turn, re.IGNORECASE):
+        if re.search(grammar.TECH_CAMPUS, turn, re.IGNORECASE):
             campus = "tech"
-        elif re.search(r"ithaca|伊萨卡|伊萨佳", turn, re.IGNORECASE):
+        elif re.search(grammar.ITHACA_CAMPUS, turn, re.IGNORECASE):
             campus = "ithaca"
     if not major:
         return [], level, None

@@ -1,159 +1,159 @@
 # CourseCompass — Requirements Verification Questions
 
-**状态：10 项答复已记录。团队已确认输入文档并批准 Requirements Analysis。**
+**Status: All 10 responses are recorded. The team confirmed the input documents and approved Requirements Analysis.**
 
-本文件属于 AI-DLC 正式需求澄清，不是额外的会前讨论提纲。依据用户转述的讨论，F1–F8、可调整的六类偏好、最低学分/无时间冲突、未知先修时询问、无解解释，以及可点击课程表和侧栏详情已记录，不重复询问这些已给出的方向。
+These questions are the formal AI-DLC requirements clarification. The discussion relayed by the team representative already established F1–F8, adjustable weights for six preferences, a minimum credit load, conflict-free scheduling, clarification for uncertain prerequisites, explanations when no schedule is feasible, and a clickable timetable with details in a side panel.
 
-旧文档的一学期/三个院系限制已在输入草案中改为团队新提出的覆盖目标。尚未确认的含义由下面问题处理，不能当成已经实现的能力。所有建议都没有预选答案。
+The input drafts replaced the earlier limit of one term and three departments with the team's proposed coverage. The questions clarify what that target means for the first version. The recommendations were presented without preselected answers.
 
-请在每个 `[Answer]:` 后填写字母；选 X 时补充说明。也可在聊天中按 Q1=A 的格式回复，由 agent 原样记录并同步本文件。不能把本次回答视为后续阶段的预先批准。
+Enter a letter after each `[Answer]:` and explain any X choice. Answers may also be sent in chat as `Q1=A`. The agent records them as given and updates this file. Approvals for later stages are separate.
 
-## Question 1: 每周学习时间的含义
+## Question 1: Meaning of weekly study time
 
-“每周愿意投入多少小时”具体指什么？课程工作量没有可靠证据时会显示未知/估计，不伪造精确小时数。
+What does “how many hours are you willing to spend each week” mean? When reliable workload evidence is unavailable, report the workload as unknown or label it as an estimate. Report exact hours only when supported by evidence.
 
-A) 仅课外学习时间，不含课堂时间。
+A) Study time outside class.
 
-B) 总投入时间，包含上课和课外学习。
+B) Total time spent in class and studying outside class.
 
-X) 其他（请在 [Answer]: 后说明）。
+X) Other. Explain after `[Answer]:`.
 
-说明/建议（非已确认决定）：A 更便于将课堂日程与课外工作量分开；这只是建议。
-
-[Answer]: A
-
-## Question 2: 所有学期的规划含义
-
-已保留所有可获取的已发布 Cornell 学期及所有院系作为覆盖目标。一次推荐的时间跨度是哪一种？
-
-A) 用户选择任意一个有数据的目标学期，本次只排这一学期；历史学期作为参考。
-
-B) 首版就要同时制定多个学期的课程计划和跨学期先修安排。
-
-X) 其他（请在 [Answer]: 后说明）。
-
-说明/建议（非已确认决定）：A 控制排课复杂度，也不限制用户选择哪个可用学期；B 会显著增加首版工作量。
+Recommendation at the time: A makes it easier to track class meetings and out-of-class workload separately.
 
 [Answer]: A
 
-## Question 3: 成绩单输入的首版范围
+## Question 2: Planning across published terms
 
-已修课程清单需要支持。成绩单文件输入采用哪种首版方案？
+The coverage goal includes all available published Cornell terms and subjects. How many terms should one recommendation cover?
 
-A) 手动填写 + 可选的本地文字型 PDF 成绩单导入，提取后由用户确认；暂不做扫描件 OCR。
+A) Plan one selected term with available data. Use earlier terms for reference.
 
-B) 首版只支持手动填写/粘贴已修课程，成绩单文件导入延后。
+B) Support multi-term plans and prerequisites across terms in the first release.
 
-X) 其他（请在 [Answer]: 后说明）。
+X) Other. Explain after `[Answer]:`.
 
-说明/建议（非已确认决定）：两种方案都不要求 Cornell 登录；原始成绩单不进入 Git、审计日志或模型请求。A 更接近提出的文件输入想法，B 工作量较小。
+Recommendation at the time: A limits scheduling complexity and lets the student choose any available term. B would substantially increase the effort for the first release.
+
+[Answer]: A
+
+## Question 3: Transcript input in the first release
+
+The product needs to accept a list of completed courses. What should the first release support for transcript files?
+
+A) Manual entry and optional local import of text-based PDF transcripts, followed by user confirmation of the extracted courses. Defer OCR for scanned pages.
+
+B) Manual entry or pasting a list of completed courses. Defer transcript file import.
+
+X) Other. Explain after `[Answer]:`.
+
+Recommendation at the time: Both options work without a Cornell login and keep original transcripts out of Git, audit logs and model requests. A addresses the request for a file upload. B takes less implementation work.
 
 [Answer]: A
 
 The purpose is to identify completed courses. Extract course identifiers locally and ask the user to confirm them.
 
-## Question 4: 历史用户数据的含义
+## Question 4: Meaning of historical user data
 
-历史数据用来调整默认偏好时，首版使用哪一种？
+Which historical data should the first release use to adjust default preferences?
 
-A) 只使用本人在本地确认保存的偏好/选择；新用户使用可编辑默认权重，不需要其他用户数据。
+A) Use only the student's own preferences or selections when they explicitly save them locally. New students receive editable default weights.
 
-B) 需要收集并使用多位用户的历史行为，首版加入对应的数据与隐私设计。
+B) Collect and use behavior from multiple students. Design the associated data handling and privacy controls for the first release.
 
-X) 其他（请在 [Answer]: 后说明）。
+X) Other. Explain after `[Answer]:`.
 
-说明/建议（非已确认决定）：建议 A；目前不存在已验证的多用户历史数据集。
-
-[Answer]: A
-
-## Question 5: 技术和模型提案
-
-现有方案：Python 3.12 写程序，Streamlit 做网页，FastAPI 连接后台，OR-Tools 排课，SQLite 本地存储，OpenAI API 的 gpt-4.1-mini 理解需求与解释。是否采用这份基线？
-
-A) 接受这份计划方案，API 预算/负责人在 Construction 首次付费调用前确认；本次不要求接通模型。
-
-B) 暂不接受，请先由 agent 说明一个更简单的替代方案及取舍，再让团队决定。
-
-X) 其他（请在 [Answer]: 后说明）。
-
-说明/建议（非已确认决定）：A 可沿用已写好的技术文档。它只确认计划，既不证明 API 已可用，也不授权付费调用；不要在回答中贴 API key。
+Recommendation at the time: A. A verified dataset of behavior across users is unavailable.
 
 [Answer]: A
 
-## Question 6: 评价数据的首版接入方式
+## Question 5: Proposed stack and model
 
-RMP/Reddit 的评价先以什么方式进入产品？都必须有来源，缺失时显示暂无，不能用科研方向代替教学评价。
+The proposal uses Python 3.12, Streamlit for the interface, FastAPI for the service, OR-Tools for scheduling, SQLite for local storage, and the OpenAI API's `gpt-4.1-mini` for requirements extraction and explanations. Should this be the baseline?
 
-A) 首版先支持有出处的人工整理/用户提供的评价片段或链接；不把自动抓取作为必需条件。
+A) Adopt the proposal. Confirm the API budget and responsible team member during Construction before the first paid request. Connecting the model can wait.
 
-B) 首版必须实现自动检索/获取评价；需要先验证可用方式，访问失败时明确降级或标缺失。
+B) Ask the agent to propose a simpler alternative and explain its tradeoffs before the team decides.
 
-X) 其他（请在 [Answer]: 后说明）。
+X) Other. Explain after `[Answer]:`.
 
-说明/建议（非已确认决定）：建议 A，来源目标不变，但减少外部接入对演示的影响。
+Recommendation at the time: A retains the existing technical documents. This decision covers the plan. API availability and paid use require separate checks. Keep API keys out of responses.
+
+[Answer]: A
+
+## Question 6: Review sources in the first release
+
+How should the product use Rate My Professors and Reddit reviews? Cite the source for each item and label missing reviews as unavailable. Present faculty research separately from teaching reviews.
+
+A) Support sourced, curated or user-provided excerpts and links. Automated collection is optional.
+
+B) Require automatic review lookup or retrieval in the first release. Verify a usable method and provide a clear fallback or missing-data label when access fails.
+
+X) Other. Explain after `[Answer]:`.
+
+Recommendation at the time: A keeps the proposed sources and reduces the demo's dependence on external integrations.
 
 [Answer]: A
 
 Use permitted curated or user-supplied material and source links. Users may open public source links in their browser. Automated collection is outside the committed MVP scope.
 
-## Question 7: 共同会议的频率
+## Question 7: Team meeting frequency
 
-已记录大家共同操作、共同审阅，在课程期间及课前后线下交流。为了把 README 合作计划写具体，采用哪个频率？
+The team shares operation and review, and meets in person during, before and after class. What schedule should the collaboration plan in the README record?
 
-A) 每周两次、每次约 60 分钟，另有课前后短交流。
+A) Two meetings a week, about 60 minutes each, plus short conversations before and after class.
 
-B) 每周一次、每次约 60 分钟，另有课前后短交流。
+B) One meeting a week, about 60 minutes, plus short conversations before and after class.
 
-X) 其他（请在 [Answer]: 后说明）。
+X) Other. Explain after `[Answer]:`.
 
-说明/建议（非已确认决定）：A 与最初草案相同，但此前尚未获明确确认；其他安排可选 X。同一时段一人操作、大家共用一个工作流，操作者可轮换。
+Recommendation at the time: A matches the original draft and was still awaiting confirmation. The team can choose X for a different schedule. One person operates the agent at a time within a shared workflow. The operator may rotate.
 
 [Answer]: A
 
-## Question 8: Security Baseline 扩展
+## Question 8: Security Baseline extension
 
-是否启用 AI-DLC 的额外 Security Baseline 扩展？不启用该扩展也仍会执行技术文档里的基础密钥、输入验证与本地隐私要求。
+Should the team enable the additional AI-DLC Security Baseline extension? The key handling, input validation and local privacy requirements in the technical environment apply either way.
 
-A) 是，将全部适用 SECURITY 规则作为阻断约束。
+A) Enable all applicable SECURITY rules as blocking checks.
 
-B) 否，不启用此额外扩展，按本地原型的基础安全要求设计。
+B) Use the local prototype's baseline security requirements and leave the extra extension disabled.
 
-X) 其他（请在 [Answer]: 后说明）。
+X) Other. Explain after `[Answer]:`.
 
-说明/建议（非已确认决定）：建议 B，避免将生产级扩展整体引入课程原型；基础安全不会取消。
-
-[Answer]: B
-
-## Question 9: Resiliency Baseline 扩展
-
-是否启用额外可靠性设计扩展？它涉及故障隔离、恢复、可观测性和高可用等指导，不构成任何可靠性认证。
-
-A) 是，启用可靠性基线作为设计指导并评估适用项。
-
-B) 否，不启用额外可靠性基线；保留超时、错误处理和本地演示降级等基本要求。
-
-X) 其他（请在 [Answer]: 后说明）。
-
-说明/建议（非已确认决定）：建议 B；课程不要求云部署或生产高可用。
+Recommendation at the time: B keeps the course prototype focused on its existing security requirements.
 
 [Answer]: B
 
-## Question 10: Property-Based Testing 扩展
+## Question 9: Resiliency Baseline extension
 
-是否启用性质测试扩展？例如随机产生小课表，检查“不冲突、学分符合要求”等性质。这里决定后续测试设计，本次不运行应用测试。
+Should the team enable the extra resiliency design extension? It provides guidance on failure isolation, recovery, observability and high availability. The extension provides no certification.
 
-A) 完整启用全部适用 PBT 规则。
+A) Enable the baseline as design guidance and assess which items apply.
 
-B) 部分启用，只覆盖纯函数及序列化往返。
+B) Leave the extra baseline disabled. Retain timeouts, error handling and a local demo fallback.
 
-C) 不启用额外 PBT 扩展，仍保留场景测试及小实例穷举核对。
+X) Other. Explain after `[Answer]:`.
 
-X) 其他（请在 [Answer]: 后说明）。
-
-说明/建议（非已确认决定）：建议 B；适合时间冲突、权重处理等确定性逻辑。排课可行性仍必须独立检查。
+Recommendation at the time: B. The course accepts a local product without production high availability.
 
 [Answer]: B
 
-## 后续关口
+## Question 10: Property-Based Testing extension
 
-10 项选择已通过聊天收到并核对。团队已确认 Vision 和 Technical Environment，并批准[需求文档](requirements.md)。批准已写入审计记录，下一阶段为 User Stories。
+Should the team use the Property-Based Testing extension? One example is generating small timetables to check that meetings never overlap and credit totals meet the stated bounds. This choice will shape the later test design. Application testing follows during Construction.
+
+A) Enable all applicable property-based testing rules.
+
+B) Enable the extension partially for pure functions and serialization round trips.
+
+C) Leave the extra extension disabled. Retain scenario tests and exhaustive checks on small cases.
+
+X) Other. Explain after `[Answer]:`.
+
+Recommendation at the time: B suits deterministic logic such as conflict checks and weighting. Schedule feasibility still requires independent validation.
+
+[Answer]: B
+
+## Next review stage
+
+The team submitted all 10 choices in chat. The team confirmed the Vision and Technical Environment and approved the [requirements](requirements.md). The audit log records the approval. The next stage is User Stories.

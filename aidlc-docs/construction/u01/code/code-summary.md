@@ -15,7 +15,7 @@ One laptop runs the Streamlit timetable, FastAPI service, independent validation
 ### Executed during Code Generation on December 2
 
 - On the driver's Mac, the locked Python 3.12 environment passed **35 tests** and Ruff reported no issues. Tests cover modules, routes, properties and a Streamlit session.
-- A real Chrome browser sent “我想要12到15学分，保留 DEMO 101，希望周五没课。”, answered the clarification and generated 12 credits. It opened DEMO 315 details, previewed the edit by click, canceled and verified both original 210 meetings, then dragged 315 onto the week and confirmed. Both 315 meetings appeared, both 210 meetings disappeared, and both pinned 101 meetings remained.
+- The Chrome test sent a Chinese request for 12–15 credits, keeping DEMO 101 and leaving Fridays free. It answered the clarification and generated a 12-credit schedule. It opened DEMO 315 details, previewed the edit by click, canceled and verified both original 210 meetings, then dragged 315 onto the week and confirmed. Both 315 meetings appeared, both 210 meetings disappeared, and both pinned 101 meetings remained.
 - Actual localhost HTTP timings, one warm-up then five four-course runs, in milliseconds: recommendation 1.08, 1.18, 1.27, 1.13, 1.01; preview 0.78, 0.80, 0.78, 0.73, 0.73. These measure the local API on the synthetic term and exclude browser rendering, Cornell requests and model latency.
 - The running API retrieved 51 published semesters from Cornell. The historical FA24 INFO request returned 68 course records; INFO 1300 contained 15 lecture/discussion packages. The source was labeled Cornell and partial subject scope. This check used the mock conversational mode.
 - The first browser run exposed a repeated clarification after selecting the hard Friday option. The parser now retains a resolved weekday across clauses, and a regression test covers the exact classroom reply. The real browser walkthrough passed after the fix.
@@ -88,7 +88,7 @@ On the prepared Mac, the English entry point opened with empty requirements. Wit
 
 Version 0.8.1 explains a proven credit shortfall in the selected roster. It calculates the largest verified total below the student's minimum while keeping their other requirements. A search that hits its time or package limit cannot establish a maximum. The review panel shows published enrollment conditions for relevant courses or individual section combinations. An explicit confirmation applies to the selected course or combination. The solver checks documented campus conflicts again when recommending or swapping courses. A new term requires fresh section confirmations.
 
-For the reported Spring 2027 ECE plan, Monday unavailable and a 17–20 credit target, the corrected catalog yields a maximum of 9 credits with currently verified eligibility. One such week includes ECE 1410, ECE 4590 and ECE 6960. The importer now captures the Cornell Tech restriction on ECE 5765. The review list recognizes IC设计 as an interest in chip design and prioritizes VLSI and ASIC offerings with individually compatible meeting times. In a separate trial with SYSEN added, the planner returned a validated 19-credit Monday-free schedule. The stored student scope and credit target change only through the student's own choices.
+For the reported Spring 2027 ECE plan, Monday unavailable and a 17–20 credit target, the corrected catalog yields a maximum of 9 credits with currently verified eligibility. One such week includes ECE 1410, ECE 4590 and ECE 6960. The importer now captures the Cornell Tech restriction on ECE 5765. The review list recognizes a chip design interest stated in Chinese and prioritizes VLSI and ASIC offerings with individually compatible meeting times. In a separate trial with SYSEN added, the planner returned a validated 19-credit Monday-free schedule. The stored student scope and credit target change only through the student's own choices.
 
 ### Student-facing planner and timetable
 
@@ -105,3 +105,7 @@ Version 0.9.1 uses a Cornell archival campus image on the planning screen. The t
 Version 0.10.0 lets students set inclusive course-number bounds in chat or in the preferences panel. Either bound can be left open. A preferred range influences recommendations. A required range also applies during manual swaps.
 
 In a Chinese-language browser session using the Spring 2027 ECE roster and Cornell GPT-4o, a request for 3–4 credits and only courses numbered 5000 or higher produced ECE 5880 and ECE 6960 for a total of 4 credits. After returning to preferences and entering 1000–4998 manually, the planner generated ECE 1410 for 3 credits. Returning to the preferences panel retained the custom upper bound. All 332 automated tests and Ruff checks passed.
+
+### English defaults and language resources
+
+Version 0.10.1 uses English source strings for the interface, planning diagnostics, and Cornell key setup. The language selector loads translations for Simplified Chinese and Spanish. Language-specific input patterns remain available for interpreting student messages. Cornell roster text keeps its published wording. The classroom walkthrough uses English captions on all ten pages.

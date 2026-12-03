@@ -27,26 +27,26 @@ from coursecompass.ui.board import (
 from coursecompass.ui.board_i18n import localize_reason, weekdays
 from coursecompass.ui.completion import show_completion
 from coursecompass.ui.i18n import tr
-from coursecompass.ui.locales import LANGUAGES
+from coursecompass.ui.locales import FRIDAY_TERMS, LANGUAGES, LIST_INPUT_PATTERN, list_separator
 from coursecompass.ui.styles import APP_CSS
 
 API = os.environ.get("COURSECOMPASS_API_URL", "http://127.0.0.1:8000/api/v1").rstrip("/")
 WEIGHTS = {
-    "interest": "兴趣",
-    "relevance": "目标相关性",
-    "convenience": "时间便利",
-    "workload": "课外投入",
-    "difficulty": "难度",
-    "teaching": "教学质量",
+    "interest": "Interests",
+    "relevance": "Relevance to goals",
+    "convenience": "Time convenience",
+    "workload": "Workload",
+    "difficulty": "Difficulty",
+    "teaching": "Teaching quality",
 }
-MODEL_LABELS = {"cornell": "课程提供的 GPT-4o", "live": "自备 OpenAI 密钥"}
-FRIDAY = r"friday|周五|星期五|金曜|금요일|शुक्रवार|viernes"
+MODEL_LABELS = {"cornell": "Course-provided GPT-4o", "live": "Use my OpenAI key"}
+FRIDAY = re.compile("|".join(re.escape(term) for term in FRIDAY_TERMS), re.IGNORECASE)
 DEFAULT_TERM = "SP27"
-DEMO_EXAMPLE = "我想修 12 到 15 学分，保留 DEMO 101，希望周五没课。"
-DEGREE_LEVELS = {"undergraduate": "本科", "masters": "硕士", "doctoral": "博士"}
-CAMPUSES = {"Ithaca": "伊萨卡（Ithaca）", "Cornell Tech": "Cornell Tech（纽约市）"}
-ACADEMIC_FIELDS = {"major": "专业", "degree_level": "学位层次", "degree_program": "学位项目", "college": "学院", "campus": "校区"}
-SEASONS = {"FA": "秋季", "SP": "春季", "SU": "夏季", "WI": "冬季"}
+DEMO_EXAMPLE = "I'd like 12 to 15 credits. Keep DEMO 101. I'd like Fridays off."
+DEGREE_LEVELS = {"undergraduate": "Undergraduate", "masters": "Master’s", "doctoral": "Doctoral"}
+CAMPUSES = {"Ithaca": "Ithaca", "Cornell Tech": "Cornell Tech (New York City)"}
+ACADEMIC_FIELDS = {"major": "Major or field of study", "degree_level": "Degree level", "degree_program": "Degree program", "college": "College or school", "campus": "Campus"}
+SEASONS = {"FA": "Fall", "SP": "Spring", "SU": "Summer", "WI": "Winter"}
 
 
 def locale():
@@ -59,26 +59,26 @@ def t(message, **values):
 
 def term_name(term, *, show_code=True):
     if re.fullmatch(r"(FA|SP|SU|WI)\d{2}", term):
-        template = "{year} 年{season}（{term}）" if show_code else "{year} 年{season}"
+        template = "{season} {year} ({term})" if show_code else "{season} {year}"
         return t(template, season=t(SEASONS[term[:2]]), year="20" + term[2:], term=term)
-    return t("课堂示例") if term == "DEMO" else term
+    return t("Classroom demo") if term == "DEMO" else term
 
 
 PROVIDER_ERRORS = {
-    "AI_CONNECTION_REQUIRED": "这个请求需要连接 AI。你仍可填写专业和学位，或询问 Cornell 项目的学分要求。",
-    "SUBJECTS_REQUIRED": "请至少选择一个院系。",
-    "SUBJECT_LIMIT": "一次最多选择四个院系。请缩小范围后重试。",
-    "SUBJECT_DIRECTORY_UNAVAILABLE": "暂时无法核对此学期的院系，请稍后重试。",
-    "SUBJECT_UNKNOWN": "此学期未列出该院系，请选择其他院系。",
-    "COURSE_LEVEL_RANGE_INVALID": "请填写 1000 至 9999 的课程编号，且上限不能低于下限。",
-    "CREDIT_RANGE_REQUIRED": "请填写最低或最高学分，再生成课表。",
-    "OPENAI_KEY_REQUIRED": "请在模型设置中输入自己的 OpenAI API 密钥。",
-    "OPENAI_KEY_REJECTED": "OpenAI 未接受此密钥。请在模型设置中更换密钥。",
-    "OPENAI_QUOTA": "OpenAI 的额度或速率受限。请检查自己的账户额度，或稍后重试。",
-    "OPENAI_UNAVAILABLE": "OpenAI 暂时无法回应，请稍后重试。",
-    "CORNELL_KEY_REJECTED": "Cornell 未接受此课程密钥。请检查自己的课程连接。",
-    "CORNELL_QUOTA": "Cornell AI 的额度或速率受限，请稍后重试。",
-    "CORNELL_UNAVAILABLE": "Cornell AI 暂时无法回应，请检查自己的课程连接后重试。",
+    "AI_CONNECTION_REQUIRED": "Connect an AI provider for this request. You can still enter your major and degree or look up Cornell program credits.",
+    "SUBJECTS_REQUIRED": "Choose at least one subject.",
+    "SUBJECT_LIMIT": "Choose up to four departments and try again.",
+    "SUBJECT_DIRECTORY_UNAVAILABLE": "The department directory is unavailable for this term. Try again shortly.",
+    "SUBJECT_UNKNOWN": "This subject is unavailable this term. Choose another subject.",
+    "COURSE_LEVEL_RANGE_INVALID": "Enter course numbers from 1000 to 9999. The maximum must be at least the minimum.",
+    "CREDIT_RANGE_REQUIRED": "Enter a minimum or maximum credit load before generating a timetable.",
+    "OPENAI_KEY_REQUIRED": "Enter your OpenAI API key in AI settings.",
+    "OPENAI_KEY_REJECTED": "OpenAI did not accept this key. Replace it in AI settings.",
+    "OPENAI_QUOTA": "OpenAI reported a usage limit. Check your account quota or try again later.",
+    "OPENAI_UNAVAILABLE": "OpenAI is unavailable. Please try again later.",
+    "CORNELL_KEY_REJECTED": "Cornell did not accept the course key. Check your course connection.",
+    "CORNELL_QUOTA": "Cornell AI reported a usage limit. Try again later.",
+    "CORNELL_UNAVAILABLE": "Cornell AI is unavailable. Check your course connection and try again.",
 }
 
 
@@ -119,14 +119,14 @@ def describe_error(exc):
             if "X-CourseCompass-OpenAI-Key" not in exc.request.headers:
                 if isinstance(detail, str):
                     if detail.startswith("Cornell roster unavailable for the requested scope."):
-                        return t("暂时无法读取所选课程，请重试或更改学期。")
+                        return t("The selected courses could not be loaded. Retry or choose another term.")
                     return display_copy(detail)
                 if isinstance(detail, list):
-                    return "; ".join(str(e.get("msg", t("字段无效"))) for e in detail if isinstance(e, dict))
+                    return "; ".join(str(e.get("msg", t("Invalid field"))) for e in detail if isinstance(e, dict))
         except (ValueError, AttributeError):
             pass
-        return t("API 返回 HTTP {status}。", status=exc.response.status_code)
-    return t("本机规划服务没有响应，请重新启动 CourseCompass。")
+        return t("The planning service returned HTTP {status}.", status=exc.response.status_code)
+    return t("The planner is offline. Restart CourseCompass and try again.")
 
 
 def set_view(view):
@@ -218,19 +218,19 @@ def new_session(source, model, term, subjects, *, bookmark=True):
 
 
 def words(value, uppercase=False):
-    chunks = [entry.strip() for entry in re.split(r"[,，;；\n]+", value) if entry.strip()]
+    chunks = [entry.strip() for entry in re.split(LIST_INPUT_PATTERN, value) if entry.strip()]
     return list(dict.fromkeys(c.upper() if uppercase else c for c in chunks))
 
 
 CONNECTION_MESSAGES = {
-    "connected": "Cornell AI 已连接",
-    "key_configured": "Cornell 密钥已配置，发送消息时验证。",
-    "not_configured": "Cornell AI 未配置",
-    "tunnel_down": "GitHub 私有转发未连接。请打开课程 Codespace，启动助手后重试。",
-    "wrong_codespace": "转发连接到了另一个 Codespace。请重新连接课程 Codespace。",
-    "missing_cli": "缺少 GitHub CLI。请安装并登录后重试。",
-    "invalid_config": "本机 Codespace 名称无效，请检查配置。",
-    "service_down": "本机规划服务没有响应。",
+    "connected": "Cornell AI connected",
+    "key_configured": "Cornell key configured. Your first message checks access.",
+    "not_configured": "Cornell AI is not configured.",
+    "tunnel_down": "The GitHub connection is down. Open your course Codespace, start its helper and reconnect.",
+    "wrong_codespace": "Another Codespace is connected. Reconnect your course Codespace.",
+    "missing_cli": "GitHub CLI is missing. Install it and sign in, then retry.",
+    "invalid_config": "The configured Codespace name is invalid. Check your local settings.",
+    "service_down": "The local planner is not responding.",
 }
 
 
@@ -260,8 +260,8 @@ def connection_controls(view, status, masthead_indicator):
         masthead_indicator.html(f'<span class="cc-connection">{escape(copy)}</span>')
         return
     with st.container(horizontal=True, vertical_alignment="center"):
-        st.warning(copy + " " + t("可在模型设置中连接，或手动排课。"))
-        if st.button(t("重新连接 Cornell AI"), key="reconnect_cornell"):
+        st.warning(copy + " " + t("Connect in model settings or plan manually."))
+        if st.button(t("Reconnect Cornell AI"), key="reconnect_cornell"):
             connection_status(reconnect=True)
             st.rerun()
 
@@ -292,13 +292,13 @@ def provider_controls(view):
     if st.session_state.get("model_picker") not in MODEL_LABELS:
         st.session_state.model_picker = "live" if (view or {}).get("model_mode") == "live" else "cornell"
     model = st.radio(
-        t("对话方式"), list(MODEL_LABELS), format_func={k: t(v) for k, v in MODEL_LABELS.items()}.__getitem__,
+        t("Conversation provider"), list(MODEL_LABELS), format_func={k: t(v) for k, v in MODEL_LABELS.items()}.__getitem__,
         horizontal=True, key="model_picker", on_change=lambda: st.session_state.update(provider_changed=True),
     )
     changed = st.session_state.pop("provider_changed", False)
     if model == "cornell":
         if not st.session_state.get("cornell_status", {}).get("ready"):
-            st.info(t("在自己的 Mac 上双击项目里的 Connect-Cornell.command，填入课程发给你的密钥。密钥在 GitHub 时，请连接自己的课程 Codespace。"))
+            st.info(t("On your Mac, open Connect-Cornell.command in the project and enter your course key. If your key is in GitHub, connect your own course Codespace."))
         if changed and view and view["model_mode"] != "cornell":
             st.session_state.pop("personal_openai_key", None)
             if mutate("/sessions/model", model_mode="cornell"):
@@ -309,28 +309,28 @@ def provider_controls(view):
             st.session_state.pop("personal_openai_key", None)
         return
 
-    st.caption(t("使用 GPT-4.1 mini，费用由你自己的 OpenAI API 账户承担。密钥仅用于本次浏览器会话。"))
+    st.caption(t("GPT-4.1 mini bills your own OpenAI API account. Your key is kept only for this browser session."))
     if not local_api():
-        st.warning(t("请在自己的电脑上运行 CourseCompass 后再添加个人密钥。"))
+        st.warning(t("Run CourseCompass on your own computer to add a personal key."))
         return
     if st.session_state.get("personal_openai_key"):
-        st.caption(t("本次会话已添加个人密钥。首次发送消息时验证。"))
-        st.button(t("移除密钥并切回课程 AI"), key="forget_openai_key", on_click=forget_openai_key)
+        st.caption(t("Personal key added for this session. It will be checked on your first AI request."))
+        st.button(t("Remove key and switch to course AI"), key="forget_openai_key", on_click=forget_openai_key)
     with st.form("openai_key_form", clear_on_submit=True):
-        st.text_input(t("你的 OpenAI API 密钥"), type="password", max_chars=512,
+        st.text_input(t("Your OpenAI API key"), type="password", max_chars=512,
                               autocomplete="off", key="openai_key_entry")
-        submitted = st.form_submit_button(t("在本次会话使用此密钥"), on_click=take_key_input)
+        submitted = st.form_submit_button(t("Use this key for this session"), on_click=take_key_input)
     if submitted:
         key = st.session_state.pop("submitted_openai_key", "")
         if not key or not key.isascii() or not key.isprintable() or any(c.isspace() for c in key):
-            st.error(t("请输入有效的 OpenAI API 密钥。"))
+            st.error(t("Enter a valid OpenAI API key."))
         elif not view or mutate("/sessions/model", model_mode="live", openai_key=key):
             st.session_state.personal_openai_key = key
             st.session_state.selected = None
             st.session_state.detail = {}
             st.rerun()
     elif (st.session_state.get("launch_openai") and not st.session_state.get("personal_openai_key")
-          and view and view["model_mode"] != "live" and st.button(t("使用启动时已配置的 OpenAI 密钥"))
+          and view and view["model_mode"] != "live" and st.button(t("Use the OpenAI key configured at launch"))
           and mutate("/sessions/model", model_mode="live")):
         st.session_state.selected = None
         st.session_state.detail = {}
@@ -368,16 +368,16 @@ def subject_picker(view, major=None):
     if widget_key not in st.session_state or sync:
         st.session_state[widget_key] = list(active)
     selected = st.multiselect(
-        t("院系（最多 4 个）"), list(labels), format_func=labels.__getitem__,
-        key=widget_key, placeholder=t("搜索院系名称或代码"), max_selections=4, disabled=not labels,
+        t("Subjects (up to 4)"), list(labels), format_func=labels.__getitem__,
+        key=widget_key, placeholder=t("Search by subject name or code"), max_selections=4, disabled=not labels,
     )
     if not active and not selected:
         suggestion = suggest_subject(major, directory["subjects"]) if major and directory else None
-        if suggestion and st.button(t("选用 {code} 的课程", code=suggestion), key="use_major_subject"):
+        if suggestion and st.button(t("Search {code} courses", code=suggestion), key="use_major_subject"):
             update_scope(view, term, [suggestion])
     if directory is None or directory.get("stale"):
-        st.caption(t("暂时无法加载此学期的完整院系列表。" if directory is None else "正在使用此学期已保存的院系列表。"))
-        if st.button(t("重试院系列表"), key="retry_subject_directory"):
+        st.caption(t("The full subject list for this term is unavailable." if directory is None else "Showing the saved subject list for this term."))
+        if st.button(t("Retry subject list"), key="retry_subject_directory"):
             st.session_state.subject_directories.pop(term, None)
             st.rerun()
     if set(selected) != set(active):
@@ -392,7 +392,7 @@ def update_scope(view, term, subjects):
         st.session_state.pop("failed_scope", None)
         return
     if st.session_state.get("failed_scope") != requested:
-        loading = "正在读取 Cornell 的 {term} 课程…" if subjects else "正在打开 {term} 的选课工作台…"
+        loading = "Loading the Cornell roster for {term}…" if subjects else "Opening your {term} planner…"
         with st.spinner(t(loading, term=term)):
             if not view:
                 mode = "live" if st.session_state.get("personal_openai_key") else "cornell"
@@ -411,12 +411,12 @@ def update_scope(view, term, subjects):
     if view:
         codes = ", ".join(st.session_state.active_subjects)
         scope = term_name(view["snapshot"]["term"])
-        st.caption(t("仍在使用 {scope}。", scope=f"{scope} ({codes})" if codes else scope))
-    st.button(t("重试所选课表"), key="retry_scope", on_click=st.session_state.pop, args=("failed_scope", None))
+        st.caption(t("Still using {scope}.", scope=f"{scope} ({codes})" if codes else scope))
+    st.button(t("Retry selected roster"), key="retry_scope", on_click=st.session_state.pop, args=("failed_scope", None))
 
 
 def roster_updates(source):
-    modes = {"live": "已更新", "cached": "已缓存", "stale cache after retrieval failure": "更新失败，上次缓存"}
+    modes = {"live": "Updated", "cached": "Cached", "stale cache after retrieval failure": "Last cached copy after update failed"}
     for line in re.split(r"\n|[ \t]+\u00b7[ \t]+", source):
         if line in {"Cornell Class Roster", "Cornell Class Roster (selected subjects)", "partial subject scope"}:
             continue
@@ -428,14 +428,14 @@ def roster_updates(source):
                 stamp = stamp.strftime("%Y-%m-%d %H:%M %Z").strip()
             except ValueError:
                 pass
-            yield t("{subject}（{mode}，{date}）", subject=subject, mode=t(modes[mode]), date=stamp)
+            yield t("{subject} ({mode}, {date})", subject=subject, mode=t(modes[mode]), date=stamp)
         elif line.strip():
             yield display_copy(line)
 
 
 def source_controls(view):
     settings = st.expander(
-        t("学期与模型设置"), expanded=view is None, key="source_settings", on_change="rerun"
+        t("Term and model settings"), expanded=view is None, key="source_settings", on_change="rerun"
     )
     with settings:
         scope, model = st.columns([1.2, 1], gap="large")
@@ -445,17 +445,17 @@ def source_controls(view):
                            st.session_state.get("initial_term", terms[0] if terms else DEFAULT_TERM))
             options = list(dict.fromkeys([*terms, active_term]))
             labels = {code: term_name(code) for code in options}
-            term = st.selectbox(t("学期"), options, index=options.index(active_term), format_func=labels.__getitem__,
+            term = st.selectbox(t("Term"), options, index=options.index(active_term), format_func=labels.__getitem__,
                                 key="term_choice", on_change=lambda: st.session_state.update(scope_edited=True))
             if settings.open and st.session_state.get("terms_unavailable"):
-                st.caption(t("暂时无法更新 Cornell 已公布的学期。"))
-                if st.button(t("重试学期列表"), key="retry_terms"):
+                st.caption(t("Cornell’s published terms could not be refreshed."))
+                if st.button(t("Retry term list"), key="retry_terms"):
                     st.session_state.terms_refresh_at = 0
                     st.rerun()
             if settings.open and view and view.get("schedule"):
-                st.caption(t("更改学期后需重新生成课表。"))
+                st.caption(t("Changing terms requires a new timetable."))
             if settings.open and view and view.get("subjects") and view["source_mode"] == "live":
-                with st.expander(t("课程数据来源与更新时间")):
+                with st.expander(t("Roster source and update time")):
                     for line in roster_updates(view["snapshot"]["source"]):
                         st.caption(line)
         with model:
@@ -473,9 +473,9 @@ def source_context(view):
     snap = view["snapshot"]
     real = view["source_mode"] == "live"
     subjects = view.get("subjects", st.session_state.get("active_subjects", []))
-    details = [] if real else [t("合成课程示例")]
+    details = [] if real else [t("Sample course catalog")]
     if subjects or not real:
-        details.extend([", ".join(subjects), t("{count} 门课程", count=len(snap["courses"]))])
+        details.extend([", ".join(subjects), t("{count} courses", count=len(snap["courses"]))])
     link = ""
     if real:
         url = f"https://classes.cornell.edu/browse/roster/{quote(snap['term'], safe='')}"
@@ -506,7 +506,7 @@ def send(message, offline_message=None):
     current = st.session_state.view
     if edited and edited["session_id"] == current["session_id"] and edited["revision"] == current["revision"]:
         if not edited["valid"]:
-            st.warning(t("请先检查右侧填写的需求，再发送消息。"))
+            st.warning(t("Check the values in the requirements editor before sending your message."))
             return
         payload["profile"] = edited["profile"]
     view = mutate("/preferences/parse", **payload)
@@ -537,30 +537,30 @@ def chat_provider(mode):
         return "Cornell GPT-4o"
     if mode == "live":
         return "OpenAI GPT-4.1 mini"
-    return t("本地规则解析")
+    return t("Offline rules")
 
 
 def display_copy(text):
     """Normalize separators in generated copy while preserving names and URLs."""
-    return re.sub(r"[ \t]+\u00b7[ \t]+", "，" if locale() == "zh" else ", ", text)
+    return re.sub(r"[ \t]+\u00b7[ \t]+", list_separator(locale()), text)
 
 
 def assistant_message(message, active_mode):
     """Separate the assistant's reply from the source label emitted by intake."""
     legacy = isinstance(message, str)
     if not legacy and message.get("program_advice"):
-        return display_copy(message["program_advice"]["text"]), t("Cornell 官方项目资料")
+        return display_copy(message["program_advice"]["text"]), t("Cornell program guidance")
     feedback = message if legacy else message["feedback"]
     question = None if legacy else message.get("question")
     body, note = feedback, ""
     if feedback.startswith("Local privacy check:"):
-        return t("请在需求编辑器里手动填写已修课程编号。"), t("本机处理")
+        return t("Enter completed course codes in the preferences editor."), t("Processed locally")
 
     delimiter = r"(?:\n|[ \t]+\u00b7[ \t]+)"
     fallback = re.match(r"^Local demo fallback \(([^)]*)\)" + delimiter, feedback)
     if fallback:
         body = feedback[fallback.end() :]
-        note = t("AI 暂不可用（本地规则）")
+        note = t("AI unavailable (local rules)")
         status = re.search(r"\bHTTP [45][0-9]{2}\b", fallback[1])
         if status:
             note += f" ({status[0]})"
@@ -581,30 +581,34 @@ def assistant_message(message, active_mode):
     if legacy:
         return display_copy(body), note
     if question:
-        weekday = re.fullmatch(
-            r"Is keeping (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) free mandatory or a preference\?"
-            r" 这一天必须没有课，还是尽量空出即可？",
+        weekday = re.match(
+            r"Is keeping (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) free mandatory or a preference\?",
             question,
         )
         if weekday:
             names = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-            return t(
-                "{day}必须全天没有课，还是希望尽量留空？", day=weekdays(locale())[names.index(weekday[1])]
-            ), note
+            day = weekdays(locale())[names.index(weekday[1])]
+            return t("Must {day} be free all day, or would you prefer to keep it free?", day=day), note
         return display_copy(question), note
     fixed_replies = {
         "Course-number preference updated locally. Review the other preferences in your message.":
-            "已在本机更新课程编号范围，请核对其他偏好。",
+            "Course number range updated locally. Review your other preferences.",
         "Academic background updated locally. Other preferences in this message may need review.":
-            "已在本机更新学业背景，请核对同一条消息中的其他偏好。",
-        "Review the interpreted profile before confirmation.": "请核对选课偏好。",
-        "Review the proposed profile, then confirm to generate a timetable. 请核对需求后确认。": "请核对选课偏好。",
-        "Try a credit range, required course, day off or topic, or edit the profile fields. 例如：12–15 学分，保留 DEMO 101。": "可以告诉我学分范围、必须保留的课程或空闲时段。也可以直接编辑需求。",
-        "Check your credit bounds, days and weights. Your draft was preserved.": "请检查学分、空闲日和权重。已保留之前的需求。",
+            "Your academic background was updated locally. Check any other preferences you mentioned in this message.",
+        "Review the interpreted profile before confirmation.": "Review your preferences.",
+        "Review the proposed profile, then confirm to generate a timetable.": "Review your preferences.",
+        "Try a credit range, required course, day off or topic, or edit the profile fields.":
+            "Tell me your credit range, a required course or when you need to be free. "
+            "You can also edit your preferences directly.",
+        "Check your credit bounds, days and weights. Your draft was preserved.":
+            "Check the credit range, days off and weights. Your previous preferences have been kept.",
     }
-    if body in fixed_replies:
-        body = t(fixed_replies[body])
-    return display_copy(body) or t("请核对选课需求。"), note
+    for prefix, localized_reply in fixed_replies.items():
+        # Older intake responses also included a translated suffix.
+        if body == prefix or body.startswith(prefix + " "):
+            body = t(localized_reply)
+            break
+    return display_copy(body) or t("Review your planning preferences."), note
 
 
 def cornell_link(url, title):
@@ -624,15 +628,15 @@ def cornell_link(url, title):
 def program_source_links(advice):
     links = [link for item in advice.get("sources", [])
              if (link := cornell_link(item.get("url", ""), item.get("title")))]
-    basis = {"reviewed": "已核对的 Cornell 政策资料", "live": "实时 Cornell 项目目录",
-             "cached": "已缓存的 Cornell 项目目录"}
+    basis = {"reviewed": "Reviewed Cornell policy", "live": "Live Cornell catalog",
+             "cached": "Cached Cornell catalog"}
     status = advice.get("status")
     evidence = basis.get(advice.get("basis"))
     checked = advice.get("as_of")
     if status in {"clarify", "unavailable"}:
         # A fresh directory can help identify a program without verifying its credit policy.
-        lead = "请补充项目信息" if status == "clarify" else "项目要求待核实"
-        origins = {"live": "实时项目名录", "cached": "已缓存的项目名录", "unavailable": "暂时无法刷新项目名录"}
+        lead = "More program details needed" if status == "clarify" else "Program requirements unverified"
+        origins = {"live": "Live program directory", "cached": "Cached program directory", "unavailable": "Program directory unavailable"}
         origin = origins.get(advice.get("directory_origin"))
         meta = [t(lead)]
         if origin:
@@ -641,38 +645,38 @@ def program_source_links(advice):
     else:
         meta = [t(evidence)] if evidence else []
     if checked:
-        meta.append(t("核对日期：{date}", date=checked))
+        meta.append(t("Source date: {date}", date=checked))
     if meta:
-        links.append(f"<small>{escape(('，' if locale() == 'zh' else ', ').join(meta))}</small>")
+        links.append(f"<small>{escape(list_separator(locale()).join(meta))}</small>")
     return "<br>" + "<br>".join(links) if links else ""
 
 
 def chat(view):
     mode = view["model_mode"]
     st.html(
-        f'<div class="cc-chat-heading"><h3>{escape(t("课程规划"))}</h3>'
+        f'<div class="cc-chat-heading"><h3>{escape(t("Course planning"))}</h3>'
         f"<small>{escape(chat_provider(mode))}</small></div>"
     )
     pending = st.session_state.get("model_picker") == "live" and mode != "live"
     disabled = not model_ready(view)
     if pending:
-        st.caption(t("在模型设置中添加自己的 OpenAI 密钥以开始对话。"))
+        st.caption(t("Add your own OpenAI key in AI settings to start chatting."))
     elif disabled:
-        st.caption(t("离线时可填写学业背景或查询项目学分。"))
+        st.caption(t("While offline, you can enter your academic background or check program credits."))
     history = st.session_state.history
     if history:
-        parts = [f'<div class="cc-messages" role="log" aria-label="{escape(t("选课对话记录"))}">']
+        parts = [f'<div class="cc-messages" role="log" aria-label="{escape(t("Planning conversation history"))}">']
         split = max(0, len(history) - 6)
         if split:
-            parts.append(f'<details><summary>{escape(t("更早的对话"))}</summary>')
+            parts.append(f'<details><summary>{escape(t("Earlier messages"))}</summary>')
         for index, (role, message) in enumerate(history):
             if split and index == split:
                 parts.append("</details>")
-            speaker = t("你") if role == "user" else t("选课助手")
+            speaker = t("You") if role == "user" else t("CourseCompass")
             display, note = (message, "") if role == "user" else assistant_message(message, mode)
             if role == "assistant" and isinstance(message, dict) and "subjects" in message:
                 codes = ", ".join(message["subjects"])
-                scope = t("现已选择院系：{subjects}。", subjects=codes) if codes else t("已清空所选院系。")
+                scope = t("Selected departments: {subjects}.", subjects=codes) if codes else t("Department selection cleared.")
                 display = scope + "\n" + display
             source = f"<small>{escape(note)}</small>" if note else ""
             links = program_source_links(message["program_advice"]) if (
@@ -683,25 +687,25 @@ def chat(view):
                 f"{source}</header>{escape(display)}{links}</div>"
             )
         st.html("".join(parts) + "</div>")
-    elif view["source_mode"] != "live" and st.button(t("试用 DEMO 101 排课示例"), disabled=disabled):
+    elif view["source_mode"] != "live" and st.button(t("Try the DEMO 101 example"), disabled=disabled):
         send_example(DEMO_EXAMPLE)
-    if view.get("question") and re.search(FRIDAY, view["question"], re.IGNORECASE):
+    if FRIDAY.search(view.get("question") or ""):
         with st.container(horizontal=True):
-            if st.button(t("周五必须无课"), disabled=disabled):
-                send_example("周五必须没有课。")
-            if st.button(t("尽量留空即可"), disabled=disabled):
-                send_example("周五尽量留空即可。")
+            if st.button(t("Friday must be free"), disabled=disabled):
+                send_example("Friday must be free all day.")
+            if st.button(t("Friday is a preference"), disabled=disabled):
+                send_example("I prefer to keep Friday free.")
     retry = st.session_state.get("retry_message")
     if retry:
-        st.caption(t("上次未发送成功：{request}", request=retry))
-        if st.button(t("重试这条消息"), key="retry_chat"):
+        st.caption(t("Previous request: {request}", request=retry))
+        if st.button(t("Retry message"), key="retry_chat"):
             send(retry)
     with st.container(key="cc_composer", gap=None):
-        suggestion = t("我是 ECE 本科生，想修 12–15 学分，周五留空。")
-        prompt = t("输入选课需求或修改意见") if history else t("例如：{example}", example=suggestion)
+        suggestion = t("I’m an ECE undergraduate. I’d like 12–15 credits and Fridays free.")
+        prompt = t("Describe your preferences or request a change") if history else t("e.g. {example}", example=suggestion)
         value = st.chat_input(prompt, max_chars=3000, key="planning_message")
         if not history:
-            show_completion(suggestion, prompt, t("填入示例"))
+            show_completion(suggestion, prompt, t("to fill example"))
     if value and value.strip():
         send(value)
 
@@ -740,44 +744,44 @@ def fields(view, src):
     updated = copy.deepcopy(src)
     prefix = f"profile_{view['session_id']}_{view['revision']}_"
     left, right = st.columns(2)
-    updated["major"] = left.text_input(t("专业"), src.get("major") or "", max_chars=100,
+    updated["major"] = left.text_input(t("Major or field of study"), src.get("major") or "", max_chars=100,
                                       key=prefix + "major").strip() or None
     levels = [None, *DEGREE_LEVELS]
     updated["degree_level"] = right.selectbox(
-        t("学位层次"), levels, index=levels.index(src.get("degree_level")),
-        format_func=lambda value: t(DEGREE_LEVELS[value]) if value else t("未指定"),
+        t("Degree level"), levels, index=levels.index(src.get("degree_level")),
+        format_func=lambda value: t(DEGREE_LEVELS[value]) if value else t("Not specified"),
         key=prefix + "degree_level",
     )
-    updated["degree_program"] = left.text_input(t("学位项目"), src.get("degree_program") or "",
+    updated["degree_program"] = left.text_input(t("Degree program"), src.get("degree_program") or "",
                                                 placeholder="B.A., M.Eng., M.S.…", max_chars=100,
                                                 key=prefix + "degree_program").strip() or None
-    updated["college"] = right.text_input(t("学院"), src.get("college") or "", max_chars=100,
+    updated["college"] = right.text_input(t("College or school"), src.get("college") or "", max_chars=100,
                                           key=prefix + "college").strip() or None
     campuses = [None, *CAMPUSES]
     updated["campus"] = left.selectbox(
-        t("校区"), campuses, index=campuses.index(src.get("campus")),
-        format_func=lambda value: t(CAMPUSES[value]) if value else t("未指定"), key=prefix + "campus",
+        t("Campus"), campuses, index=campuses.index(src.get("campus")),
+        format_func=lambda value: t(CAMPUSES[value]) if value else t("Not specified"), key=prefix + "campus",
     )
     updated["weekly_hours"] = right.number_input(
-        t("每周课外时间（小时）"),
+        t("Weekly study hours outside class"),
         min_value=0.0,
         value=None if src.get("weekly_hours") is None else float(src["weekly_hours"]),
-        placeholder=t("可选"),
+        placeholder=t("Optional"),
         step=0.5,
         key=prefix + "hours",
     )
     left, right = st.columns(2)
     for group, label, col in [
-        ("pins", t("固定课程"), left),
-        ("excluded", t("排除课程"), right),
-        ("completed", t("已修课程"), left),
-        ("eligible", t("已确认满足先修的课程"), right),
-        ("interests", t("兴趣"), left),
-        ("goals", t("学习或职业目标"), right),
+        ("pins", t("Required courses"), left),
+        ("excluded", t("Excluded courses"), right),
+        ("completed", t("Completed courses"), left),
+        ("eligible", t("Courses with confirmed eligibility"), right),
+        ("interests", t("Interests"), left),
+        ("goals", t("Academic or career goals"), right),
     ]:
         updated[group] = words(
             col.text_input(label, ", ".join(src[group]), key=prefix + group,
-                           help=t("多个条目用逗号分隔。")),
+                           help=t("Separate multiple entries with commas.")),
             group in {"pins", "excluded", "completed", "eligible"},
         )
     if "eligible_packages" in src:
@@ -785,7 +789,7 @@ def fields(view, src):
         chosen = st.session_state.get(entry_key, src["eligible_packages"])
         options = list(dict.fromkeys([*src["eligible_packages"], *chosen]))
         if options:
-            updated["eligible_packages"] = st.multiselect(t("已确认符合条件的教学班"), options,
+            updated["eligible_packages"] = st.multiselect(t("Sections you have confirmed eligibility for"), options,
                                                         default=src["eligible_packages"], key=entry_key)
     whole_days, other_blocks = set(), []
     for block in src["blocked"]:
@@ -799,7 +803,7 @@ def fields(view, src):
         else:
             other_blocks.append(block)
     chosen = st.multiselect(
-        t("整天必须无课"),
+        t("Days that must be free"),
         range(7),
         sorted(whole_days),
         format_func=weekdays(locale()).__getitem__,
@@ -809,7 +813,7 @@ def fields(view, src):
         updated["blocked"] = other_blocks + ([{"days": chosen, "start": 0, "end": 1440}] if chosen else [])
     if other_blocks:
         st.caption(
-            t("保留的其他禁排时段：")
+            t("Other unavailable times: ")
             + "; ".join(
                 ", ".join(weekdays(locale())[d] for d in block["days"])
                 + " "
@@ -820,13 +824,13 @@ def fields(view, src):
             )
         )
     updated["preferred_free_days"] = st.multiselect(
-        t("优先留空（可权衡）"),
+        t("Preferred days off"),
         range(7),
         src["preferred_free_days"],
         format_func=weekdays(locale()).__getitem__,
         key=prefix + "prefdays",
     )
-    with st.expander(t("偏好权重与浮动学分")):
+    with st.expander(t("Preference weights and variable credits")):
         columns = st.columns(3)
         updated["weights"] = {
             key: columns[i % 3].number_input(
@@ -842,7 +846,7 @@ def fields(view, src):
         if variable:
             by_id = {course["id"]: course for course in variable}
             selected_ids = st.multiselect(
-                t("指定浮动学分的课程"),
+                t("Set credits for selected courses"),
                 list(by_id),
                 [cid for cid in src["credit_choices"] if cid in by_id],
                 key=prefix + "variable",
@@ -856,7 +860,7 @@ def fields(view, src):
                 )
                 val = src["credit_choices"].get(cid)
                 selected = st.number_input(
-                    t("{cid} 学分（{bounds}）", cid=cid, bounds=bounds),
+                    t("Credits for {cid} ({bounds})", cid=cid, bounds=bounds),
                     min_value=0.0,
                     value=None if val is None else float(val),
                     step=0.5,
@@ -868,7 +872,7 @@ def fields(view, src):
 
 
 def unresolved_friday(question, profile):
-    if not question or not re.search(FRIDAY, question, re.IGNORECASE):
+    if not question or not FRIDAY.search(question):
         return False
     hard = any(
         4 in block["days"]
@@ -887,9 +891,9 @@ def requirement_rows(profile):
         if value:
             labels = {"degree_level": DEGREE_LEVELS, "campus": CAMPUSES}.get(key)
             rows.append((t(title), t(labels[value]) if labels else value))
-    for key, title in (("pins", "固定课程"), ("excluded", "排除课程"), ("completed", "已修课程"),
-                       ("eligible", "已确认满足先修的课程"), ("eligible_packages", "已确认符合条件的教学班"),
-                       ("interests", "兴趣"), ("goals", "学习或职业目标")):
+    for key, title in (("pins", "Required courses"), ("excluded", "Excluded courses"), ("completed", "Completed courses"),
+                       ("eligible", "Courses with confirmed eligibility"), ("eligible_packages", "Sections you have confirmed eligibility for"),
+                       ("interests", "Interests"), ("goals", "Academic or career goals")):
         if profile.get(key):
             rows.append((t(title), ", ".join(profile[key])))
     day_names = weekdays(locale())
@@ -897,14 +901,14 @@ def requirement_rows(profile):
         blocks = []
         for block in profile["blocked"]:
             days = ", ".join(day_names[d] for d in block["days"])
-            when = (t("全天") if (block["start"], block["end"]) == (0, 1440)
+            when = (t("All day") if (block["start"], block["end"]) == (0, 1440)
                     else time_label(block["start"]) + "–" + time_label(block["end"]))
             blocks.append(days + " " + when)
-        rows.append((t("必须留空"), "; ".join(blocks)))
+        rows.append((t("Must be free"), "; ".join(blocks)))
     if profile["preferred_free_days"]:
-        rows.append((t("尽量留空"), ", ".join(day_names[d] for d in profile["preferred_free_days"])))
+        rows.append((t("Prefer to keep free"), ", ".join(day_names[d] for d in profile["preferred_free_days"])))
     if profile["weekly_hours"] is not None:
-        rows.append((t("每周课外时间（小时）"), display_credits(profile["weekly_hours"])))
+        rows.append((t("Weekly study hours outside class"), display_credits(profile["weekly_hours"])))
     return rows
 
 
@@ -917,14 +921,14 @@ def show_generation_diagnosis(view):
         summary = localize_reason(view["message"], locale())
     elif ceiling is not None and minimum is not None and Decimal(str(ceiling)) < Decimal(str(minimum)):
         shortfall = Decimal(str(minimum)) - Decimal(str(ceiling))
-        summary = t("按上次确认的条件，可核实的课程组合最高为 {available}，距目标下限 {requested} 还差 {shortfall}。",
+        summary = t("The last search could fit up to {available} with your confirmed requirements. That is {shortfall} below your minimum of {requested}.",
                     available=credit_label(ceiling, locale()), requested=credit_label(minimum, locale()),
                     shortfall=credit_label(shortfall, locale()))
     else:
-        summary = t("现有已核实的教学班无法同时满足上次确认的选课条件。")
+        summary = t("No combination of verified sections meets the requirements used in the last search.")
     st.warning(summary)
     if diagnosis.get("missing_section_count"):
-        st.caption(t("另有 {count} 门课缺少完整的教学班资料，本次计算已跳过。",
+        st.caption(t("Courses skipped because their section details were incomplete: {count}.",
                      count=diagnosis["missing_section_count"]))
 
 
@@ -939,22 +943,22 @@ def eligibility_controls(course, package_ids, course_only, draft, prefix):
     for requirement in requirements:
         st.html(f"<p>{escape(requirement)}</p>")
     if needs_course and not requirements:
-        st.caption(t("本地资料没有列出具体条件，请向任课教师或院系核实。"))
-    link = cornell_link(course.get("source", ""), t("查看 Cornell 课程页"))
+        st.caption(t("The loaded roster does not list the full conditions. Check with the instructor or department."))
+    link = cornell_link(course.get("source", ""), t("View the course at Cornell"))
     if link:
         st.html(link)
     if course_only:
         if cid in checked_courses:
-            st.caption(t("已将 {course} 的选课资格加入本次需求。", course=cid))
+            st.caption(t("Your eligibility for {course} is included in these preferences.", course=cid))
         else:
-            st.button(t("我确认自己符合 {course} 的选课条件", course=cid),
+            st.button(t("I meet the enrollment conditions for {course}", course=cid),
                       key=prefix + "confirm_eligibility", on_click=st.session_state.update,
                       kwargs={course_key: ", ".join([*checked_courses, cid])})
     packages = {p["id"]: p for p in course["packages"] if p["id"] in package_ids}
     if not packages:
         return
-    package_id = st.selectbox(t("查看教学班的额外条件"), list(packages), index=None,
-                              placeholder=t("选择一个教学班"), key=prefix + "review_package_" + cid)
+    package_id = st.selectbox(t("Review section-specific conditions"), list(packages), index=None,
+                              placeholder=t("Choose a section"), key=prefix + "review_package_" + cid)
     if not package_id:
         return
     package = packages[package_id]
@@ -962,13 +966,13 @@ def eligibility_controls(course, package_ids, course_only, draft, prefix):
     for condition in package["enrollment_restrictions"]:
         st.html(f"<p>{escape(condition)}</p>")
     if package_id in checked_packages and not needs_course:
-        st.caption(t("已确认符合这个教学班的选课条件。"))
+        st.caption(t("You have confirmed eligibility for this section."))
         return
     change = {package_key: list(dict.fromkeys([*checked_packages, package_id]))}
     if needs_course:
         change[course_key] = ", ".join([*checked_courses, cid])
-    wording = ("我确认符合此课程及教学班 {section} 的条件" if needs_course
-               else "我确认符合教学班 {section} 的条件")
+    wording = ("I meet the course and section {section} conditions" if needs_course
+               else "I meet the conditions for section {section}")
     st.button(t(wording, section=package_id), key=prefix + "confirm_section",
               on_click=st.session_state.update, kwargs=change)
 
@@ -980,24 +984,24 @@ def review_eligibility(view, draft):
     package_ids = diagnosis.get("eligible_package_ids", {})
     courses = {cid: roster[cid] for cid in [*course_ids, *package_ids] if cid in roster}
     if courses:
-        with st.expander(t("核对可选课程的选课资格")):
-            st.caption(t("请选择一门课，核对其先修或注册条件。"))
+        with st.expander(t("Review eligibility for additional courses")):
+            st.caption(t("Choose a course to check its prerequisites or enrollment restrictions."))
             prefix = f"profile_{view['session_id']}_{view['revision']}_"
-            cid = st.selectbox(t("要核对的课程"), list(courses), index=None,
+            cid = st.selectbox(t("Course to review"), list(courses), index=None,
                                format_func=lambda code: f"{code} — {courses[code]['title']}",
-                               placeholder=t("选择一门课程"), key=prefix + "review_course")
+                               placeholder=t("Choose a course"), key=prefix + "review_course")
             if cid:
                 eligibility_controls(courses[cid], package_ids.get(cid, []), cid in course_ids, draft, prefix)
     elif view["source_mode"] == "live":
-        st.caption(t("可尝试其他院系、学分范围或空闲时段。"))
+        st.caption(t("Try changing your subjects, credit range or free time."))
 
 
 def course_level_controls(draft, prefix):
     columns = st.columns(2)
     bounds = []
     for col, field, label, start in (
-        (columns[0], "course_level_min", "最低课程编号", 1000),
-        (columns[1], "course_level_max", "最高课程编号", 1999),
+        (columns[0], "course_level_min", "Minimum course number", 1000),
+        (columns[1], "course_level_max", "Maximum course number", 1999),
     ):
         current = draft.get(field)
         options = list(range(start, 10000, 1000))
@@ -1008,7 +1012,7 @@ def course_level_controls(draft, prefix):
             st.session_state[key] = current
         raw = col.selectbox(
             t(label), options, index=None,
-            placeholder=t("不限"), help=t("可选择或输入四位课程编号。"),
+            placeholder=t("Any"), help=t("Choose or type a four-digit course number."),
             accept_new_options=True, key=key,
         )
         # Streamlit returns a string for a number typed outside the listed bands.
@@ -1017,8 +1021,8 @@ def course_level_controls(draft, prefix):
     low, high = bounds
     mode = "prefer"
     if low is not None or high is not None:
-        choices = {"prefer": t("优先推荐此范围"), "only": t("仅限此范围")}
-        mode = st.radio(t("课程编号范围"), list(choices), index=int(draft.get("course_level_mode") == "only"),
+        choices = {"prefer": t("Prefer this range"), "only": t("Only this range")}
+        mode = st.radio(t("Course number range"), list(choices), index=int(draft.get("course_level_mode") == "only"),
                         format_func=choices.__getitem__, key=prefix + "course_level_mode",
                         horizontal=True, label_visibility="collapsed")
     valid = all(value is None or isinstance(value, int) for value in bounds) and (
@@ -1031,22 +1035,22 @@ def course_level_controls(draft, prefix):
 
 def profile_editor(view):
     with st.container(border=True, key="cc_requirements"):
-        st.subheader(t("选课偏好"))
+        st.subheader(t("Your preferences"))
         live = view.get("source_mode") == "live"
         base, draft = profile_for_editor(view)
         subject_area = st.container() if live else None
         prefix = f"profile_{view['session_id']}_{view['revision']}_"
         lower, upper = st.columns(2)
-        lo = lower.number_input(t("最低学分"), min_value=0.0, value=draft["min_credits"],
+        lo = lower.number_input(t("Minimum credits"), min_value=0.0, value=draft["min_credits"],
                                 placeholder="—", step=0.5, key=prefix + "lo")
-        hi = upper.number_input(t("最高学分"), min_value=0.0, value=draft["max_credits"],
+        hi = upper.number_input(t("Maximum credits"), min_value=0.0, value=draft["max_credits"],
                                 placeholder="—", step=0.5, key=prefix + "hi")
         course_range, valid_range = course_level_controls(draft, prefix)
         summary = st.container()
         if view.get("diagnostics"):
             show_generation_diagnosis(view)
             review_eligibility(view, draft)
-        with st.expander(t("学业背景与其他偏好")):
+        with st.expander(t("Academic background and other preferences")):
             profile = fields(view, draft)
         profile.update(min_credits=lo, max_credits=hi, **course_range)
         invalid_bounds = lo is not None and hi is not None and lo > hi
@@ -1070,25 +1074,25 @@ def profile_editor(view):
                 + "</dl>"
             )
         if (profile.get("major") or profile.get("degree_level")) and summary.button(
-            t("查询项目学分要求"), key="check_program_credits"
+            t("Check program credit requirements"), key="check_program_credits"
         ):
-            send(t("我的项目每学期需要修多少学分？"))
+            send(t("How many credits does my program require each semester?"))
         no_bounds = lo is None and hi is None
         waiting = unresolved_friday(view.get("question"), profile)
         if invalid_bounds:
-            st.error(t("最高学分需要大于或等于最低学分。"))
+            st.error(t("Maximum credits must be at least the minimum."))
         if invalid_weights:
-            st.error(t("至少一个偏好权重需要大于零。"))
+            st.error(t("Set at least one preference weight above zero."))
         if waiting:
-            st.caption(t("请在对话中选择周五必须无课或尽量留空，也可以在编辑区填写。"))
+            st.caption(t("Choose whether a free Friday is required or preferred, or set this in the editor."))
         missing_subject = live and not view.get("subjects")
         generation_hint = None
         if missing_subject:
-            generation_hint = t("选择院系，并填写最低或最高学分。" if no_bounds else "请至少选择一个院系。")
+            generation_hint = t("Choose a subject and enter a minimum or maximum credit load." if no_bounds else "Choose at least one subject.")
         elif no_bounds:
-            generation_hint = t("填写最低或最高学分。")
+            generation_hint = t("Enter a minimum or maximum credit load.")
         if st.button(
-            t("生成课表"), type="primary", key="confirm_profile", help=generation_hint,
+            t("Generate timetable"), type="primary", key="confirm_profile", help=generation_hint,
             disabled=(no_bounds or waiting or not valid or missing_subject
                       or bool(st.session_state.get("failed_scope"))),
         ) and mutate("/preferences/confirm", profile=profile):
@@ -1108,7 +1112,7 @@ def preview_panel(view):
         return
     cancel_path = f"/schedules/changes/{pending['id']}/cancel"
 
-    @st.dialog(t("调整预览"), on_dismiss=lambda: mutate(cancel_path))
+    @st.dialog(t("Preview your change"), on_dismiss=lambda: mutate(cancel_path))
     def review_change():
         old = view.get("schedule") or {"credits": 0, "picks": []}
         after = pending.get("proposed")
@@ -1125,13 +1129,13 @@ def preview_panel(view):
             else ([pending["course_id"]] if pending.get("course_id") else [])
         )
         if removed:
-            st.write(t("移除 {courses}", courses=", ".join(removed)))
+            st.write(t("Remove {courses}", courses=", ".join(removed)))
         if added:
-            st.write(t("加入 {courses}", courses=", ".join(added)))
+            st.write(t("Add {courses}", courses=", ".join(added)))
         if after:
             st.write(
                 t(
-                    "总学分 {before} → {after}",
+                    "Total credits: {before} → {after}",
                     before=display_credits(old["credits"]),
                     after=display_credits(after["credits"]),
                 )
@@ -1149,16 +1153,16 @@ def preview_panel(view):
                             + time_label(m["end"])
                             for m in pkg.get("meetings", [])
                         ]
-                        st.caption(f"{pick['course_id']} — " + ("; ".join(meetings) or t("异步")))
+                        st.caption(f"{pick['course_id']} — " + ("; ".join(meetings) or t("Asynchronous")))
         for reason in pending["errors"]:
             st.warning(display_copy(localize_reason(str(reason), locale())))
         accept, cancel = st.columns(2)
         if accept.button(
-            t("确认调整"), type="primary", disabled=bool(pending["errors"]) or not after
+            t("Confirm change"), type="primary", disabled=bool(pending["errors"]) or not after
         ) and mutate(f"/schedules/changes/{pending['id']}/confirm"):
             st.session_state.detail = {}
             st.rerun()
-        if cancel.button(t("取消调整")) and mutate(cancel_path):
+        if cancel.button(t("Cancel change")) and mutate(cancel_path):
             st.rerun()
 
     review_change()
@@ -1179,7 +1183,7 @@ def workspace(view):
                 "GET", "/courses/" + quote(selected, safe=""), params={"session_id": view["session_id"]}
             )
         except httpx.HTTPError:
-            st.caption(t("暂时仅显示课表来源中的课程资料。"))
+            st.caption(t("Only roster information is available for this course right now."))
     preview_panel(view)
     detail = st.session_state.detail.get(selected, {})
     if detail.get("reason") in PROVIDER_ERRORS:
@@ -1188,7 +1192,7 @@ def workspace(view):
     if event and event != st.session_state.last_action:
         st.session_state.last_action = event
         if event.get("revision") != view["revision"]:
-            st.warning(t("课表已经更新，请重新选择课程。"))
+            st.warning(t("The timetable has changed. Select the course again."))
         elif event["type"] == "detail":
             st.session_state.selected = event["course_id"]
             st.rerun()
@@ -1204,23 +1208,23 @@ def workspace(view):
     options = [a["course_id"] for a in view["alternatives"]]
     if not options:
         return
-    with st.expander(t("自选教学班或替换课程")):
-        incoming = st.selectbox(t("候补课程编号"), options, key="manual_course")
+    with st.expander(t("Choose a section or a course to replace")):
+        incoming = st.selectbox(t("Alternative course"), options, key="manual_course")
         course = next(c for c in courses if c["id"] == incoming)
-        automatic_section, automatic_course = t("自动选择"), t("自动检查")
+        automatic_section, automatic_course = t("Choose automatically"), t("Check automatically")
         pkg = st.selectbox(
-            t("候补教学班"),
+            t("Alternative section"),
             [None] + [p["id"] for p in course["packages"]],
             format_func=lambda value: value or automatic_section,
             key="manual_section",
         )
         outgoing = st.selectbox(
-            t("移除课程"),
+            t("Course to remove"),
             [None] + [p["course_id"] for p in picks],
             format_func=lambda value: value or automatic_course,
             key="manual_outgoing",
         )
-        if st.button(t("预览指定调整")) and mutate(
+        if st.button(t("Preview this change")) and mutate(
             "/schedules/edits/preview", course_id=incoming, package_id=pkg, outgoing_id=outgoing
         ):
             st.rerun()
@@ -1243,7 +1247,7 @@ def main():
         with st.container(horizontal=True, width="content", vertical_alignment="center", gap="medium"):
             with st.container(width="content"):
                 connection = st.empty()
-            st.selectbox(t("语言"), list(LANGUAGES), format_func=LANGUAGES.__getitem__, key="language",
+            st.selectbox(t("Language"), list(LANGUAGES), format_func=LANGUAGES.__getitem__, key="language",
                          width=148, label_visibility="collapsed", icon=":material/language:")
             if st.query_params.get("lang", "en") != locale():
                 st.query_params["lang"] = locale()
@@ -1256,23 +1260,23 @@ def main():
         codes = st.query_params.get_all("subject")
         term, subjects = bookmarked_scope(bookmark or latest, codes, latest)
         if terms and term not in terms and not st.session_state.get("terms_unavailable"):
-            st.warning(t("Cornell 未列出 {requested}。已选择最新公布的 {latest}。", requested=term, latest=term_name(latest)))
+            st.warning(t("Cornell does not list {requested}. Selected the latest published term, {latest}.", requested=term, latest=term_name(latest)))
             term = latest
         st.session_state.initial_term = term
         st.session_state.initial_subjects = list(subjects)
-        loading = "正在读取 Cornell 的 {term} 课程…" if subjects else "正在打开 {term} 的选课工作台…"
+        loading = "Loading the Cornell roster for {term}…" if subjects else "Opening your {term} planner…"
         with st.spinner(t(loading, term=term)):
             model = "live" if st.session_state.get("personal_openai_key") else "cornell"
             new_session("live", model, term, subjects, bookmark=bool(bookmark or codes))
     view = st.session_state.get("view")
     connection_controls(view, status, connection)
     if view is None:
-        st.warning(t("未能打开 Cornell 课表。请重试，或选择其他学期和院系。"))
+        st.warning(t("Cornell’s roster could not be loaded. Retry or choose another term and subject."))
         with st.container(horizontal=True):
-            if st.button(t("重新载入 Cornell 课程")):
+            if st.button(t("Retry Cornell roster")):
                 st.session_state.roster_load_attempted = False
                 st.rerun()
-        if (st.session_state.get("initial_subjects") and st.button(t("使用空白院系开始"))
+        if (st.session_state.get("initial_subjects") and st.button(t("Start without departments"))
                 and new_session("live", "cornell", st.session_state.initial_term, [])):
             st.rerun()
         source_controls(None)
@@ -1288,33 +1292,33 @@ def main():
         and not message.startswith(("Verified timetable", "Local demo", "OpenAI ", "Cornell ", "Local privacy"))
     ):
         if message == "Saved soft preferences on this laptop.":
-            message = t("偏好已保存在这台电脑上。")
+            message = t("Your preferences were saved on this computer.")
         st.info(display_copy(localize_reason(message, locale())))
     if view.get("schedule"):
         on_board = st.session_state.get("planner_pane", "timetable") == "timetable"
         if on_board:
-            st.button(t("返回选课规划"), key="back_to_conversation", icon=":material/arrow_back:",
+            st.button(t("Back to planning"), key="back_to_conversation", icon=":material/arrow_back:",
                       on_click=st.session_state.update, kwargs={"planner_pane": "conversation"})
             if view.get("diagnostics"):
                 show_generation_diagnosis(view)
             elif message.startswith("Verified timetable") and not view.get("pending"):
                 limited = view.get("status") == "search_limit"
                 if "no supported preference score" in message:
-                    note = ("搜索提前结束，课程资料不足以按偏好排序。" if limited else
-                            "课程资料不足以按你的偏好排序。")
+                    note = ("The search ended early, and course data was insufficient to rank by preference." if limited else
+                            "There isn’t enough course data to rank by your preferences.")
                 elif limited:
-                    note = "搜索提前结束，可能还有更符合你偏好的课表。"
+                    note = "The search ended early. Other timetables may better match your preferences."
                 else:
-                    note = "仅比较了所选院系中已核实的教学班。" if "Ranking covers verified" in message else None
+                    note = "Only verified sections in your selected subjects were compared." if "Ranking covers verified" in message else None
                 if note:
                     st.caption(t(note))
             workspace(view)
             return
-        st.button(t("查看课表"), key="show_current_timetable", icon=":material/calendar_month:",
+        st.button(t("View timetable"), key="show_current_timetable", icon=":material/calendar_month:",
                   on_click=st.session_state.update, kwargs={"planner_pane": "timetable"})
     if view.get("previous"):
         ids = [p["course_id"] for p in view["previous"]["picks"]]
-        st.warning(t("此前课表需要重新验证：") + ", ".join(ids))
+        st.warning(t("Your previous timetable needs to be checked again: ") + ", ".join(ids))
     conversation, summary = st.columns([1.4, 1], gap="medium")
     with conversation, st.container(key="cc_conversation"):
         chat(view)

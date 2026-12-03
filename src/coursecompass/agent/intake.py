@@ -17,28 +17,9 @@ from coursecompass.agent.academic import extract_background
 from coursecompass.agent.cornell import COURSE_MODEL, GATEWAY_URL, load_course_key
 from coursecompass.agent.course_levels import read_course_levels
 from coursecompass.domain import Course, Profile, Snapshot
+from coursecompass.i18n import intake_language as grammar
 
 CODE = re.compile(r"(?<![a-zA-Z])([A-Z]{2,8})[\s-]*(\d{3,4}[A-Z]?)(?![a-zA-Z\d])", re.IGNORECASE | re.ASCII)
-DAYS = [
-    r"\bmon(?:day)?s?\b|(?:周|星期|礼拜)一",
-    r"\btue(?:s(?:day)?)?s?\b|(?:周|星期|礼拜)二",
-    r"\bwed(?:nesday)?s?\b|(?:周|星期|礼拜)三",
-    r"\bthu(?:rs(?:day)?)?s?\b|(?:周|星期|礼拜)四",
-    r"\bfri(?:day)?s?\b|(?:周|星期|礼拜)五",
-    r"\bsat(?:urday)?s?\b|(?:周|星期|礼拜)六",
-    r"\bsun(?:day)?s?\b|(?:周|星期|礼拜)[日天]",
-]
-DAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-HARD = r"\bno (?:mon|tue|wed|thu|fri|sat|sun)\w* classes|\b(?:must|required?|requirement|mandatory|strict|cannot|can't|unavailable|never|absolutely|hard|no classes)\b|必须|一定|硬性|不能|绝对|不上课|没法|没有时间"
-SOFT = r"\b(?:prefer\w*|ideally|optional|flexible|soft)\b|尽量|最好|偏好|优先|可以商量"
-WEIGHTS = {
-    "interest": r"interest|兴趣",
-    "relevance": r"relevance|相关性",
-    "teaching": r"teaching|教学",
-    "workload": r"workload|工作量|课业负担",
-    "difficulty": r"difficulty|难度",
-    "convenience": r"convenience|便利",
-}
 MODEL = "gpt-4.1-mini"
 HOSTED_LABELS = {
     "cornell": f"Cornell AI Gateway ({COURSE_MODEL})",
@@ -84,66 +65,59 @@ def _free_day(data, day, hard):
 
 
 def _question(day):
-    return f"Is keeping {DAY_NAMES[day]} free mandatory or a preference? 这一天必须没有课，还是尽量空出即可？"
+    return f"Is keeping {grammar.DAY_NAMES[day]} free mandatory or a preference?"
 
 
 def _local(message, profile, pending, snapshot):
     data = profile.model_dump()
     lower = message.lower().replace("’", "'")
-    has_hard = lambda text: re.search(HARD, text, re.IGNORECASE) is not None
-    has_soft = lambda text: re.search(SOFT, text, re.IGNORECASE) is not None
+    has_hard = lambda text: re.search(grammar.HARD, text, re.IGNORECASE) is not None
+    has_soft = lambda text: re.search(grammar.SOFT, text, re.IGNORECASE) is not None
     question, recognized = None, False
     resolved_days = set()
     if pending:
-        day = next((i for i, name in enumerate(DAY_NAMES) if name in pending), None)
+        day = next((i for i, name in enumerate(grammar.DAY_NAMES) if name in pending), None)
         if day is not None and (has_hard(lower) or has_soft(lower)):
             _free_day(data, day, not has_soft(lower))
             resolved_days.add(day)
             recognized = True
         elif day is not None:
-            question = pending
-    range_match = re.search(
-        r"(\d{1,2}(?:\.\d+)?)\s*(?:[-–—~至到]|to)\s*(\d{1,2}(?:\.\d+)?)\s*(?:credits?|学分)", lower
-    )
+            question = _question(day)
+    range_match = re.search(grammar.CREDIT_RANGE, lower)
     if range_match:
         data["min_credits"], data["max_credits"] = range_match.group(1, 2)
         recognized = True
     else:
-        credit = re.search(
-            r"(?:(at least|at most|exactly|minimum|maximum|至少|最多|正好)\s*)?(\d{1,2}(?:\.\d+)?)\s*(?:credits?|学分)",
-            lower,
-        )
+        credit = re.search(grammar.CREDIT_AMOUNT, lower)
         if credit:
             qualifier, value = credit.groups()
-            if qualifier in ("at least", "minimum", "至少"):
+            if qualifier in grammar.MIN_QUALIFIERS:
                 data["min_credits"] = value
-            elif qualifier in ("at most", "maximum", "最多"):
+            elif qualifier in grammar.MAX_QUALIFIERS:
                 data["max_credits"] = value
             else:
                 data["min_credits"] = data["max_credits"] = value
             recognized = True
-    for clause in re.split(
-        r"[,，。;；.!！？?\n]|\s+and\s+(?=(?:must |keep |drop |exclude |pin |no ))", lower
-    ):
+    for clause in re.split(grammar.PLANNING_CLAUSES, lower):
         ids = _codes(clause)
         if ids:
-            if re.search(r"unpin|取消固定|解除固定", clause):
+            if re.search(grammar.UNPIN, clause):
                 data["pins"] = [c for c in data["pins"] if c not in ids]
-            elif re.search(r"exclude|avoid|do not take|don't take|不选|排除|不想选", clause):
+            elif re.search(grammar.EXCLUDE, clause):
                 data["excluded"] = _add(data["excluded"], ids)
-            elif re.search(r"completed|already took|修过|已修", clause):
+            elif re.search(grammar.COMPLETED, clause):
                 data["completed"] = _add(data["completed"], ids)
-            elif re.search(r"eligible|meet.*prereq|满足先修", clause):
+            elif re.search(grammar.ELIGIBLE, clause):
                 data["eligible"] = _add(data["eligible"], ids)
-            elif re.search(r"\bkeep\b|\bpin\b|\brequired?\b|must take|固定|保留|必修|必须选", clause):
+            elif re.search(grammar.PIN, clause):
                 data["pins"] = _add(data["pins"], ids)
             else:
                 ids = []
             recognized |= bool(ids)
-        for day, pattern in enumerate(DAYS):
+        for day, pattern in enumerate(grammar.DAYS):
             if not re.search(pattern, clause):
                 continue
-            if re.search(r"can attend|allow classes|可以上课|取消限制", clause):
+            if re.search(grammar.ALLOW_CLASSES, clause):
                 data["preferred_free_days"] = [d for d in data["preferred_free_days"] if d != day]
                 data["blocked"] = [
                     b
@@ -163,37 +137,28 @@ def _local(message, profile, pending, snapshot):
             elif day not in resolved_days:
                 question = _question(day)
             recognized = True
-    times = re.search(r"(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|小时)", lower)
+    times = re.search(grammar.HOURS, lower)
     if times:
         data["weekly_hours"] = float(times[1])
         recognized = True
-    for key, names in WEIGHTS.items():
-        m = re.search(r"(?:" + names + r")\s*(?:weight|权重)?\s*[:=：]?\s*(\d+(?:\.\d+)?)\s*%?", lower)
+    for key, names in grammar.WEIGHTS.items():
+        m = re.search(rf"(?:{names}){grammar.WEIGHT_VALUE}", lower)
         if m:
             data["weights"][key] = float(m[1])
             recognized = True
-    if re.search(
-        r"(?:less|lower|reduce|lighter|manageable).{0,14}(?:workload|load)|(?:workload).{0,10}(?:lower|lighter)|降低.{0,5}(?:工作量|负担)|减轻.{0,5}负担|轻松",
-        lower,
-    ):
+    if re.search(grammar.LOWER_WORKLOAD, lower):
         data["weights"]["workload"] = max(30, data["weights"]["workload"] * 1.5)
         recognized = True
-    topic = re.search(
-        r"(?:interested in|interest in|i like|我喜欢|我对|我的兴趣是)\s*([^.,;，。；]{1,75})", lower
-    )
+    topic = re.search(grammar.INTEREST, lower)
     if topic:
-        data["interests"] = _add(data["interests"], [topic[1].split("感兴趣")[0].strip()])
+        data["interests"] = _add(data["interests"], [topic[1].split(grammar.INTEREST_SUFFIX)[0].strip()])
         recognized = True
-    goal = re.search(
-        r"(?:career goal is|research goal is|my goal is|职业目标是|研究目标是)\s*([^.,;，。；]{1,75})", lower
-    )
+    goal = re.search(grammar.GOAL, lower)
     if goal:
         data["goals"] = _add(data["goals"], [goal[1].strip()])
         recognized = True
-    morning = re.search(
-        r"(?:no classes before|can't attend before|不能早于)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", lower
-    )
-    if morning and not any(re.search(pattern, lower) for pattern in DAYS):
+    morning = re.search(grammar.EARLIEST_TIME, lower)
+    if morning and not any(re.search(pattern, lower) for pattern in grammar.DAYS):
         h, minute, meridiem = int(morning[1]), int(morning[2] or 0), morning[3]
         if meridiem and 1 <= h <= 12:
             h = h % 12 + (12 if meridiem == "pm" else 0)
@@ -201,9 +166,9 @@ def _local(message, profile, pending, snapshot):
             data["blocked"].append({"days": list(range(7)), "start": 0, "end": h * 60 + minute})
             recognized = True
     note = question or (
-        "Review the proposed profile, then confirm to generate a timetable. 请核对需求后确认。"
+        "Review the proposed profile, then confirm to generate a timetable."
         if recognized
-        else "Try a credit range, required course, day off or topic, or edit the profile fields. 例如：12–15 学分，保留 DEMO 101。"
+        else "Try a credit range, required course, day off or topic, or edit the profile fields."
     )
     return Profile.model_validate(data), question, note
 
@@ -305,33 +270,18 @@ def _parsed(schema, instruction, content, model_mode, personal_key=None):
     return parsed
 
 
-_CREDIT_UNIT = re.compile(r"\b(?:credits?|créditos?|units?)\b|学分|學分", re.IGNORECASE)
-_WRITTEN_NUMBER = re.compile(
-    r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|"
-    r"fifteen|sixteen|seventeen|eighteen|nineteen|twenty|uno|dos|tres|cuatro|cinco|seis|"
-    r"siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci\w+|veint\w+)\b|[〇零一二两三四五六七八九十百]",
-    re.IGNORECASE,
-)
-_SHORT_CREDIT_ANSWER = re.compile(
-    r"(?:(?:i (?:want|need|would like)|i['’]d like|quiero|necesito|我想要?|我希望)\s*)?"
-    r"(?:(?:between|at least|at most|exactly|entre|至少|最多|正好)\s*)?"
-    r"\d+(?:\.\d+)?(?:\s*(?:[-–—~至到]|to|and|y|a)\s*\d+(?:\.\d+)?)?[.。!！]?",
-    re.IGNORECASE,
-)
-
-
 def _mentions_credits(message: str, previous_question: str | None) -> bool:
     # Require evidence for a numerical credit change. The empty chat also asks
     # about credits, so a short direct answer such as “I'd like 12–15” is valid.
-    if _SHORT_CREDIT_ANSWER.fullmatch(message.strip()):
+    if grammar.SHORT_CREDIT_ANSWER.fullmatch(message.strip()):
         return True
-    if _CREDIT_UNIT.search(message):
-        return any(c.isdigit() for c in message) or bool(_WRITTEN_NUMBER.search(message))
-    if _CREDIT_UNIT.search(previous_question or ""):
-        # An answer may switch topics, e.g. “Keep CS 1110” or “周五没课”.
+    if grammar.CREDIT_UNIT.search(message):
+        return any(c.isdigit() for c in message) or bool(grammar.WRITTEN_NUMBER.search(message))
+    if grammar.CREDIT_UNIT.search(previous_question or ""):
+        # An answer may switch topics, e.g. “Keep CS 1110” or “Keep Friday free”.
         # Accept a quantity-only reply, including number words and polite endings.
-        answer = re.sub(r"[,，]?\s*(?:please|por favor|谢谢)[.。!！]?$", "", message.strip(), flags=re.IGNORECASE)
-        return bool(_SHORT_CREDIT_ANSWER.fullmatch(_WRITTEN_NUMBER.sub("1", answer).strip()))
+        answer = re.sub(grammar.POLITE_ENDING, "", message.strip(), flags=re.IGNORECASE)
+        return bool(grammar.SHORT_CREDIT_ANSWER.fullmatch(grammar.WRITTEN_NUMBER.sub("1", answer).strip()))
     return False
 
 
@@ -400,13 +350,7 @@ def interpret(
 ):
     if not message.strip() or len(message) > 3000:
         raise ValueError("Use a message between 1 and 3,000 characters.")
-    if model_mode in HOSTED_LABELS and re.search(
-        r"unofficial transcript|official transcript|student id|cumulative gpa|成绩单|学号|成績証明書|学籍番号|"
-        r"성적표|성적증명서|학번|expediente académico|certificado de notas|matrícula estudiantil|"
-        r"अंकतालिका|अंकपत्र|छात्र पहचान संख्या",
-        message,
-        re.IGNORECASE,
-    ):
+    if model_mode in HOSTED_LABELS and re.search(grammar.TRANSCRIPT_MARKERS, message, re.IGNORECASE):
         return (
             profile,
             pending,

@@ -36,6 +36,24 @@ def test_conversation_then_revision_keeps_pin_and_friday(opening, answer):
     )
 
 
+def test_local_replies_have_an_english_default_for_multilingual_input():
+    snapshot = load_demo()
+    profile, question, reply = intake.interpret("我对设计感兴趣，希望周五没课。", Profile(), None, "mock", snapshot)
+    assert profile.interests == ["设计"]
+    assert question == "Is keeping Friday free mandatory or a preference?"
+    assert reply.splitlines()[-1] == question
+
+    legacy_question = question + " 这一天必须没有课，还是尽量空出即可？"
+    profile, question, reply = intake.interpret("必须", profile, legacy_question, "mock", snapshot)
+    assert question is None and profile.blocked[0].days == [4]
+    assert reply.splitlines()[-1] == "Review the proposed profile, then confirm to generate a timetable."
+
+    _, _, reply = intake.interpret("Hello", profile, None, "mock", snapshot)
+    assert reply.splitlines()[-1] == (
+        "Try a credit range, required course, day off or topic, or edit the profile fields."
+    )
+
+
 def test_preference_and_invalid_bound():
     snap = load_demo()
     old = Profile()

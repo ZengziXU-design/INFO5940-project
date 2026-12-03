@@ -13,9 +13,10 @@ from coursecompass.agent import academic, codespace, course_levels, intake, subj
 from coursecompass.agent.cornell import load_course_key
 from coursecompass.data import catalog, program_requirements, store
 from coursecompass.domain import Course, Profile, Schedule, ScheduleDiagnostics, Snapshot
+from coursecompass.i18n import program_language as grammar
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.10.0")
+app = FastAPI(title="CourseCompass", version="0.10.1")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)
@@ -374,16 +375,11 @@ def parse_preferences(message, draft, question, snapshot, model_mode, personal_o
 
 def stated_planning_requests(message):
     """Separate a student's own instructions from the credit policy they are asking about."""
-    clauses = re.split(
-        r"(?<=[.!?])\s+|(?<=[。！？;；])|[,，]\s*(?=I |my |only |prefer |我|只选|优先|quiero|prefiero|mi )",
-        message, flags=re.IGNORECASE,
-    )
+    clauses = re.split(grammar.PLANNING_CLAUSES, message, flags=re.IGNORECASE)
     return " ".join(
         clause.strip() for clause in clauses
-        if re.match(r"(?:i (?:want|need|prefer|plan)\b|i['’]d like|my (?:goal|target)\b|"
-                    r"prefer |only (?:show|include|select) |我(?:想修|想选|计划|希望|要修|打算)|(?:我)?(?:只选|优先)|"
-                    r"quiero |prefiero |(?:mi meta|mi objetivo) )", clause.strip(), re.IGNORECASE)
-        and not re.search(r"[?？]|\b(?:whether|if|know|check|find out)\b|是否|如果|查询|知道", clause, re.IGNORECASE)
+        if re.match(grammar.PERSONAL_REQUEST, clause.strip(), re.IGNORECASE)
+        and not re.search(grammar.POLICY_QUESTION, clause, re.IGNORECASE)
         and not program_requirements.asks_about_requirements(clause)
     )
 

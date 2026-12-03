@@ -1,4 +1,5 @@
-"""Every interface language must support the same messages and formatting fields."""
+"""Translations share English source messages and preserve their formatting fields."""
+
 from string import Formatter
 
 import pytest
@@ -11,24 +12,26 @@ def fields(message):
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-def test_catalog_keys_fields_and_chinese_source_text(language):
-    english = catalog("en")
-    if language != "zh":
-        assert catalog(language).keys() == english.keys()
-    for source in english:
+def test_catalog_keys_and_format_fields(language):
+    sources = catalog("zh")
+    assert sources.keys() == catalog("es").keys()
+    for source in sources:
         message = tr(language, source)
         assert message.strip()
         assert "·" not in message
         assert fields(message) == fields(source)
-        if language == "zh":
+        if language == "en":
             assert message == source
         parameters = {name: f"<{name}>" for name in fields(source)}
         assert tr(language, source, **parameters) == message.format(**parameters)
 
 
 def test_locales_offer_distinct_connection_status_and_localize_numeric_fields():
-    for source in ("确认需求并生成课表", "当前对话使用本地规则。", "重新连接 Cornell AI"):
+    sources = ("Confirm and generate timetable", "This conversation is using offline rules.", "Reconnect Cornell AI")
+    for source in sources:
         assert len({tr(language, source) for language in LANGUAGES}) == len(LANGUAGES)
     for language in LANGUAGES:
-        assert "INFO 1300" in tr(language, "{cid} 学分（{bounds}）", cid="INFO 1300", bounds="3–4")
-    assert tr("unsupported", "课程来源") == tr("en", "课程来源")
+        source = "Credits for {cid} ({bounds})"
+        assert "INFO 1300" in tr(language, source, cid="INFO 1300", bounds="3–4")
+    assert tr("unsupported", "Course source") == "Course source"
+    assert tr("zh", "Untranslated interface copy") == "Untranslated interface copy"

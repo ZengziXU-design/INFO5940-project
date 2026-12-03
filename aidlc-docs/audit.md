@@ -266,7 +266,7 @@ No new user input; earlier discussion and installed stage rules applied.
 
 **AI Response / Action**: Recorded both A answers and verified they are consistent with the approved requirements. Updated the plan to organize stories by the student journey and separate the three recovery outcomes. No ambiguity requires a follow-up question.
 
-**Approval prompt**: 请审阅已填好的用户故事生成计划。如果同意，请回复「批准 User Stories 生成计划」。有修改意见可直接指出。
+**Approval prompt (English translation)**: Please review the completed User Stories generation plan. If you agree, reply “Approve the User Stories generation plan.” You can also request specific changes.
 
 **Context**: Awaiting explicit plan approval before generating stories and personas.
 
@@ -334,7 +334,7 @@ No new user input; earlier discussion and installed stage rules applied.
 
 **AI Response / Action**: Prepared the execution plan from the greenfield baseline. Assessed impacts, delivery risks and stage depth. Included Application Design and Units Generation as the two remaining Inception stages after plan approval. Documented the separate later Construction sequence and the stop point after Units Generation approval. Checked the workflow diagram syntax and sequence, and supplied a text alternative. Security and Resiliency extensions remain disabled. PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 are N/A to Workflow Planning and retained in Partial mode for applicable Construction stages.
 
-**Approval prompt**: 请审阅 Workflow Planning 执行计划。可直接提出修改，或回复「批准 Workflow Planning」进入 Application Design。
+**Approval prompt (English translation)**: Please review the Workflow Planning execution plan. You can request changes or reply “Approve Workflow Planning” to move to Application Design.
 
 **Context**: Awaiting approval of the execution plan before Application Design.
 
@@ -368,7 +368,7 @@ Ah, 我觉得呢就是推荐课程和这个手动排课它并不是特别冲突�
 
 **AI Response / Action**: Recorded a single prefilled timetable plus individually recommended alternative courses as the revised product scope. Updated the README, both input documents, requirements (primarily F5, F6, FR-06 and FR-08), user stories and personas, and execution plan. The alternatives can overlap each other, since each is evaluated as a possible edit to the active timetable. Documented drag and click entry points, conflict cues, cancellation, deterministic validation after a proposed edit, explicit confirmation and protection of pinned courses. Historical approvals still refer to their reviewed revisions. Application Design and Units Generation remain in the milestone sequence, with the stop point after Units approval.
 
-**Approval prompt**: 请审阅更新后的需求、用户故事和执行计划。可直接提出修改，或回复「批准更新后的 Workflow Planning」进入 Application Design。
+**Approval prompt (English translation)**: Please review the updated requirements, user stories and execution plan. You can request changes or reply “Approve the updated Workflow Planning” to move to Application Design.
 
 **Context**: The product direction is confirmed in chat. The revised documents and execution plan are presented for review before Application Design.
 
@@ -396,7 +396,7 @@ Ah, 我觉得呢就是推荐课程和这个手动排课它并不是特别冲突�
 
 **AI Response / Action**: Prepared inception/plans/application-design-plan.md, defining the high-level design scope and all five v1.0.1 Application Design deliverables. Presented three decisions on the replacement scope, how conversational recalculation affects manual edits, and ownership of local working state. Both drag and click entry points use the same validation workflow. The Security and Resiliency extensions remain disabled. Partial PBT is carried forward to its applicable Construction stages.
 
-**Questions prompt**: 请审阅 Application Design 计划中的三个设计问题，回复 Q1=A/B/C，Q2=A/B/C，Q3=A/B/C。选 C 时请说明你希望的做法。
+**Questions prompt (English translation)**: Please review the three questions in the Application Design plan and send an A, B or C choice for each of Q1, Q2 and Q3. For any C choice, explain what you would like to do.
 
 **Context**: Waiting for the design answers before generating the Application Design artifacts.
 
@@ -422,7 +422,7 @@ Ah, 我觉得呢就是推荐课程和这个手动排课它并不是特别冲突�
 
 **AI Response / Action**: Generated the consolidated application design, components, component methods, services, and component dependencies. Verified coverage of F1–F8, FR-01–FR-10, NFR-01–NFR-06, and US-01–US-13. Validated document links, diagram structure, and edit transitions for cancellation, stale confirmation, and valid commit. The docs include pinned-course protection, provider provenance, unavailable evidence, clarification and no-result outcomes, and the labeled local demo path. Security and Resiliency Baseline extensions remain disabled. PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 are N/A at this stage and carry forward in Partial mode.
 
-**Approval prompt**: 请审阅 Application Design 的总览和配套文档。可以提出修改，或回复「批准 Application Design」进入 Units Generation。
+**Approval prompt (English translation)**: Please review the Application Design overview and supporting documents. You can request changes or reply “Approve Application Design” to move to Units Generation.
 
 **Context**: Awaiting explicit approval of the Application Design artifacts before Units Generation. Construction remains outside this milestone.
 

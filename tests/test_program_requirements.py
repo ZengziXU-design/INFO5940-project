@@ -34,6 +34,17 @@ def test_intake_is_not_catalog_lookup(message):
     assert not programs.asks_about_requirements(message)
 
 
+def test_program_reply_language_is_explicit(published):
+    question = "我是 CS 本科生。查询我的项目每学期要修多少学分？"
+    english = programs.lookup_requirements(question, Profile())
+    assert english == programs.lookup_requirements(question, Profile(), "en")
+    assert english == programs.lookup_requirements(question, Profile(), "unknown")
+    for language in ("zh", "es"):
+        localized = programs.lookup_requirements(question, Profile(), language)
+        assert localized["text"] != english["text"]
+        assert localized["sources"] == english["sources"]
+
+
 def test_directory_only_returns_official_degree_links():
     rows = programs._parse_directory(DIRECTORY_ROWS)
     assert rows == [

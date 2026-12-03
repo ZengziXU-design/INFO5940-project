@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from math import isfinite
 
 from coursecompass.domain import Course, Package, Profile, course_number
+from coursecompass.i18n import intake_language as grammar
 
 DIMENSIONS = ("interest", "relevance", "teaching", "workload", "difficulty", "convenience")
 
@@ -50,19 +51,6 @@ def profile_level_penalty(profile: Profile, course_id: str) -> int:
     return level_penalty(profile.degree_level, course_id)
 
 
-# These broad student terms share a meaning across the interface languages.
-# More specific requests (for example, analog IC design) retain their qualifiers.
-_IC_DESIGN_GOAL = re.compile(
-    r"(?:(?:我想|希望|想要|想)?(?:攻读|学习|研究|从事)?\s*(?:ic|芯片|集成电路)\s*设计"
-    r"|(?:ic|integrated[- ]circuit|chip) design|diseño de (?:chips|circuitos integrados))",
-    re.IGNORECASE,
-)
-_IC_DESIGN_EVIDENCE = re.compile(
-    r"\b(?:(?:ic|chip|integrated circuit|vlsi|asic) design"
-    r"|design (?:of|for) (?:integrated circuits|chips|asics))\b"
-)
-
-
 def topic_fit(course: Course, targets: list[str]) -> float | None:
     def words(text):
         return set(re.findall(r"\w+", text.casefold()))
@@ -76,9 +64,9 @@ def topic_fit(course: Course, targets: list[str]) -> float | None:
     for term, tokens in terms:
         if tokens <= source:
             matches += 1
-        elif _IC_DESIGN_GOAL.fullmatch(term):
+        elif grammar.IC_DESIGN_GOAL.fullmatch(term):
             evidence = re.sub(r"[^\w]+", " ", description.casefold())
-            matches += bool(_IC_DESIGN_EVIDENCE.search(evidence))
+            matches += bool(grammar.IC_DESIGN_EVIDENCE.search(evidence))
     return matches / len(terms)
 
 

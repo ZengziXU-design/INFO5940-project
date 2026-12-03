@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 import streamlit as st
 
 from coursecompass.ui.board_i18n import LOCALES, explanation_lines, label, localize_reason, weekdays
+from coursecompass.ui.locales import REVIEW_TERMS
 from coursecompass.ui.palette import PALETTE_CSS
 
 COLORS = ("ruby", "blue", "jade", "amber", "gray")
@@ -483,7 +484,7 @@ def course_details(course, reason, package_id=None, *, active=False, locale="en"
         else t("No reliable estimate of weekly out-of-class study is available.")
     )
     has_review = any(
-        any(tag in e.get("label", "").lower() for tag in ("review", "rating", "评价")) for e in evidence
+        any(tag in e.get("label", "").lower() for tag in REVIEW_TERMS) for e in evidence
     )
     review = (
         "" if has_review else f"<p>{h(t('No sourced reviews of teaching or difficulty are available.'))}</p>"

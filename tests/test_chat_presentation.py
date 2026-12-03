@@ -38,7 +38,20 @@ def test_previous_offline_or_direct_answers_and_privacy_turns_remain_attributed(
         "question": "Previous clarification?",
     }
     body, note = app.assistant_message(privacy, "cornell")
-    assert body == app.tr("en", "请在需求编辑器里手动填写已修课程编号。") and note == "Processed locally"
+    assert body == "Enter completed course codes in the preferences editor." and note == "Processed locally"
+
+
+@pytest.mark.parametrize(("language", "expected"), [
+    ("en", "Must Fri be free all day, or would you prefer to keep it free?"),
+    ("zh", "周五必须全天没有课，还是希望尽量留空？"),
+    ("es", "¿Necesitas tener todo el vie libre o es una preferencia?"),
+])
+def test_localizes_current_and_legacy_weekday_questions(monkeypatch, language, expected):
+    monkeypatch.setattr(app, "locale", lambda: language)
+    question = "Is keeping Friday free mandatory or a preference?"
+    for suffix in ("", " 这一天必须没有课，还是尽量空出即可？"):
+        message = {"feedback": "", "question": question + suffix}
+        assert app.assistant_message(message, "cornell") == (expected, "")
 
 
 def test_chat_shows_model_once_and_escapes_user_and_assistant_text(monkeypatch):

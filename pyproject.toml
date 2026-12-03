@@ -1,6 +1,6 @@
 [project]
 name = "coursecompass"
-version = "0.10.0"
+version = "0.10.1"
 description = "Local conversational course planning for Cornell students"
 requires-python = ">=3.12,<3.13"
 dependencies = [

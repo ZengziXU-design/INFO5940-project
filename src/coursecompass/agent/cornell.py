@@ -71,7 +71,7 @@ def _install(key):
 
 def main(args=None):
     args = sys.argv[1:] if args is None else args
-    usage = "用法：双击 Connect-Cornell.command，或在终端运行 ./Connect-Cornell.command '密钥文件路径'"
+    usage = 'Usage: open Connect-Cornell.command or run ./Connect-Cornell.command "/path/to/your-key.txt"'
     if args in (["--help"], ["-h"]):
         print(usage)
         return 0
@@ -87,22 +87,22 @@ def main(args=None):
                 return 2
             with warnings.catch_warnings():
                 warnings.simplefilter("error", getpass.GetPassWarning)
-                raw = getpass.getpass("输入 Cornell AI Gateway 密钥（隐藏输入；直接回车取消）：")
+                raw = getpass.getpass("Enter your Cornell AI Gateway key (hidden input, press Enter to cancel): ")
             if not raw.strip():
-                print("已取消。")
+                print("Cancelled.")
                 return 0
             key = _token(raw)
         if not key:
-            print("请输入单行密钥，或选择仅包含密钥的文本文件。", file=sys.stderr)
+            print("Enter a single-line key or choose a text file that contains only the key.", file=sys.stderr)
             return 1
         _install(key)
     except (KeyboardInterrupt, EOFError):
-        print("\n已取消。")
+        print("\nCancelled.")
         return 0
     except (OSError, UnicodeError, getpass.GetPassWarning):
-        print("无法读取或保存密钥。请检查文件路径和访问权限。", file=sys.stderr)
+        print("Could not read or save the key. Check the file path and permissions.", file=sys.stderr)
         return 1
-    print("已在本机保存 Cornell 密钥。打开 CourseCompass，或返回页面重新连接课程提供的 GPT-4o。")
+    print("The Cornell key was saved on this computer. Open CourseCompass or click Reconnect Cornell AI.")
     return 0
 
 

@@ -1,435 +1,1327 @@
-%PDF-1.4
-%ìåãû ReportLab Generated PDF document (opensource)
+%PDF-1.3
+%‚„œ”
 1 0 obj
 <<
-/F1 2 0 R /F2+0 77 0 R /F3+0 81 0 R /F4+0 85 0 R /F5+0 89 0 R
+/Outlines 2 0 R
+/PageMode /UseNone
+/Pages 40 0 R
+/Type /Catalog
 >>
 endobj
 2 0 obj
 <<
-/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+/Count 10
+/First 3 0 R
+/Last 12 0 R
+/Type /Outlines
 >>
 endobj
 3 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Confirm & see timetable) /Dest [ 18 0 R /Fit ] /Rect [ 668 140 950 182 ] /Subtype /Link /Type /Annot
+/Next 4 0 R
+/Dest [ 13 0 R /Fit ]
+/Parent 2 0 R
+/Title (Confirm the student\220s request)
 >>
 endobj
 4 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
+/Next 5 0 R
+/Prev 3 0 R
+/Dest [ 15 0 R /Fit ]
+/Parent 2 0 R
+/Title (One plan\054 with room to change)
 >>
 endobj
 5 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 18 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
+/Next 6 0 R
+/Dest [ 17 0 R /Fit ]
+/Parent 2 0 R
+/Prev 4 0 R
+/Title (DEMO 315  \057  Field Methods)
 >>
 endobj
 6 0 obj
 <<
-/Annots [ 3 0 R 4 0 R 5 0 R ] /Contents 104 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
+/Next 7 0 R
+/Dest [ 19 0 R /Fit ]
+/Parent 2 0 R
+/Prev 5 0 R
+/Title (Preview a one\055for\055one swap)
 >>
 endobj
 7 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Alternative DEMO 315 details) /Dest [ 23 0 R /Fit ] /Rect [ 54 233 247 393 ] /Subtype /Link /Type /Annot
+/Next 8 0 R
+/Dest [ 21 0 R /Fit ]
+/Parent 2 0 R
+/Prev 6 0 R
+/Title (Cancelled  \057  original plan kept)
 >>
 endobj
 8 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 101 details) /Dest [ 63 0 R /Fit ] /Rect [ 333 347.0556 451.6 384 ] /Subtype /Link /Type /Annot
+/Next 9 0 R
+/Dest [ 41 0 R /Fit ]
+/Parent 2 0 R
+/Prev 7 0 R
+/Title (Confirmed  \057  DEMO 315 added)
 >>
 endobj
 9 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 101 details) /Dest [ 63 0 R /Fit ] /Rect [ 578.2 347.0556 696.8 384 ] /Subtype /Link /Type /Annot
+/Next 10 0 R
+/Dest [ 53 0 R /Fit ]
+/Parent 2 0 R
+/Prev 8 0 R
+/Title (When a fixed class makes the plan impossible)
 >>
 endobj
 10 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 210 details) /Dest [ 68 0 R /Fit ] /Rect [ 455.6 258.3889 574.2 295.3333 ] /Subtype /Link /Type /Annot
+/Next 11 0 R
+/Dest [ 24 0 R /Fit ]
+/Parent 2 0 R
+/Prev 9 0 R
+/Title (DEMO 101  \057  Visual Evidence)
 >>
 endobj
 11 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 210 details) /Dest [ 68 0 R /Fit ] /Rect [ 700.8 258.3889 819.4 295.3333 ] /Subtype /Link /Type /Annot
+/Next 12 0 R
+/Dest [ 29 0 R /Fit ]
+/Parent 2 0 R
+/Prev 10 0 R
+/Title (DEMO 210  \057  Design Inquiry)
 >>
 endobj
 12 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 240 details) /Dest [ 73 0 R /Fit ] /Rect [ 333 125.3889 451.6 162.3333 ] /Subtype /Link /Type /Annot
+/Dest [ 34 0 R /Fit ]
+/Parent 2 0 R
+/Prev 11 0 R
+/Title (DEMO 240  \057  Systems Studio)
 >>
 endobj
 13 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 240 details) /Dest [ 73 0 R /Fit ] /Rect [ 578.2 125.3889 696.8 162.3333 ] /Subtype /Link /Type /Annot
+/Annots [ 14 0 R 27 0 R 111 0 R ]
+/Contents 112 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 14 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Open course detail) /Dest [ 63 0 R /Fit ] /Rect [ 986 115 1210 157 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Confirm \046 see timetable)
+/Dest [ 15 0 R /Fit ]
+/Rect [ 668 140 950 182 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 15 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 6 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
+/Annots [ 16 0 R 23 0 R 44 0 R 81 0 R 82 0 R 47 0 R 48 0 R 49 0 R 106 0 R 27 0 R 108 0 R ]
+/Contents 109 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 16 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Alternative DEMO 315 details)
+/Dest [ 17 0 R /Fit ]
+/Rect [ 54 233 247 393 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 17 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 23 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
+/Annots [ 18 0 R 26 0 R 27 0 R 97 0 R ]
+/Contents 98 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 18 0 obj
 <<
-/Annots [ 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R 14 0 R 15 0 R 16 0 R 
-  17 0 R ] /Contents 105 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
+/Border [ 0 0 0 ]
+/Contents (Preview replacement)
+/Dest [ 19 0 R /Fit ]
+/Rect [ 685 141 955 183 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 19 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Preview replacement) /Dest [ 29 0 R /Fit ] /Rect [ 685 141 955 183 ] /Subtype /Link /Type /Annot
+/Annots [ 20 0 R 90 0 R 91 0 R 27 0 R 93 0 R ]
+/Contents 94 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 20 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 18 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Cancel)
+/Dest [ 21 0 R /Fit ]
+/Rect [ 817 139 973 181 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 21 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
+/Annots [ 16 0 R 23 0 R 44 0 R 81 0 R 82 0 R 47 0 R 48 0 R 49 0 R 50 0 R 27 0 R 88 0 R ]
+/Contents 89 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
-endobj
-22 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 29 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 23 0 obj
 <<
-/Annots [ 19 0 R 20 0 R 21 0 R 22 0 R ] /Contents 106 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
+/Border [ 0 0 0 ]
+/Contents (DEMO 101 details)
+/Dest [ 24 0 R /Fit ]
+/Rect [ 333 347.0556 451.6 384 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 24 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Cancel) /Dest [ 41 0 R /Fit ] /Rect [ 817 139 973 181 ] /Subtype /Link /Type /Annot
+/Annots [ 25 0 R 26 0 R 27 0 R 28 0 R ]
+/Contents 79 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 25 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Confirm swap) /Dest [ 53 0 R /Fit ] /Rect [ 985 139 1211 181 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Open initial timetable)
+/Dest [ 15 0 R /Fit ]
+/Rect [ 685 141 917 183 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 26 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 23 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (\074 Back)
+/Dest [ 15 0 R /Fit ]
+/Rect [ 832 22 940 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 27 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Initial plan)
+/Dest [ 15 0 R /Fit ]
+/Rect [ 950 22 1095 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 28 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 41 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 29 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 29 0 obj
 <<
-/Annots [ 24 0 R 25 0 R 26 0 R 27 0 R 28 0 R ] /Contents 107 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
+/Annots [ 25 0 R 31 0 R 27 0 R 33 0 R ]
+/Contents 78 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
-endobj
-30 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Alternative DEMO 315 details) /Dest [ 23 0 R /Fit ] /Rect [ 54 233 247 393 ] /Subtype /Link /Type /Annot
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 31 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 101 details) /Dest [ 63 0 R /Fit ] /Rect [ 333 347.0556 451.6 384 ] /Subtype /Link /Type /Annot
->>
-endobj
-32 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (DEMO 101 details) /Dest [ 63 0 R /Fit ] /Rect [ 578.2 347.0556 696.8 384 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (\074 Back)
+/Dest [ 24 0 R /Fit ]
+/Rect [ 832 22 940 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 33 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 210 details) /Dest [ 68 0 R /Fit ] /Rect [ 455.6 258.3889 574.2 295.3333 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 34 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 34 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 210 details) /Dest [ 68 0 R /Fit ] /Rect [ 700.8 258.3889 819.4 295.3333 ] /Subtype /Link /Type /Annot
+/Annots [ 25 0 R 36 0 R 27 0 R 38 0 R ]
+/Contents 39 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >>
-endobj
-35 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (DEMO 240 details) /Dest [ 73 0 R /Fit ] /Rect [ 333 125.3889 451.6 162.3333 ] /Subtype /Link /Type /Annot
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 36 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 240 details) /Dest [ 73 0 R /Fit ] /Rect [ 578.2 125.3889 696.8 162.3333 ] /Subtype /Link /Type /Annot
->>
-endobj
-37 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Open course detail) /Dest [ 63 0 R /Fit ] /Rect [ 986 115 1210 157 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (\074 Back)
+/Dest [ 29 0 R /Fit ]
+/Rect [ 832 22 940 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 38 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 29 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Restart)
+/Dest [ 13 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 39 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
+/Length 5234
 >>
+stream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(COURSE DETAIL  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(DEMO 240  \057  Systems Studio) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(Review course facts\054 the recommendation rationale\054 and any missing evidence\056 Use the button to continue\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 114 m
+634 114 l
+639.528 114 644 118.472 644 124 c
+644 495 l
+644 500.528 639.528 505 634 505 c
+52 505 l
+46.472 505 42 500.528 42 495 c
+42 124 l
+42 118.472 46.472 114 52 114 c
+h
+B*
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+672 114 m
+1228 114 l
+1233.528 114 1238 118.472 1238 124 c
+1238 495 l
+1238 500.528 1233.528 505 1228 505 c
+672 505 l
+666.472 505 662 500.528 662 495 c
+662 124 l
+662 118.472 666.472 114 672 114 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 462 Tm
+/F2+0 28 Tf
+33.6 TL
+(Course information) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+72 413 m
+219 413 l
+222.3168 413 225 415.6832 225 419 c
+225 437 l
+225 440.3168 222.3168 443 219 443 c
+72 443 l
+68.6832 443 66 440.3168 66 437 c
+66 419 l
+66 415.6832 68.6832 413 72 413 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 78 422 Tm
+/F3+0 15 Tf
+18 TL
+(Synthetic record) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 377 Tm
+/F4+0 22 Tf
+26.4 TL
+(Explore how parts of a system interact through) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 347 Tm
+/F4+0 22 Tf
+26.4 TL
+(studio\055based exercises\056) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 291 Tm
+/F3+0 17 Tf
+20.4 TL
+(Meeting days) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 526.0176 291 Tm
+/F3+0 18 Tf
+21.6 TL
+(Mon \057 Wed) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 277 m
+616 277 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 233 Tm
+/F3+0 17 Tf
+20.4 TL
+(Meeting time) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 513.915 233 Tm
+/F3+0 18 Tf
+21.6 TL
+(14\07200\00114\07250) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 219 m
+616 219 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 175 Tm
+/F3+0 17 Tf
+20.4 TL
+(Credits) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 605.9893 175 Tm
+/F3+0 18 Tf
+21.6 TL
+(4) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 161 m
+616 161 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 462 Tm
+/F2+0 28 Tf
+33.6 TL
+(Why this course appears) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 410 Tm
+/F4+0 22 Tf
+26.4 TL
+(Its afternoon meetings fit beside the fixed morning) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 379 Tm
+/F4+0 22 Tf
+26.4 TL
+(class\056) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+685 340 m
+1216 340 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 685 299 Tm
+/F3+0 19 Tf
+22.8 TL
+(Evidence available) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 685 264 Tm
+/F4+0 20 Tf
+24 TL
+(No instructor reviews\054 workload figures or difficulty) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 685 236 Tm
+/F4+0 20 Tf
+24 TL
+(estimates are available for this synthetic record\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+693 141 m
+909 141 l
+913.4224 141 917 144.5776 917 149 c
+917 175 l
+917 179.4224 913.4224 183 909 183 c
+693 183 l
+688.5776 183 685 179.4224 685 175 c
+685 149 l
+685 144.5776 688.5776 141 693 141 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 715.0413 156 Tm
+/F3+0 17 Tf
+20.4 TL
+(Open initial timetable) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(10 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1140.711 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Restart) Tj
+T*
+ET
+
+endstream
 endobj
 40 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 53 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
+/Count 10
+/Kids [ 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 41 0 R 53 0 R 24 0 R 29 0 R 34 0 R ]
+/Type /Pages
 >>
 endobj
 41 0 obj
 <<
-/Annots [ 30 0 R 31 0 R 32 0 R 33 0 R 34 0 R 35 0 R 36 0 R 37 0 R 38 0 R 39 0 R 
-  40 0 R ] /Contents 108 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
+/Annots [ 42 0 R 23 0 R 44 0 R 45 0 R 46 0 R 47 0 R 48 0 R 49 0 R 50 0 R 27 0 R 52 0 R ]
+/Contents 77 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 42 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Alternative DEMO 210 details) /Dest [ 68 0 R /Fit ] /Rect [ 54 233 247 393 ] /Subtype /Link /Type /Annot
->>
-endobj
-43 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (DEMO 101 details) /Dest [ 63 0 R /Fit ] /Rect [ 333 347.0556 451.6 384 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Alternative DEMO 210 details)
+/Dest [ 29 0 R /Fit ]
+/Rect [ 54 233 247 393 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 44 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 101 details) /Dest [ 63 0 R /Fit ] /Rect [ 578.2 347.0556 696.8 384 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (DEMO 101 details)
+/Dest [ 24 0 R /Fit ]
+/Rect [ 578.2 347.0556 696.8 384 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 45 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 315 details) /Dest [ 23 0 R /Fit ] /Rect [ 455.6 258.3889 574.2 295.3333 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (DEMO 315 details)
+/Dest [ 17 0 R /Fit ]
+/Rect [ 455.6 258.3889 574.2 295.3333 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 46 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 315 details) /Dest [ 23 0 R /Fit ] /Rect [ 700.8 258.3889 819.4 295.3333 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (DEMO 315 details)
+/Dest [ 17 0 R /Fit ]
+/Rect [ 700.8 258.3889 819.4 295.3333 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 47 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 240 details) /Dest [ 73 0 R /Fit ] /Rect [ 333 125.3889 451.6 162.3333 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (DEMO 240 details)
+/Dest [ 34 0 R /Fit ]
+/Rect [ 333 125.3889 451.6 162.3333 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 48 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (DEMO 240 details) /Dest [ 73 0 R /Fit ] /Rect [ 578.2 125.3889 696.8 162.3333 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (DEMO 240 details)
+/Dest [ 34 0 R /Fit ]
+/Rect [ 578.2 125.3889 696.8 162.3333 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 49 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Open course detail) /Dest [ 63 0 R /Fit ] /Rect [ 986 115 1210 157 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Open course detail)
+/Dest [ 24 0 R /Fit ]
+/Rect [ 986 115 1210 157 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 50 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 29 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
->>
-endobj
-51 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (\074 Back)
+/Dest [ 19 0 R /Fit ]
+/Rect [ 832 22 940 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 52 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 58 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 53 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 53 0 obj
 <<
-/Annots [ 42 0 R 43 0 R 44 0 R 45 0 R 46 0 R 47 0 R 48 0 R 49 0 R 50 0 R 51 0 R 
-  52 0 R ] /Contents 109 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
+/Annots [ 54 0 R 55 0 R 27 0 R 57 0 R ]
+/Contents 58 0 R
+/MediaBox [ 0 0 1280 720 ]
+/Parent 40 0 R
+/Resources <<
+/Font 59 0 R
+/ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
 >>
 endobj
 54 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Return to confirmed plan) /Dest [ 53 0 R /Fit ] /Rect [ 667 139 942 181 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Return to confirmed plan)
+/Dest [ 41 0 R /Fit ]
+/Rect [ 667 139 942 181 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 55 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 53 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
->>
-endobj
-56 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (\074 Back)
+/Dest [ 41 0 R /Fit ]
+/Rect [ 832 22 940 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 57 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 63 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 24 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 58 0 obj
 <<
-/Annots [ 54 0 R 55 0 R 56 0 R 57 0 R ] /Contents 110 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
+/Length 5030
 >>
+stream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(NEW HARD CONSTRAINT  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(When a fixed class makes the plan impossible) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(Keeping Monday free conflicts with the fixed course\056 Keep the current timetable while the student decides\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 113 m
+613 113 l
+618.528 113 623 117.472 623 123 c
+623 495 l
+623 500.528 618.528 505 613 505 c
+52 505 l
+46.472 505 42 500.528 42 495 c
+42 123 l
+42 117.472 46.472 113 52 113 c
+h
+B*
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+653 113 m
+1228 113 l
+1233.528 113 1238 117.472 1238 123 c
+1238 495 l
+1238 500.528 1233.528 505 1228 505 c
+653 505 l
+647.472 505 643 500.528 643 495 c
+643 123 l
+643 117.472 647.472 113 653 113 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 67 460 Tm
+/F2+0 28 Tf
+33.6 TL
+(A new request) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+74 355 m
+591 355 l
+595.4224 355 599 358.5776 599 363 c
+599 427 l
+599 431.4224 595.4224 435 591 435 c
+74 435 l
+69.5776 435 66 431.4224 66 427 c
+66 363 l
+66 358.5776 69.5776 355 74 355 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 84 387 Tm
+/F4+0 23 Tf
+27.6 TL
+(\001I also need Mondays entirely free\056\002) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 67 306 Tm
+/F3+0 17 Tf
+20.4 TL
+(Existing fixed course) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 67 270 Tm
+/F3+0 24 Tf
+28.8 TL
+(DEMO 101  \057  Visual Evidence) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 67 224 Tm
+/F4+0 21 Tf
+25.2 TL
+(Mon \057 Wed   09\07200\00309\07250) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 67 181 Tm
+/F4+0 18 Tf
+21.6 TL
+(This synthetic record has only one section\056) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 667 460 Tm
+/F2+0 28 Tf
+33.6 TL
+(No feasible plan) Tj
+T*
+ET
+0.960784 0.917647 0.862745 rg
+n
+673 408 m
+853 408 l
+856.3168 408 859 410.6832 859 414 c
+859 432 l
+859 435.3168 856.3168 438 853 438 c
+673 438 l
+669.6832 438 667 435.3168 667 432 c
+667 414 l
+667 410.6832 669.6832 408 673 408 c
+h
+f*
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 679 417 Tm
+/F3+0 15 Tf
+18 TL
+(Fixed\055course conflict) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 667 370 Tm
+/F4+0 22 Tf
+26.4 TL
+(DEMO 101 must remain\056 Its Monday meeting violates) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 667 339 Tm
+/F4+0 22 Tf
+26.4 TL
+(the new Monday\055free rule\056) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 667 275 Tm
+/F3+0 18 Tf
+21.6 TL
+(The student can choose) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 667 242 Tm
+/F4+0 20 Tf
+24 TL
+(Keep the class and allow its Monday meeting\054 or unpin it and) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 667 214 Tm
+/F4+0 20 Tf
+24 TL
+(search again\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+675 139 m
+934 139 l
+938.4224 139 942 142.5776 942 147 c
+942 173 l
+942 177.4224 938.4224 181 934 181 c
+675 181 l
+670.5776 181 667 177.4224 667 173 c
+667 147 l
+667 142.5776 670.5776 139 675 139 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 703.4421 154 Tm
+/F3+0 17 Tf
+20.4 TL
+(Return to confirmed plan) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(07 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
 endobj
 59 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Open initial timetable) /Dest [ 18 0 R /Fit ] /Rect [ 685 141 917 183 ] /Subtype /Link /Type /Annot
+/F1 60 0 R
+/F2+0 61 0 R
+/F3+0 65 0 R
+/F4+0 69 0 R
 >>
 endobj
 60 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 18 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
 >>
 endobj
 61 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
+/BaseFont /AAAAAA+Georgia
+/FirstChar 0
+/FontDescriptor 62 0 R
+/LastChar 127
+/Name /F2+0
+/Subtype /TrueType
+/ToUnicode 64 0 R
+/Type /Font
+/Widths [ 1000 226.5625 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 241.2109 331.0547 411.6211 643.0664 609.8633 817.3828 710.4492 215.332 375 375 472.168 643.0664 269.5312 374.0234 269.5312 468.75 613.7695 429.6875 558.5938 551.7578 564.9414 528.3203 565.918 502.4414 596.1914 565.918 312.5 312.5 643.0664 643.0664 643.0664 478.5156 928.7109 670.8984 653.8086 642.0898 749.0234 653.3203 599.1211 725.0977 814.9414 389.6484 517.5781 694.3359 603.5156 927.2461 767.0898 744.1406 609.8633 744.1406 701.6602 561.0352 618.6523 756.3477 666.5039 975.5859 710.4492 615.2344 601.5625 375 468.75 375 643.0664 643.0664 500 503.9062 560.0586 454.1016 574.2188 483.3984 325.1953 509.2773 582.0312 292.9688 291.9922 535.6445 286.1328 880.8594 590.8203 539.0625 571.2891 559.5703 409.668 432.1289 345.2148 575.1953 496.582 737.3047 504.8828 492.1875 443.8477 430.1758 375 430.1758 643.0664 0 ]
 >>
 endobj
 62 0 obj
 <<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 68 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
+/Ascent 756.3477
+/CapHeight 692.8711
+/Descent -216.7969
+/Flags 4
+/FontBBox [ -490.2344 -303.2227 1796.387 1074.707 ]
+/FontFile2 63 0 R
+/FontName /AAAAAA+Georgia
+/ItalicAngle 0
+/MissingWidth 1000
+/StemV 87
+/Type /FontDescriptor
 >>
 endobj
 63 0 obj
 <<
-/Annots [ 59 0 R 60 0 R 61 0 R 62 0 R ] /Contents 111 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
->>
-endobj
-64 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Open initial timetable) /Dest [ 18 0 R /Fit ] /Rect [ 685 141 917 183 ] /Subtype /Link /Type /Annot
->>
-endobj
-65 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 63 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
->>
-endobj
-66 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
->>
-endobj
-67 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Next >) /Dest [ 73 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
->>
-endobj
-68 0 obj
-<<
-/Annots [ 64 0 R 65 0 R 66 0 R 67 0 R ] /Contents 112 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
->>
-endobj
-69 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Open initial timetable) /Dest [ 18 0 R /Fit ] /Rect [ 685 141 917 183 ] /Subtype /Link /Type /Annot
->>
-endobj
-70 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (< Back) /Dest [ 68 0 R /Fit ] /Rect [ 832 22 940 64 ] /Subtype /Link /Type /Annot
->>
-endobj
-71 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Initial plan) /Dest [ 18 0 R /Fit ] /Rect [ 950 22 1095 64 ] /Subtype /Link /Type /Annot
->>
-endobj
-72 0 obj
-<<
-/Border [ 0 0 0 ] /Contents (Restart) /Dest [ 6 0 R /Fit ] /Rect [ 1104 22 1236 64 ] /Subtype /Link /Type /Annot
->>
-endobj
-73 0 obj
-<<
-/Annots [ 69 0 R 70 0 R 71 0 R 72 0 R ] /Contents 113 0 R /MediaBox [ 0 0 1280 720 ] /Parent 103 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
->>
-endobj
-74 0 obj
-<<
-/Filter [ /FlateDecode ] /Length 674
->>
-stream
-xúm’MkQ∆ÒΩübñ-]ËùÛñÄi“î,˙B”/`Ùö
-Õ(£Y‰€˜<>í‹ñ
-z˛„ùë∏8”Îªõªa{Ï¶ﬂ«›ÍæªÕvXèı∞{Wµ{®è€aR˙nΩ]œWßœ’”r?ôÊ√˜/ác}∫6ª…|ﬁM‰··8ætÔÆNØüÎn|‹.ﬂO¶ﬂ∆u∑√„éÓü˜˚ﬂı©«n6Y,∫u›‰èYÓø.üj7˝˚˛∑”ü/˚⁄ıßÎB‹j∑Æá˝rU«ÂX'ÛŸl—Õ„v1©√˙ü≥“_ôáÕÍ◊r<ﬂ;À◊"ªd˜≥râÓõÔ•im⁄öˆ¶£Èã¶/õæj˙c”◊Mﬂ4˝©È€∑.çøî¶i¸•Òó∆_i¸•Òó∆_i¸•Òó∆_i¸=˝˝©ÈœëMél˙sd”ü#õ˛ŸÙÁ»¶?G6˝9≤ÈÔÒˇˆÙÁ»¶?G6˝9≤ÈœëMél˙sLÊBø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ùü7ƒy`W`ΩΩ.†’Û8Ên:Ì¿”‚¡ ŸıuMÓw{<Ö˜äõiendstream
-endobj
-75 0 obj
-<<
-/Filter [ /FlateDecode ] /Length 25441 /Length1 37700
+/Filter [ /FlateDecode ]
+/Length1 37700
+/Length 25441
 >>
 stream
 xú§º	|[≈µ?>sÔ’’.]Ì˚zµXíÂ+KñÂ]◊ªc«Òíƒ±ù8vˆ=vÑ≠âC $Ñ-eáb÷∂ÄCm°i·AKK°P∫˝•mÌ£Z~îGÀˇôë‰∫ºﬂÁ˜lÈjfÓ6˜ú3Á|œô3@ ÄÏ4ËÌY*$?s”e®Â7Ë;∂n«ö	˘üÌ ¿:Ù5Ø€s°W‘5°]‘2Tˇ˘∆âM;&b√ 0• ∞om⁄~È∆·‹Óı (U Ï˘“Êk÷ˇÓø[Vp≈’Ë§ Õ®A˜cÂ_P˝,™6Ô∏íØˇá€ÇÍÁ–ıÆﬁ>ænMÎ¶PÄ+∑£˝œÔXs…˝]Ÿ WU†∫wÁö˛zÈçw°:∫ø≤nb|˜ÖsK¿ ÆøÔü∏`√ƒt¯(∫◊ı” –7ö>o  ì‹!I°#ÓÃˇRn∞ÅÍghäëPÙ•i‘v,¯Î^Íıxs¨:◊ûó¿Ôy∏Ô£-9ÇÔ0Â Ÿ†,Tê“~“˙ø˘£/‘kHÅ»Å(—ı’@¥Ä:†`&``6`‡.‡‘+@Ñ@îÄàÇ(qPê Â 	R†§A%»Ä*Pj@-®ı†d—37Ç&–Z@+hÌ†,ù†,›`	ËΩ†ÙÉ•`X¿
@@ -544,50 +1436,53 @@ L¬kåÀÅú⁄8æ˜Có$Ñ∆@˙4√ÙG·s5t#–oø%‡3CÔÑ˜!r	|¢ÿ√0\?ˆS0&*—Bøåø«ùÛ·@5Lïo
 ˙¢%qËÃï)-Ü(K0ﬂW‡4Öÿª∞˚µê=8%◊h>ßpkÂp∑ßí∆Âôƒp	LèIú¶PÓ7[ß6X´ÂêûÑ∏y>„GC0óAú¢Äã]8ØAxøqæ¬;
 ;Èl
 ∑Ä–Z)x¬˛„òßsXÚJä)äi%Q˚ııF˛£Ú¿X^L3€aΩ≤9›®TcüI˘ˇé£k©·îÜEöú€t0G17Æ˚5*ZXÆXPMÑ∫§q~YZDÈuÇ.ªpÕSò≤o\Sœ˝pöiÚz DXM√pS8&*ÌN\õD.rÜ¯‚¡òQHˇ<,#˙aå.Ïg!s;ìÜ5B5∆uá)LC◊l-&¡¬Qˆåﬁí7Ù˚ÌÇp£∞l˘„/Å?'ÕQf:ˇùv–ït'ΩÑ^Ôır@=ÙÛRY	Ô;qÀ†Y†∫Oà˝æˇ‚‹∆º0˛Õw¬,o;÷˙„Ün3Ç}ááåøÊ÷ÄK∫K‹%¸Qﬁ%{iÕΩóÊ◊ÏØõ~›ıkö}ïµÈ’ÆW{_MΩ*e/ö.t]†ˇÂe{˛˚sx·„ùØôk†ú=˙ÄÖ˝|>p_9{Ô∑	›1Óÿ°cwÏ·c$>ﬁ{Ü;qXŒ~ÎH9{‰∞ô˝&ºãcœæá≠5Î	ÑjπOŒ˛å?ºæ/‰·πœUVˇ°B[”˜‹¯s˚û£∏g/<K∆üU25∫9¢on|nﬂ‹üÊ>ö√_Ù4üQ®k‚œ¨zÊ–38M0ßŸ”$xö8Ù4ŒC˘¥J[≥˜}bÔª¯ı‘Ô,lÕ;O|Ù˘ƒ˜Yˆ‚˜ÕÏÒÔáY›°Cá»◊6≥ﬂÖ◊æá	pí?ô:˘IË»á~A∞øˇ˘„ß,,xä`^d_$œ>oa_Ä◊?¬Îû∑≥œÔ±≤w‰Ÿ;·upœﬁ1#gÃt∞O>H<8caoüq≤_€_œ*öˆwÌ'ˆœT±ˇ
-ù˜Õö!3CÃÏ±±ﬁ#n€Áb«˜Ì€G~uœ2vÔ'{Îû ∆«w˜8Kk¿¢oœ¯ûèˆPÅ „Ûk=^¶¨\Î.eú.-W¬8X≠’f◊õ-É—§),“kdRk.ˆ±FÉè-*Ù±4ÂeuåèetjµF´V(Uj©LÆ¶hâ§öuíïº¥I⁄%•Ò{átìzïöÏ¢!+hkLŒ2Q9K’ÀYP'gWU≥Öù†≥{ÒlükœV˘;œ»¡ÍŸ∞øsV±j„ÜSqOtù%Ô8CÄÓY˙é3$|∂‹ºq√¬åºg¨<CÏõπ˚nÎ)ZÑzz¸ˆŸ°Œ5f«Ì=≥a≤˜‡Ì˝I·Áˇúﬂ©∑Ë6W€HˇÏ[Æ÷SoøÖ‡æŸ∑]≠≥øoKŒ∆Ôö•⁄˙fΩ®òC´ìi-ÌüÙßß¸˛Õìõ·€‘µÙ†˜dÁ7)õDÔit˜√ª®qêSπr·2N°P ¸HDn‡endstream
+ù˜Õö!3CÃÏ±±ﬁ#n€Áb«˜Ì€G~uœ2vÔ'{Îû ∆«w˜8Kk¿¢oœ¯ûèˆPÅ „Ûk=^¶¨\Î.eú.-W¬8X≠’f◊õ-É—§),“kdRk.ˆ±FÉè-*Ù±4ÂeuåèetjµF´V(Uj©LÆ¶hâ§öuíïº¥I⁄%•Ò{átìzïöÏ¢!+hkLŒ2Q9K’ÀYP'gWU≥Öù†≥{ÒlükœV˘;œ»¡ÍŸ∞øsV±j„ÜSqOtù%Ô8CÄÓY˙é3$|∂‹ºq√¬åºg¨<CÏõπ˚nÎ)ZÑzz¸ˆŸ°Œ5f«Ì=≥a≤˜‡Ì˝I·Áˇúﬂ©∑Ë6W€HˇÏ[Æ÷SoøÖ‡æŸ∑]≠≥øoKŒ∆Ôö•⁄˙fΩ®òC´ìi-ÌüÙßß¸˛Õìõ·€‘µÙ†˜dÁ7)õDÔit˜√ª®qêSπr·2N°P ¸HDn‡
+endstream
 endobj
-76 0 obj
+64 0 obj
 <<
-/Ascent 756.3477 /CapHeight 692.8711 /Descent -216.7969 /Flags 4 /FontBBox [ -490.2344 -303.2227 1796.387 1074.707 ] /FontFile2 75 0 R 
-  /FontName /AAAAAA+Georgia /ItalicAngle 0 /MissingWidth 1000 /StemV 87 /Type /FontDescriptor
->>
-endobj
-77 0 obj
-<<
-/BaseFont /AAAAAA+Georgia /FirstChar 0 /FontDescriptor 76 0 R /LastChar 127 /Name /F2+0 /Subtype /TrueType 
-  /ToUnicode 74 0 R /Type /Font /Widths [ 1000 226.5625 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 241.2109 331.0547 411.6211 643.0664 609.8633 817.3828 710.4492 215.332 
-  375 375 472.168 643.0664 269.5312 374.0234 269.5312 468.75 613.7695 429.6875 
-  558.5938 551.7578 564.9414 528.3203 565.918 502.4414 596.1914 565.918 312.5 312.5 
-  643.0664 643.0664 643.0664 478.5156 928.7109 670.8984 653.8086 642.0898 749.0234 653.3203 
-  599.1211 725.0977 814.9414 389.6484 517.5781 694.3359 603.5156 927.2461 767.0898 744.1406 
-  609.8633 744.1406 701.6602 561.0352 618.6523 756.3477 666.5039 975.5859 710.4492 615.2344 
-  601.5625 375 468.75 375 643.0664 643.0664 500 503.9062 560.0586 454.1016 
-  574.2188 483.3984 325.1953 509.2773 582.0312 292.9688 291.9922 535.6445 286.1328 880.8594 
-  590.8203 539.0625 571.2891 559.5703 409.668 432.1289 345.2148 575.1953 496.582 737.3047 
-  504.8828 492.1875 443.8477 430.1758 375 430.1758 643.0664 0 ]
->>
-endobj
-78 0 obj
-<<
-/Filter [ /FlateDecode ] /Length 685
+/Filter [ /FlateDecode ]
+/Length 674
 >>
 stream
-xúu’Àj€PÖ·πûB√ñRÏ£}K¡ri É¥•…8Úqjàe!;Éº}œÚ2È°¥{ˇ≤$¸Å{v}ws7lèÌÏ«¥ÔÚ±›láıî˚◊©œÌS~ﬁMÍ⁄ı∂?ûœNﬂ˝n56≥Ú√€·òww√fﬂ,ÌÏgπx8NoÌáÀ”ÒÈr⁄Æ^>_Ì_÷˜èõŸ˜iùßÌ¸øÎØ„¯íwy8∂Ûfπl◊yS˛Ê~5~[Ìr;˚«Cny|s€ùŒ≠˝~ù„™œ”jxŒÕb>_∂ã∏]6yXˇu-u|Êi”ˇZMÁ{ÁÂXñN•ªytw˙˝*–R›£U[’^uT}Qıó™/´æ™˙∫Íõ™øV}˚ßSÂO©ÍÆÍ ü*™¸©Úß ü*™¸©Úß ü*™¸©Úß ﬂ—ﬂùö˛2J”_Fi˙;ºóé˛2J”_Fi˙À(Máw◊—_Fi˙À(M•È/£4˝eî¶øå“ÙóQö˛2öÖ–/˝ø–/˝ø–/˝ø–/˝ø–/˝ø–/˝ø–/˝ø–/˝ø“Ø+˝
-ø“Ø+˝
-ø“Ø+˝
-ø“Ø+˝
-ø“Ø+˝
-ø“Ø+˝
-ø“Ø+˝
-ø“Ø+˝
-ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝–˝–˝–˝–˝–˝–˝–˝–˝ÁqﬁÿÿvÔ[®ù¶≤†N+Ò¥x∞r∂C~ﬂö„~ƒS¯¸Õ˚üÍendstream
+xúm’MkQ∆ÒΩübñ-]ËùÛñÄi“î,˙B”/`Ùö
+Õ(£Y‰€˜<>í‹ñ
+z˛„ùë∏8”Îªõªa{Ï¶ﬂ«›ÍæªÕvXèı∞{Wµ{®è€aR˙nΩ]œWßœ’”r?ôÊ√˜/ác}∫6ª…|ﬁM‰··8ætÔÆNØüÎn|‹.ﬂO¶ﬂ∆u∑√„éÓü˜˚ﬂı©«n6Y,∫u›‰èYÓø.üj7˝˚˛∑”ü/˚⁄ıßÎB‹j∑Æá˝rU«ÂX'ÛŸl—Õ„v1©√˙ü≥“_ôáÕÍ◊r<ﬂ;À◊"ªd˜≥râÓõÔ•im⁄öˆ¶£Èã¶/õæj˙c”◊Mﬂ4˝©È€∑.çøî¶i¸•Òó∆_i¸•Òó∆_i¸•Òó∆_i¸=˝˝©ÈœëMél˙sd”ü#õ˛ŸÙÁ»¶?G6˝9≤ÈÔÒˇˆÙÁ»¶?G6˝9≤ÈœëMél˙sLÊBø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Bø¿/Ù¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Jø¬ØÙ+¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Fø¡oÙ¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸Nø√ÔÙ;¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ù¸A¿Ùü7ƒy`W`ΩΩ.†’Û8Ên:Ì¿”‚¡ ŸıuMÓw{<Ö˜äõi
+endstream
 endobj
-79 0 obj
+65 0 obj
 <<
-/Filter [ /FlateDecode ] /Length 27558 /Length1 41124
+/BaseFont /AAAAAA+Arial-BoldMT
+/FirstChar 0
+/FontDescriptor 66 0 R
+/LastChar 127
+/Name /F3+0
+/Subtype /TrueType
+/ToUnicode 68 0 R
+/Type /Font
+/Widths [ 750 556.1523 333.0078 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 277.832 333.0078 474.1211 556.1523 556.1523 889.1602 722.168 237.793 333.0078 333.0078 389.1602 583.9844 277.832 333.0078 277.832 277.832 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 333.0078 333.0078 583.9844 583.9844 583.9844 610.8398 975.0977 722.168 722.168 722.168 722.168 666.9922 610.8398 777.832 722.168 277.832 556.1523 722.168 610.8398 833.0078 722.168 777.832 666.9922 777.832 722.168 666.9922 610.8398 722.168 666.9922 943.8477 666.9922 666.9922 610.8398 333.0078 277.832 333.0078 583.9844 556.1523 333.0078 556.1523 610.8398 556.1523 610.8398 556.1523 333.0078 610.8398 610.8398 277.832 277.832 556.1523 277.832 889.1602 610.8398 610.8398 610.8398 610.8398 389.1602 556.1523 333.0078 610.8398 556.1523 777.832 556.1523 556.1523 500 389.1602 279.7852 389.1602 583.9844 750 ]
+>>
+endobj
+66 0 obj
+<<
+/Ascent 728.0273
+/CapHeight 715.8203
+/Descent -210.4492
+/Flags 262148
+/FontBBox [ -627.9297 -376.4648 2000 1010.254 ]
+/FontFile2 67 0 R
+/FontName /AAAAAA+Arial-BoldMT
+/ItalicAngle 0
+/MissingWidth 750
+/StemV 165
+/Type /FontDescriptor
+>>
+endobj
+67 0 obj
+<<
+/Filter [ /FlateDecode ]
+/Length1 41124
+/Length 27558
 >>
 stream
 xúúº	|E⁄?^U}˜\=˜ïIf2…$dÄÑdB§!Ä@	ròÄ#·æT ©@TnpuAº@Ò éÄ¢ËÆÁÆã'Ç.+ª‚ïïW#¢0=ˇßz&à˚ˇœÁ7ìÓ™ÍÓÈÆzûÔsVuFôPbP}›Ë¬bk¸Ümp‰o∞5Mπi“<ÈÄº!\	õk ¬[Éó˙?Ò)BdB¬¯ÈÛf‹tHò˘BR+B‹ú7.ô˛nø]3≤d 4≥rÊ¥ISOÿ~â–¢∏_Ôôp¿∂\äB{#¥sfﬁtÎ‚VWË9hÔÉ˚ØΩqÓîIœv>òç–xz„¶IãÁâª°•,¥É7O∫i⁄¸ qC;!«=ÛÊﬁrk≤ }Ç–}≠Ù¸º˘”Ê˝◊≥.høáêıƒ0ëóáDÓÆû‡OïÃ˚h:±â1,°ˆ4*HEã´·.lhLmu¡7yô˚PÖKÑ˛xØäp2ôDàçpáÈ”ÌFî~èeΩ÷¢%Ëˇ˝√¿ù9ƒ#â–‡Ó&dF§ +≤!;r 'r!7Ú /Ú!? @îâ≤†O!îç¬(Â¢ C˘®*@Q‘ı@=Q!*BΩP1*A1Täz£2Té*P‘U¢~®?™B*Ä¢j4FC–5h(ÜÜ£4’¢ë®’£QËZ4çAc—8tj@çh<öÄÆGqtöàö–$: †OÜæÌDlzáíg∫6mVÚ=GKÚ5ê*ê⁄“üΩË9Ù	Œ«A‘ÜÅ^ƒ^‹z¡¢üÄ.ªQ˝F?m¬6•˙1≥pM›É∑$&øÇë¸=û<àÔLÓÇÛ–Ë"Ù‡Ô,ÜÒéÑÎ«¢iË+Ê,jL>Ù]‘ÌãÆ≈.Ë˘q¯˛}x =à^∆∑'/¬SËN∏_%–e@Ú’‰e†Ê=ÏFÓÑ¥›è^ƒ|rJrP>≠'—‰Ò‰Á@ıFÙz˙≈GŸ°¿è9hz{ô7†ˆ{Ù$“∞ëƒôjÓx“0†‚ÕhZèv°w∞◊s'∏Û…€íÁÄ˚v‡ﬁ$4}ÖKq-yä5&˚'?ZBo¡xÈ˜(;Å›…M–™íè&_Dƒ2~	ø s˜%ÓH>ñ|pé˜ÉqèCì—]ËUÙ6˙/Ù=Yë\ºO~pGÄ‚«âó,'Àô)Äüs–¥µG£—†ÕgË4:ãÿèá„…¯~¸=1í©‰≥ÖŸ«|ƒbˆ†wêWÄnEO°Ë/Ë]tspˇ"\èg„πx3~ü&≠‰[Ú+≤w±óÿ—Nkóí#ì?ö}Ä¥•h–ˆ	‘Üˆ°ø¢è—˜Ët+∏œƒè·V|K$íMÍ»<≤â<EûgF2˜3Ø≤•Ï@v˚.˚)∑öª[ò$hówhhœkÔ'&ﬂÏò·˛@ı,t†‚)Ù
@@ -686,42 +1581,59 @@ l[êë˙>b9¡€ïµh ƒQ&∫Ì±.ñ±ÍÚF⁄TbZÎ˘Î¨ü˛Xp -È™ÅpG¿ﬂtN‘ﬁ_Ù|øÅÅÅ~z(ËG®.ñø™.6ón¬
 Åÿó≥Øp_˘PŒP·P9›KÚÃaT”°4^|òC—Ç˛IE mB˙ŸAêﬁ√Ò¥tñ%
 
 ö
-˙ôa8˙∫™ßˆqúSløk?ã>:Y!∫ø	‘Ñû˙¿§ÿÄ!ƒòêâÓö∫ú˚Å°ˇ‹„¡endstream
+˙ôa8˙∫™ßˆqúSløk?ã>:Y!∫ø	‘Ñû˙¿§ÿÄ!ƒòêâÓö∫ú˚Å°ˇ‹„¡
+endstream
 endobj
-80 0 obj
+68 0 obj
 <<
-/Ascent 728.0273 /CapHeight 715.8203 /Descent -210.4492 /Flags 262148 /FontBBox [ -627.9297 -376.4648 2000 1010.254 ] /FontFile2 79 0 R 
-  /FontName /AAAAAA+Arial-BoldMT /ItalicAngle 0 /MissingWidth 750 /StemV 165 /Type /FontDescriptor
->>
-endobj
-81 0 obj
-<<
-/BaseFont /AAAAAA+Arial-BoldMT /FirstChar 0 /FontDescriptor 80 0 R /LastChar 127 /Name /F3+0 /Subtype /TrueType 
-  /ToUnicode 78 0 R /Type /Font /Widths [ 750 556.1523 333.0078 750 750 750 750 750 750 750 
-  750 750 750 750 750 750 750 750 750 750 
-  750 750 750 750 750 750 750 750 750 750 
-  750 750 277.832 333.0078 474.1211 556.1523 556.1523 889.1602 722.168 237.793 
-  333.0078 333.0078 389.1602 583.9844 277.832 333.0078 277.832 277.832 556.1523 556.1523 
-  556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 333.0078 333.0078 
-  583.9844 583.9844 583.9844 610.8398 975.0977 722.168 722.168 722.168 722.168 666.9922 
-  610.8398 777.832 722.168 277.832 556.1523 722.168 610.8398 833.0078 722.168 777.832 
-  666.9922 777.832 722.168 666.9922 610.8398 722.168 666.9922 943.8477 666.9922 666.9922 
-  610.8398 333.0078 277.832 333.0078 583.9844 556.1523 333.0078 556.1523 610.8398 556.1523 
-  610.8398 556.1523 333.0078 610.8398 610.8398 277.832 277.832 556.1523 277.832 889.1602 
-  610.8398 610.8398 610.8398 610.8398 389.1602 556.1523 333.0078 610.8398 556.1523 777.832 
-  556.1523 556.1523 500 389.1602 279.7852 389.1602 583.9844 750 ]
->>
-endobj
-82 0 obj
-<<
-/Filter [ /FlateDecode ] /Length 684
+/Filter [ /FlateDecode ]
+/Length 685
 >>
 stream
-xúm’Àj€PÖ·πûB√ñÏ£}K¡ri É¥•…8Úqjàe!;Éº}œÚ2…i©¿ﬁøêd>l√û]ﬂ›‹€c;˚9Ì˚á|l7€a=Â√˛uÍs˚îü∑Cì∫vΩÌèÁ≥”{ø[çÕ¨<¸v8Ê››∞Ÿ7ãE;˚U.é”[˚ÈÚt|πú∂´ó˚«œÕÏ«¥Œ”vx˛œ•á◊q|…ª<€y≥\∂Îº)~øøØvπù˝}ˇ«’«∑1∑›È<◊Ô◊˘0Æ˙<≠ÜÁ‹,ÊÛeªà€eìáı?◊Rw¡gû6˝Ô’tæw^éeÈT∫õßkt«æA[–z∫ˇ*–V=ÎUG’U≠˙≤Í´™Ø´æ©˙[’∑ù*JUwUK’ZuÂOï?U˛T˘SÂOï?U˛T˘SÂOï?U˛é˛Ó‘ÙóQö˛2J”ﬂ·˚ÔË/£4˝eî¶øå“Ùw¯ç:˙À(M•È/£4˝eî¶ø√†£ø√†£øå“Ùó—,Ñ~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë?oàÛ&¿Æ¿z{_@˝Î4ï›t⁄Åß≈Éï≥Ú˚ö˜#û¬ÎÓ≥õendstream
+xúu’Àj€PÖ·πûB√ñRÏ£}K¡ri É¥•…8Úqjàe!;Éº}œÚ2È°¥{ˇ≤$¸Å{v}ws7lèÌÏ«¥ÔÚ±›láıî˚◊©œÌS~ﬁMÍ⁄ı∂?ûœNﬂ˝n56≥Ú√€·òww√fﬂ,ÌÏgπx8NoÌáÀ”ÒÈr⁄Æ^>_Ì_÷˜èõŸ˜iùßÌ¸øÎØ„¯íwy8∂Ûfπl◊yS˛Ê~5~[Ìr;˚«Cny|s€ùŒ≠˝~ù„™œ”jxŒÕb>_∂ã∏]6yXˇu-u|Êi”ˇZMÁ{ÁÂXñN•ªytw˙˝*–R›£U[’^uT}Qıó™/´æ™˙∫Íõ™øV}˚ßSÂO©ÍÆÍ ü*™¸©Úß ü*™¸©Úß ü*™¸©Úß ﬂ—ﬂùö˛2J”_Fi˙;ºóé˛2J”_Fi˙À(Máw◊—_Fi˙À(M•È/£4˝eî¶øå“ÙóQö˛2öÖ–/˝ø–/˝ø–/˝ø–/˝ø–/˝ø–/˝ø–/˝ø–/˝ø“Ø+˝
+ø“Ø+˝
+ø“Ø+˝
+ø“Ø+˝
+ø“Ø+˝
+ø“Ø+˝
+ø“Ø+˝
+ø“Ø+˝
+ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø—o˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝ø”Ô;˝–˝–˝–˝–˝–˝–˝–˝–˝ÁqﬁÿÿvÔ[®ù¶≤†N+Ò¥x∞r∂C~ﬂö„~ƒS¯¸Õ˚üÍ
+endstream
 endobj
-83 0 obj
+69 0 obj
 <<
-/Filter [ /FlateDecode ] /Length 30458 /Length1 46176
+/BaseFont /AAAAAA+ArialMT
+/FirstChar 0
+/FontDescriptor 70 0 R
+/LastChar 127
+/Name /F4+0
+/Subtype /TrueType
+/ToUnicode 72 0 R
+/Type /Font
+/Widths [ 750 333.0078 333.0078 556.1523 333.0078 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 750 277.832 277.832 354.9805 556.1523 556.1523 889.1602 666.9922 190.918 333.0078 333.0078 389.1602 583.9844 277.832 333.0078 277.832 277.832 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 277.832 277.832 583.9844 583.9844 583.9844 556.1523 1015.137 666.9922 666.9922 722.168 722.168 666.9922 610.8398 777.832 722.168 277.832 500 666.9922 556.1523 833.0078 722.168 777.832 666.9922 777.832 722.168 666.9922 610.8398 722.168 666.9922 943.8477 666.9922 666.9922 610.8398 277.832 277.832 277.832 469.2383 556.1523 333.0078 556.1523 556.1523 500 556.1523 556.1523 277.832 556.1523 556.1523 222.168 222.168 500 222.168 833.0078 556.1523 556.1523 556.1523 556.1523 333.0078 500 277.832 556.1523 500 722.168 500 500 500 333.9844 259.7656 333.9844 583.9844 750 ]
+>>
+endobj
+70 0 obj
+<<
+/Ascent 728.0273
+/CapHeight 716.3086
+/Descent -210.4492
+/Flags 4
+/FontBBox [ -664.5508 -324.707 2000 1005.859 ]
+/FontFile2 71 0 R
+/FontName /AAAAAA+ArialMT
+/ItalicAngle 0
+/MissingWidth 750
+/StemV 87
+/Type /FontDescriptor
+>>
+endobj
+71 0 obj
+<<
+/Filter [ /FlateDecode ]
+/Length1 46176
+/Length 30458
 >>
 stream
 xú§Ω	|E⁄8\U}NwœLœ}%ìûL29Üê@ŒÅ¡¥r…	r%¿HêDá
@@ -846,46 +1758,38 @@ m´îiÛÿù⁄Ÿô&F√Öv±ô≠a@î°I–µ¨6£Ì6àªXˇ1id∂¡ˆ¨ù,≠¬ñﬁ∆Ó∑mîR§¥≥gÍ¥h‘¬hi◊≥í⁄
 ÍH
 Î∑‹¢qŒ-w◊÷¢Äose†“=E/õ1Ì+ÇïV8F93p	û“sı¬•=œ§‘ˆRd$•∂∫Á€ç∫•Ò_ÒŸÈ”‚ø–®vÈAn
 ˛ÎÙ4ùõ2≠∂∂z /a˘êÅˇ˘†«¸ÖÂì`b¶˘ê!•ö˘2ÛE·z»óI#»'À( ÚEeôÂ„1Õ∑ø#s˙¥˝ôô,èﬂ@,OáﬂõÁhÚD£,èØeyé˙∫iûû),K8YR√,NFañ%åìYñ%≥XYnÕr;ªá/Ê	õyúßyúß OÏ˚kúã·æ…µ´Î¶7fL_ô1Ω`eœùõ◊z∫W∆˛’µÙÑ—√e≠\µzçÎ{j3ßı¨ŒòfÏü\˜ßÎËÈ…”ˆ£∫ÈãñÓØã7NÎùü<=£~ZmﬂÃy≈•ó‹Îˆ—{œ˚ä¬Ê—¬äÈΩfñ~≈ÈRzz&ΩW)ΩW)Ω◊Ã¯Lv/ƒ˙¯º•˚%4µˆä:3Ó#v˙Î PZÌTü÷6Öuﬁ…iÅ°C∞Zy
-Ÿcµ=éå©=N zÍ≤™À™Ë)SÙîíUÎT`«‰¥–!¸îuJÉd=c*äuvut°¿Ù¶iÊ¸ ©≥ã‹c_˜És”{‚ı”::™Ó…]X›S9Ÿ“˝¢©+iïz iv˚ÙÅëA31Ài"«çf§i4Mñ≠å_nˇ.+fZ(›‰≈>O≈ù®£ñÎI≠^DÄ,Zu≠[∂Ù¨•ËÙ–QÏ¿1‹ë(√zÏƒ◊Ìbà÷9ù]f—¢”äÕ+·íéIFîX±QäuBÅË x§…Ïendstream
+Ÿcµ=éå©=N zÍ≤™À™Ë)SÙîíUÎT`«‰¥–!¸îuJÉd=c*äuvut°¿Ù¶iÊ¸ ©≥ã‹c_˜És”{‚ı”::™Ó…]X›S9Ÿ“˝¢©+iïz iv˚ÙÅëA31Ài"«çf§i4Mñ≠å_nˇ.+fZ(›‰≈>O≈ù®£ñÎI≠^DÄ,Zu≠[∂Ù¨•ËÙ–QÏ¿1‹ë(√zÏƒ◊Ìbà÷9ù]f—¢”äÕ+·íéIFîX±QäuBÅË x§…Ï
+endstream
 endobj
-84 0 obj
+72 0 obj
 <<
-/Ascent 728.0273 /CapHeight 716.3086 /Descent -210.4492 /Flags 4 /FontBBox [ -664.5508 -324.707 2000 1005.859 ] /FontFile2 83 0 R 
-  /FontName /AAAAAA+ArialMT /ItalicAngle 0 /MissingWidth 750 /StemV 87 /Type /FontDescriptor
->>
-endobj
-85 0 obj
-<<
-/BaseFont /AAAAAA+ArialMT /FirstChar 0 /FontDescriptor 84 0 R /LastChar 127 /Name /F4+0 /Subtype /TrueType 
-  /ToUnicode 82 0 R /Type /Font /Widths [ 750 333.0078 333.0078 556.1523 333.0078 750 750 750 750 750 
-  750 750 750 750 750 750 750 750 750 750 
-  750 750 750 750 750 750 750 750 750 750 
-  750 750 277.832 277.832 354.9805 556.1523 556.1523 889.1602 666.9922 190.918 
-  333.0078 333.0078 389.1602 583.9844 277.832 333.0078 277.832 277.832 556.1523 556.1523 
-  556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 277.832 277.832 
-  583.9844 583.9844 583.9844 556.1523 1015.137 666.9922 666.9922 722.168 722.168 666.9922 
-  610.8398 777.832 722.168 277.832 500 666.9922 556.1523 833.0078 722.168 777.832 
-  666.9922 777.832 722.168 666.9922 610.8398 722.168 666.9922 943.8477 666.9922 666.9922 
-  610.8398 277.832 277.832 277.832 469.2383 556.1523 333.0078 556.1523 556.1523 500 
-  556.1523 556.1523 277.832 556.1523 556.1523 222.168 222.168 500 222.168 833.0078 
-  556.1523 556.1523 556.1523 556.1523 333.0078 500 277.832 556.1523 500 722.168 
-  500 500 500 333.9844 259.7656 333.9844 583.9844 750 ]
->>
-endobj
-86 0 obj
-<<
-/Filter [ /FlateDecode ] /Length 1207
+/Filter [ /FlateDecode ]
+/Length 684
 >>
 stream
-xúu÷Õn7‡ΩûBÀ]xÜ?˜íÄa`8Y§-Íˆyú
-àeAvy˚Œ9'hÅ¢5ê¯X&9Ô–$ÔÊáóÛ˚˛Ó◊€ÎÈq}ﬂ?ü/O∑ıÌıÎÌ¥Ó?≠üœó›ˆOÁ”˚˜ü¯ˇÈÂx››mùøΩΩØ/.œØª˚˚˝›o€/ﬂﬁoﬂˆ?L¸˙i∫ùè_˛∏úOØOÎ««wwø‹û÷€˘Ú˘ˇ[<~Ω^ø¨/ÎÂ}?ÏˆOÎÛˆ®è«Îœ«óu˜ü›˛iÙ˚∑Î∫¸yî-ﬁÆ«”z;^>Øª˚axÿﬂÜá›zy˙◊Ô¬P’Á”ÛÈœ„Ì{€a˚zÿÚ∏Â<¶Ç∂l%2G|ﬁzENÃf»m|Ï»∂Â8lClŸ—&lSê≠O»ï}+Û¥Â“˙Ç‹∂Ï”ˆmÀ3⁄§2#òçÜeÀi©	πoπZÜy¯¨àgç˜>†Ô8ór@Üﬂ3ù#¸FˆÖﬂ[`{„¯¨√ËÃù}·∑8¡0¬_¢ûK°mlö{@¶ˇ∞–Íì#√ohÄ?«ú∑TˇÄ1√®åÜ†å1CTé»IuYô„ò2û\œEŒPïÒ√§åwö2Ífe‘$îQá∞(„}ÖÆåπD˘#¸Q˛î?¬ÂèG˘#¸Q˛îüÔ1 ·èÚsF˘#¸Q˛î?¬ÂèG˘#¸Q˛î?¬ü‰O'˘¸I˛í?¡ü‰O'˘¸I˛í?¡ü‰ÁﬂTí?¡ü‰O'˘¸I˛í?¡ü‰O'˘¸Y~Æ…,Ü?Àü·œÚg¯≥¸˛,?◊añ?√üÂœg˘3¸Y˛ñ?√üÂœg˘3¸Y˛ñ?√üÂœõ¸ø…oõ¸ø…oõ¸ø…oõ¸‹óL~Éﬂ‰Áﬂ©…oõ¸ø…oõ¸ø…oõ¸ø…oª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔ¯k^0~·˛?åøÌo∞ï»˝ê˚@Ilﬂ·/ô˚X«ºäq?ÁæW‡∑af_¯}hì˚ˇÿ·,˚.4¿oæ∞=¸Ó<äˆœ Árˇå¨·˛Ô\u`_Œ•“π'‘¿æﬁEçÙ}U¯=Òl™‹ˇ3˜´
-øwıÂ˘5è¸ú~+òoÂ˛ﬂfÊâ5ÈxGµÈs∂üÈ0ﬂ
-MÃ~_∂Ô ò◊ƒÛÎ–1ó	˛:∞ÔƒÛ´Òúx˛é\√œØT1ÊƒÛ7wÃeÇ?wÆΩâ˛4s|ûøc√;öXˇƒ3bÇﬂ¨£&SSmi‡˘lø
-üª∞Ô¿ÁvŒù„∑Åôuk#Î…˝°—Ô<w˝±‚Yç˛÷ÆÎ_¯Nõ÷œÑ⁄6˙#˜Ñ∆˙gçÔ#÷F„˙qÓ±ç˛ÖÔ∫¡_úo£?7éCa›¸aQ€Y~ÓEÛ»<`^3◊ˇ¿;¿¨ı?`ésR_~ûı9∆úMuFg¯}*ÃoèÖgÜøé3«°ﬂÿÊ∆µz‡ò¨Á^=Û˛∏ˇœ\?çg«Ã˚C/®·ÅÎ?,ï∑ΩÔ∑:‹˚p˝˚Ny˙zªm◊M^ryâƒıÒ|Yˇæ__ØËÖq)päendstream
+xúm’Àj€PÖ·πûB√ñÏ£}K¡ri É¥•…8Úqjàe!;Éº}œÚ2…i©¿ﬁøêd>l√û]ﬂ›‹€c;˚9Ì˚á|l7€a=Â√˛uÍs˚îü∑Cì∫vΩÌèÁ≥”{ø[çÕ¨<¸v8Ê››∞Ÿ7ãE;˚U.é”[˚ÈÚt|πú∂´ó˚«œÕÏ«¥Œ”vx˛œ•á◊q|…ª<€y≥\∂Îº)~øøØvπù˝}ˇ«’«∑1∑›È<◊Ô◊˘0Æ˙<≠ÜÁ‹,ÊÛeªà€eìáı?◊Rw¡gû6˝Ô’tæw^éeÈT∫õßkt«æA[–z∫ˇ*–V=ÎUG’U≠˙≤Í´™Ø´æ©˙[’∑ù*JUwUK’ZuÂOï?U˛T˘SÂOï?U˛T˘SÂOï?U˛é˛Ó‘ÙóQö˛2J”ﬂ·˚ÔË/£4˝eî¶øå“Ùw¯ç:˙À(M•È/£4˝eî¶ø√†£ø√†£øå“Ùó—,Ñ~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯Ö~Å_Ë¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ï~Ö_ÈW¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ç~ÉﬂË7¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯ù~áﬂÈw¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë¯É˛Ä?Ë?oàÛ&¿Æ¿z{_@˝Î4ï›t⁄Åß≈Éï≥Ú˚ö˜#û¬ÎÓ≥õ
+endstream
 endobj
-87 0 obj
+74 0 obj
 <<
-/Filter [ /FlateDecode ] /Length 60287 /Length1 88620
+/Ascent 728.0273
+/CapHeight 728.0273
+/Descent -209.9609
+/Flags 4
+/FontBBox [ -1011.23 -329.5898 2260.254 1078.125 ]
+/FontFile2 75 0 R
+/FontName /AAAAAA+ArialUnicodeMS
+/ItalicAngle 0
+/MissingWidth 1000
+/StemV 87
+/Type /FontDescriptor
+>>
+endobj
+75 0 obj
+<<
+/Filter [ /FlateDecode ]
+/Length1 88620
+/Length 60287
 >>
 stream
 xú¥º	|U⁄7zûS[Ô©ﬁª”Iß;ù§≥7Ig'êñ%aDåa_"Ç¿(CàÄà	K"Ú2/bXqDQ\¢„Î 8n3n3 å„8Í@∫Ú=ß∫¢„wÔ˝Ó˝›™Tu-ß™N=Àˇ˘?œ) @1íuÑ#n∫9T∏Ùì'/„ë?‚2yŒ‚YK≥óÂñE∏tÕπ˚.ﬂêââ’Ñ–/	1¨òøt¡‚ˇ.∫„ !	s	ë.X¥r˛∂¢∂FBø'¿}U?o÷‹Ó”€$>ç˜+©«ñ≠∫Wqˇ{‹O´_|◊äÆ/ßO!‡I"ÑÀ^¥dŒ¨Â_ú%‡Öœ€øx÷ä•Êù⁄_H¡Áﬂ≥œ;~KbüÅ{Õ“%wﬁ’[BÊ(ûƒŒ/˝≈º•˘Ûû∏ﬁ˛4ˆa‹O¢ˆal±3ˆKud>]°®^‰)õ¯^ú˛Ç∂©¬Ö‹x”¯õHÑ¯z£¬Î D0i∂–úôUk¡& †˛àG’≠◊‘£Â»„E"——c#1ë"3±+±;q'q7I$íDíâó§ÒìT i$ùdê …$Y$õ‰ê\íGÚIà"§êÑI)&%§îîërRAìJ2Ñ≈~G»dNFêë§ö‘êQd4C∆íq‰F2û‹D&êüëâ‰f2â‹B&ì)§ñL%”»œ…≠§éL'3»L2ãÃ&s»\2e∫Ä‘ì€»Br;YDì;»≤î,#ø wíª»rr7i +»JrYEVì5‰ó¯ˆk—ä÷ì_ë‰◊d#πó4íM§âl&Õ‰>≤Öl%€»˝d;yÄÏ í“Jví]d7ŸC⁄H;yàÏ%ì}‰ø»~ÚrÄ<BíC‰0˘-9B˛õ%èíc‰1“Aéì‰$9ENì3§ìtë«…YÚ˘yíú#Oëß…yÚyñ\ œëÁ…Erâº@^$/ëóI7yÖºSùpÂNÑÉl=p‚”cGz?˚·q•ûaÎ´’ƒÕFåÙ|Ô?Ò.FÚ<i‚ÀˇÁ©	µõÿ€–€’˚)Jk&1ˆﬁ⁄ªØ˜üpëñl∆ﬂ…ﬂInÌ=Ärx
@@ -1109,307 +2013,4513 @@ GÄ‡]Ä+ <úπêÄA˘∏öRàjX\àãFS‚cÿç=æb»uu√a’j8¨lÅCS≥—≤πywÛ+ÕÔ4s˘Mÿ÷Ñõö∑≠OàÔ4ﬂ<!ﬁ
 ¢*ïW⁄‚F‚J€V$·Ãeˇ$ﬂç#≤˝D‹êãpHãÚcqC¨W\ìr9/È…%Ö≈$-◊¨ˆÖ⁄#ükãò-«¢Uá;xD˚õÜº£›¢¥;@ ﬂV8Ñ¡ho+º©-%ˇSÌ.ZºeuF≤F¥ãVπ˝∂iL[Å4ñ∏¬6Ö[ËøuÖ-¢ïf3≥¥¶î¬PTJ…Õ¢“â∆ïvUç°%ÀDë(îöÿ $	∑¬UÓÖ“LµóÏqW˚.≈ﬂ„s⁄0{dÇÑ≤fa≠‚à˝ˆ,Ω§‡∂¢M8˘G∂/`ƒÊ˘GÏ ËØ ¡ˇ†’√£«íOhıÿTıÿfırÎ≈dà ‹Gd‘	#áÈµ1“Ëeê‡kuÚ›ˇìÌ)66&È◊∞àN¸˜l§±è˘Ô(ˇÎdµ¸ü¸S˚ÿ}˛)õ i»bw%#‚õbØTÿ^ëñìÌQÿ$%§Ä§¯§¬Ñ¬.Ö{D⁄‚0?ÕÂC>§É◊¡™ã…≠ÚÇU^aÃãú^%.@vC°îø»OR?¸§=^†ßÛ<cm≠¸¿Å˜˘NºuKè¯	{SÖ¡f˘	Ê·ÙœG¨Rjyî?èQ`„?'7˛sr„?oc„cŸM∫q$ÈÂC2˙ Â√‘Î≥ |«óﬁÂiﬁOá)æáÔf√tÁª¨o˜…9Ï≤íi≈lkóÃnkﬂ≈§ürªeıò≤6oñIÀÿ•òf]1ïUä¡Qäò.´´K1∆ìäÅÛpò-q≈Ñ#ä!Mcyåƒúfa6•5‰Q{‹≠œﬂÔ–FLY%%Ú†:EWô°d\ºÕF@c†	–Mê	Z =m@∏ÉzwÓ∞y–c–»ç'∑ÈGÒbä⁄≈Û)ú¶*y5˚ÄÙÑﬁ⁄w»ÅÖÏˆNcÊH1ÉÒñ*Ñ”YvÇŒë“‚Ñ¨'bJæ4à€¯N%â+$/WéÛ]9Íî≥õ ¥ *Ñ£.g}†!–»ˇHbuÉÏ]–<H∞˝HèÄéÉNÅﬁ -Å‹h%h7«i©ÇV˚n9è’◊ßòˆn∏lè}÷£˚ì>^$Á!lœëŒs7“Z^ Õª¨SŒ\KÙé˝´OÑ˛÷ø˘√S}µÔ"˚	6ÿ“˛´˜Ö˛Ë}˛î¸cúÎø&fsây1?Î—Á@≥*Œ{ÙWAÁ«eDÎÍñë`Z%<w(1Ωó01r¶©Õ8s⁄•ü∆ ∆@/ÇNÇß2N°ïsË˛,Ï·Âqó˛˘≠q’ÿ8uÇÅ¿é@Ÿ7æÌÅ‚ˆ@—∂Ä{k@ƒ¨-––ËmjÙµËﬁV›âzcQ_M≠7\ÎÛ%K¯#LöæDH¸U˛ã…-Úö]Qi$í≠(çÅ&@&®Ä?√3/?»—2mö£4Äté—_Ì/Eyú˚±V~¨ï⁄ı√Æº‹GÚúûyÔj‚ÀÄò„_†¬"ˇ≈üÒ«?˜& õù¯õõ•N‚ÆÊ-Üœ_Z\\‚-.Úl,vn(ÆÇb¯¡‚„1é<åhâH_d!Ú(≤ël≠!Çòÿ u7®À«}‚±–Bº∫$XXUo.)sm*È€ŒÕ≤^÷{0eñs‡Åîπ]ÔÕãpøŸÆ˜ö˙‰8}•¶v./l∫ŒÂ5@Y˙ô√y^Iè«C8¡rfˆç_Ãi,eÚsfÙ¿ A‚È3|.ÔgrOÖL◊Ö¡¡A≥≥∑oÄ$ıjs∏¢c’Éf;1’ÉL«'ì°$KÈÍ'£ÀR}ËìkjË1[zéö≠=C›kÖ˘˙∫´üÏ⁄ñ–Q&ìu —J≤££»å RdGø¶˘8ª2Tìêò¡v:M_Ω!ßÌHÃxe!ÖF=ÖQT&o‰i+6t}p›∏24 QFµõQ-äB{G'U+¥öT◊g…Â<CéLYÖÒGYñUßB…—,"Ú∞—§∞Q‘À◊†∞^ïG∆÷)+¨ë_£É¡Â˚E´ﬂf»?\ÅKƒ4	≠EâÖﬁcgÈÃì]ùqz‡>Æo∑»·|‘7Ë|dá¢È´8y0˛RŸ¿(Õë‰ZπöZ%WnËÎÙ(áÑ0iµ≈á	◊JGìVY¿X8ﬁêﬂwcác§ŸV H-Üí~vg»€†ªÚLIÈ–á2Ü$bûZcŸÏ◊ä˙(;ívMÜ≥*ûòﬂÚ~çaÏ≥jÍ‰xˆYzõ√ÿ∏MørWÈ>"%ãò∑.kj™&ñ¿©)è'ƒl™tt∑™e]ÈÅyË~ZæÑôñ+0mG§Êßó5?Mö'&gUÑ«∆C2oWI›O€-≠:k1≠÷bu1H≈ã∏ˆ…JL¥ﬁê¶!ÓÑ´¶‡àu8&¶&Ê_`Ç!UR∫…±"öVáwñ¨ÉéÁS¸?+†›ì•mï]ﬁÛ§˜å‘¿≤&≤ÿ∂+{-ÎÏ>*‚éû‘ó~h≈ù¨uJ›q,£Û5Ö≤h˝Px&;#Óä\œ˜Ú‚g=«évK»´Áòô8‘LÂÖÌFóL:ùÁ]^ªº—Óı^h]√ËMS
 ˜≈3‡à°UûMyS&≥T»•É…2]N1KÉ”g\W]W©√∂ûÔ•æ1Fj¬Y•∫,˙ŒËÎ=≥v4\HÒQGß´œ•b©ÔÏåÎ+◊"uı7©ÇºÎÔ´äp}ÌfRãŸµ3giËlT-ì≤Ê¨ÍYÈcE„4Ìå¥Z{5ù…IØ]ERà[6ÿ≤‚π3—Q(ç≤ÀÂRÈYÈha|f–‹ä(ä‚—Ã≤Êe_+9	π"
 Ø}˝)ƒÿ~gÕ™(2 ”ÅL1eÜ˚ÕÇ®»(»πy*W»R9p#KÖxé±
-n/…±Ω{ÚÆ˜zXﬁuØ«‹®õT€M±ÆÆ†ÓﬂÕﬂtõnîFSÉå±ˇ%ZùHendstream
+n/…±Ω{ÚÆ˜zXﬁuØ«‹®õT€M±ÆÆ†ÓﬂÕﬂtõnîFSÉå±ˇ%ZùH
+endstream
+endobj
+76 0 obj
+<<
+/Filter [ /FlateDecode ]
+/Length 1207
+>>
+stream
+xúu÷Õn7‡ΩûBÀ]xÜ?˜íÄa`8Y§-Íˆyú
+àeAvy˚Œ9'hÅ¢5ê¯X&9Ô–$ÔÊáóÛ˚˛Ó◊€ÎÈq}ﬂ?ü/O∑ıÌıÎÌ¥Ó?≠üœó›ˆOÁ”˚˜ü¯ˇÈÂx››mùøΩΩØ/.œØª˚˚˝›o€/ﬂﬁoﬂˆ?L¸˙i∫ùè_˛∏úOØOÎ««wwø‹û÷€˘Ú˘ˇ[<~Ω^ø¨/ÎÂ}?ÏˆOÎÛˆ®è«Îœ«óu˜ü›˛iÙ˚∑Î∫¸yî-ﬁÆ«”z;^>Øª˚axÿﬂÜá›zy˙◊Ô¬P’Á”ÛÈœ„Ì{€a˚zÿÚ∏Â<¶Ç∂l%2G|ﬁzENÃf»m|Ï»∂Â8lClŸ—&lSê≠O»ï}+Û¥Â“˙Ç‹∂Ï”ˆmÀ3⁄§2#òçÜeÀi©	πoπZÜy¯¨àgç˜>†Ô8ór@Üﬂ3ù#¸FˆÖﬂ[`{„¯¨√ËÃù}·∑8¡0¬_¢ûK°mlö{@¶ˇ∞–Íì#√ohÄ?«ú∑TˇÄ1√®åÜ†å1CTé»IuYô„ò2û\œEŒPïÒ√§åwö2Ífe‘$îQá∞(„}ÖÆåπD˘#¸Q˛î?¬ÂèG˘#¸Q˛îüÔ1 ·èÚsF˘#¸Q˛î?¬ÂèG˘#¸Q˛î?¬ü‰O'˘¸I˛í?¡ü‰O'˘¸I˛í?¡ü‰ÁﬂTí?¡ü‰O'˘¸I˛í?¡ü‰O'˘¸Y~Æ…,Ü?Àü·œÚg¯≥¸˛,?◊añ?√üÂœg˘3¸Y˛ñ?√üÂœg˘3¸Y˛ñ?√üÂœõ¸ø…oõ¸ø…oõ¸ø…oõ¸‹óL~Éﬂ‰Áﬂ©…oõ¸ø…oõ¸ø…oõ¸ø…oª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔª¸øÀÔ¯k^0~·˛?åøÌo∞ï»˝ê˚@Ilﬂ·/ô˚X«ºäq?ÁæW‡∑af_¯}hì˚ˇÿ·,˚.4¿oæ∞=¸Ó<äˆœ Árˇå¨·˛Ô\u`_Œ•“π'‘¿æﬁEçÙ}U¯=Òl™‹ˇ3˜´
+øwıÂ˘5è¸ú~+òoÂ˛ﬂfÊâ5ÈxGµÈs∂üÈ0ﬂ
+MÃ~_∂Ô ò◊ƒÛÎ–1ó	˛:∞ÔƒÛ´Òúx˛é\√œØT1ÊƒÛ7wÃeÇ?wÆΩâ˛4s|ûøc√;öXˇƒ3bÇﬂ¨£&SSmi‡˘lø
+üª∞Ô¿ÁvŒù„∑Åôuk#Î…˝°—Ô<w˝±‚Yç˛÷ÆÎ_¯Nõ÷œÑ⁄6˙#˜Ñ∆˙gçÔ#÷F„˙qÓ±ç˛ÖÔ∫¡_úo£?7éCa›¸aQ€Y~ÓEÛ»<`^3◊ˇ¿;¿¨ı?`ésR_~ûı9∆úMuFg¯}*ÃoèÖgÜøé3«°ﬂÿÊ∆µz‡ò¨Á^=Û˛∏ˇœ\?çg«Ã˚C/®·ÅÎ?,ï∑ΩÔ∑:‹˚p˝˚Ny˙zªm◊M^ryâƒıÒ|Yˇæ__ØËÖq)pä
+endstream
+endobj
+77 0 obj
+<<
+/Length 10245
+>>
+stream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(PLANNING WORKSPACE  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(Confirmed  \057  DEMO 315 added) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(After confirming\054 DEMO 315 takes the slot and DEMO 210 becomes an alternative\056 All original requirements still hold\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 98 m
+249 98 l
+254.528 98 259 102.472 259 108 c
+259 493 l
+259 498.528 254.528 503 249 503 c
+52 503 l
+46.472 503 42 498.528 42 493 c
+42 108 l
+42 102.472 46.472 98 52 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 57 461 Tm
+/F2+0 23 Tf
+27.6 TL
+(Alternatives) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 430 Tm
+/F4+0 15 Tf
+18 TL
+(1 individual course) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+57 412 m
+242 412 l
+S
+1 w
+0.917647 0.92549 0.909804 rg
+n
+62 233 m
+239 233 l
+243.4224 233 247 236.5776 247 241 c
+247 385 l
+247 389.4224 243.4224 393 239 393 c
+62 393 l
+57.5776 393 54 389.4224 54 385 c
+54 241 l
+54 236.5776 57.5776 233 62 233 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 357 Tm
+/F3+0 21 Tf
+25.2 TL
+(DEMO 210) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 329 Tm
+/F4+0 18 Tf
+21.6 TL
+(Design Inquiry) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 65 294 Tm
+/F4+0 16 Tf
+19.2 TL
+(Conflicts with) Tj
+T*
+ET
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 65 268 Tm
+/F3+0 18 Tf
+21.6 TL
+(DEMO 315) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 196 Tm
+/F4+0 16 Tf
+19.2 TL
+(A conflict card stays) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 173 Tm
+/F4+0 16 Tf
+19.2 TL
+(selectable for inspection\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+284 98 m
+946 98 l
+951.528 98 956 102.472 956 108 c
+956 493 l
+956 498.528 951.528 503 946 503 c
+284 503 l
+278.472 503 274 498.528 274 493 c
+274 108 l
+274 102.472 278.472 98 284 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 292 464 Tm
+/F2+0 26 Tf
+31.2 TL
+(Weekly timetable) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 292 435 Tm
+/F3+0 17 Tf
+20.4 TL
+(12 credits  \057  3 courses) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 375.9689 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(MON) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 500.9 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(TUE) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 621.1689 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(WED) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 745.7138 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(THU) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 871.4241 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(FRI) Tj
+T*
+ET
+0.956863 0.964706 0.941176 rg
+n
+821.4 119 m
+944 119 l
+944 119 944 119 944 119 c
+944 385 l
+944 385 944 385 944 385 c
+821.4 385 l
+821.4 385 821.4 385 821.4 385 c
+821.4 119 l
+821.4 119 821.4 119 821.4 119 c
+h
+f*
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 380 Tm
+/F4+0 13 Tf
+15.6 TL
+(09\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 385 m
+944 385 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 335.6667 Tm
+/F4+0 13 Tf
+15.6 TL
+(10\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 340.6667 m
+944 340.6667 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 291.3333 Tm
+/F4+0 13 Tf
+15.6 TL
+(11\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 296.3333 m
+944 296.3333 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 247 Tm
+/F4+0 13 Tf
+15.6 TL
+(12\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 252 m
+944 252 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 202.6667 Tm
+/F4+0 13 Tf
+15.6 TL
+(13\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 207.6667 m
+944 207.6667 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 158.3333 Tm
+/F4+0 13 Tf
+15.6 TL
+(14\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 163.3333 m
+944 163.3333 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 114 Tm
+/F4+0 13 Tf
+15.6 TL
+(15\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 119 m
+944 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 385 m
+331 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+453.6 385 m
+453.6 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+576.2 385 m
+576.2 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+698.8 385 m
+698.8 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+821.4 385 m
+821.4 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+944 385 m
+944 119 l
+S
+1 w
+0.894118 0.937255 0.913725 rg
+n
+337 347.0556 m
+447.6 347.0556 l
+449.8112 347.0556 451.6 348.8444 451.6 351.0556 c
+451.6 380 l
+451.6 382.2112 449.8112 384 447.6 384 c
+337 384 l
+334.7888 384 333 382.2112 333 380 c
+333 351.0556 l
+333 348.8444 334.7888 347.0556 337 347.0556 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 357.676 360.5278 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+582.2 347.0556 m
+692.8 347.0556 l
+695.0112 347.0556 696.8 348.8444 696.8 351.0556 c
+696.8 380 l
+696.8 382.2112 695.0112 384 692.8 384 c
+582.2 384 l
+579.9888 384 578.2 382.2112 578.2 380 c
+578.2 351.0556 l
+578.2 348.8444 579.9888 347.0556 582.2 347.0556 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 602.876 360.5278 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.960784 0.917647 0.862745 rg
+n
+459.6 258.3889 m
+570.2 258.3889 l
+572.4112 258.3889 574.2 260.1777 574.2 262.3889 c
+574.2 291.3333 l
+574.2 293.5445 572.4112 295.3333 570.2 295.3333 c
+459.6 295.3333 l
+457.3888 295.3333 455.6 293.5445 455.6 291.3333 c
+455.6 262.3889 l
+455.6 260.1777 457.3888 258.3889 459.6 258.3889 c
+h
+f*
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 480.276 271.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 315) Tj
+T*
+ET
+0.960784 0.917647 0.862745 rg
+n
+704.8 258.3889 m
+815.4 258.3889 l
+817.6112 258.3889 819.4 260.1777 819.4 262.3889 c
+819.4 291.3333 l
+819.4 293.5445 817.6112 295.3333 815.4 295.3333 c
+704.8 295.3333 l
+702.5888 295.3333 700.8 293.5445 700.8 291.3333 c
+700.8 262.3889 l
+700.8 260.1777 702.5888 258.3889 704.8 258.3889 c
+h
+f*
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 725.476 271.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 315) Tj
+T*
+ET
+0.92549 0.909804 0.94902 rg
+n
+337 125.3889 m
+447.6 125.3889 l
+449.8112 125.3889 451.6 127.1777 451.6 129.3889 c
+451.6 158.3333 l
+451.6 160.5445 449.8112 162.3333 447.6 162.3333 c
+337 162.3333 l
+334.7888 162.3333 333 160.5445 333 158.3333 c
+333 129.3889 l
+333 127.1777 334.7888 125.3889 337 125.3889 c
+h
+f*
+0.329412 0.266667 0.4 rg
+BT
+1 0 0 1 357.676 138.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 240) Tj
+T*
+ET
+0.92549 0.909804 0.94902 rg
+n
+582.2 125.3889 m
+692.8 125.3889 l
+695.0112 125.3889 696.8 127.1777 696.8 129.3889 c
+696.8 158.3333 l
+696.8 160.5445 695.0112 162.3333 692.8 162.3333 c
+582.2 162.3333 l
+579.9888 162.3333 578.2 160.5445 578.2 158.3333 c
+578.2 129.3889 l
+578.2 127.1777 579.9888 125.3889 582.2 125.3889 c
+h
+f*
+0.329412 0.266667 0.4 rg
+BT
+1 0 0 1 602.876 138.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 240) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+981 98 m
+1228 98 l
+1233.528 98 1238 102.472 1238 108 c
+1238 493 l
+1238 498.528 1233.528 503 1228 503 c
+981 503 l
+975.472 503 971 498.528 971 493 c
+971 108 l
+971 102.472 975.472 98 981 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 461 Tm
+/F2+0 23 Tf
+27.6 TL
+(Course detail) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 424 Tm
+/F3+0 24 Tf
+28.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 393 Tm
+/F4+0 20 Tf
+24 TL
+(Visual Evidence) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+992 345 m
+1107 345 l
+1110.317 345 1113 347.6832 1113 351 c
+1113 369 l
+1113 372.3168 1110.317 375 1107 375 c
+992 375 l
+988.6832 375 986 372.3168 986 369 c
+986 351 l
+986 347.6832 988.6832 345 992 345 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 998 354 Tm
+/F3+0 15 Tf
+18 TL
+(Fixed course) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 310 Tm
+/F3+0 19 Tf
+22.8 TL
+(Mon \057 Wed) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 281 Tm
+/F4+0 19 Tf
+22.8 TL
+(09\07200\00309\07250) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 252 Tm
+/F4+0 18 Tf
+21.6 TL
+(4 credits) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 986 209 Tm
+/F4+0 16 Tf
+19.2 TL
+(Select any course block or) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 986 186 Tm
+/F4+0 16 Tf
+19.2 TL
+(alternative to inspect it\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+994 115 m
+1202 115 l
+1206.422 115 1210 118.5776 1210 123 c
+1210 149 l
+1210 153.4224 1206.422 157 1202 157 c
+994 157 l
+989.5776 157 986 153.4224 986 149 c
+986 123 l
+986 118.5776 989.5776 115 994 115 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 1021.479 130 Tm
+/F3+0 17 Tf
+20.4 TL
+(Open course detail) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(06 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
+endobj
+78 0 obj
+<<
+/Length 5141
+>>
+stream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(COURSE DETAIL  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(DEMO 210  \057  Design Inquiry) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(Review course facts\054 the recommendation rationale\054 and any missing evidence\056 Use the button to continue\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 114 m
+634 114 l
+639.528 114 644 118.472 644 124 c
+644 495 l
+644 500.528 639.528 505 634 505 c
+52 505 l
+46.472 505 42 500.528 42 495 c
+42 124 l
+42 118.472 46.472 114 52 114 c
+h
+B*
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+672 114 m
+1228 114 l
+1233.528 114 1238 118.472 1238 124 c
+1238 495 l
+1238 500.528 1233.528 505 1228 505 c
+672 505 l
+666.472 505 662 500.528 662 495 c
+662 124 l
+662 118.472 666.472 114 672 114 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 462 Tm
+/F2+0 28 Tf
+33.6 TL
+(Course information) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+72 413 m
+219 413 l
+222.3168 413 225 415.6832 225 419 c
+225 437 l
+225 440.3168 222.3168 443 219 443 c
+72 443 l
+68.6832 443 66 440.3168 66 437 c
+66 419 l
+66 415.6832 68.6832 413 72 413 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 78 422 Tm
+/F3+0 15 Tf
+18 TL
+(Synthetic record) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 377 Tm
+/F4+0 22 Tf
+26.4 TL
+(Practice framing design questions and testing answers) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 347 Tm
+/F4+0 22 Tf
+26.4 TL
+(through observation\056) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 291 Tm
+/F3+0 17 Tf
+20.4 TL
+(Meeting days) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 536.0107 291 Tm
+/F3+0 18 Tf
+21.6 TL
+(Tue \057 Thu) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 277 m
+616 277 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 233 Tm
+/F3+0 17 Tf
+20.4 TL
+(Meeting time) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 513.915 233 Tm
+/F3+0 18 Tf
+21.6 TL
+(11\07200\00111\07250) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 219 m
+616 219 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 175 Tm
+/F3+0 17 Tf
+20.4 TL
+(Credits) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 605.9893 175 Tm
+/F3+0 18 Tf
+21.6 TL
+(4) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 161 m
+616 161 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 462 Tm
+/F2+0 28 Tf
+33.6 TL
+(Why this course appears) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 410 Tm
+/F4+0 22 Tf
+26.4 TL
+(Fits the credit target and keeps Friday free\056) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+685 340 m
+1216 340 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 685 299 Tm
+/F3+0 19 Tf
+22.8 TL
+(Evidence available) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 685 264 Tm
+/F4+0 20 Tf
+24 TL
+(No instructor reviews\054 workload figures or difficulty) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 685 236 Tm
+/F4+0 20 Tf
+24 TL
+(estimates are available for this synthetic record\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+693 141 m
+909 141 l
+913.4224 141 917 144.5776 917 149 c
+917 175 l
+917 179.4224 913.4224 183 909 183 c
+693 183 l
+688.5776 183 685 179.4224 685 175 c
+685 149 l
+685 144.5776 688.5776 141 693 141 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 715.0413 156 Tm
+/F3+0 17 Tf
+20.4 TL
+(Open initial timetable) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(09 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
+endobj
+79 0 obj
+<<
+/Length 5149
+>>
+stream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(COURSE DETAIL  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(DEMO 101  \057  Visual Evidence) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(Review course facts\054 the recommendation rationale\054 and any missing evidence\056 Use the button to continue\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 114 m
+634 114 l
+639.528 114 644 118.472 644 124 c
+644 495 l
+644 500.528 639.528 505 634 505 c
+52 505 l
+46.472 505 42 500.528 42 495 c
+42 124 l
+42 118.472 46.472 114 52 114 c
+h
+B*
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+672 114 m
+1228 114 l
+1233.528 114 1238 118.472 1238 124 c
+1238 495 l
+1238 500.528 1233.528 505 1228 505 c
+672 505 l
+666.472 505 662 500.528 662 495 c
+662 124 l
+662 118.472 666.472 114 672 114 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 462 Tm
+/F2+0 28 Tf
+33.6 TL
+(Course information) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+72 413 m
+219 413 l
+222.3168 413 225 415.6832 225 419 c
+225 437 l
+225 440.3168 222.3168 443 219 443 c
+72 443 l
+68.6832 443 66 440.3168 66 437 c
+66 419 l
+66 415.6832 68.6832 413 72 413 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 78 422 Tm
+/F3+0 15 Tf
+18 TL
+(Synthetic record) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 377 Tm
+/F4+0 22 Tf
+26.4 TL
+(Learn to read charts\054 question assumptions and explain) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 347 Tm
+/F4+0 22 Tf
+26.4 TL
+(visual evidence\056) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 291 Tm
+/F3+0 17 Tf
+20.4 TL
+(Meeting days) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 526.0176 291 Tm
+/F3+0 18 Tf
+21.6 TL
+(Mon \057 Wed) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 277 m
+616 277 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 233 Tm
+/F3+0 17 Tf
+20.4 TL
+(Meeting time) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 513.915 233 Tm
+/F3+0 18 Tf
+21.6 TL
+(09\07200\00109\07250) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 219 m
+616 219 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 175 Tm
+/F3+0 17 Tf
+20.4 TL
+(Credits) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 605.9893 175 Tm
+/F3+0 18 Tf
+21.6 TL
+(4) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 161 m
+616 161 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 462 Tm
+/F2+0 28 Tf
+33.6 TL
+(Why this course appears) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 410 Tm
+/F4+0 22 Tf
+26.4 TL
+(A fixed course the student explicitly asked to keep\056) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+685 340 m
+1216 340 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 685 299 Tm
+/F3+0 19 Tf
+22.8 TL
+(Evidence available) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 685 264 Tm
+/F4+0 20 Tf
+24 TL
+(No instructor reviews\054 workload figures or difficulty) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 685 236 Tm
+/F4+0 20 Tf
+24 TL
+(estimates are available for this synthetic record\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+693 141 m
+909 141 l
+913.4224 141 917 144.5776 917 149 c
+917 175 l
+917 179.4224 913.4224 183 909 183 c
+693 183 l
+688.5776 183 685 179.4224 685 175 c
+685 149 l
+685 144.5776 688.5776 141 693 141 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 715.0413 156 Tm
+/F3+0 17 Tf
+20.4 TL
+(Open initial timetable) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(08 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
+endobj
+81 0 obj
+<<
+/Border [ 0 0 0 ]
+/Contents (DEMO 210 details)
+/Dest [ 29 0 R /Fit ]
+/Rect [ 455.6 258.3889 574.2 295.3333 ]
+/Subtype /Link
+/Type /Annot
+>>
+endobj
+82 0 obj
+<<
+/Border [ 0 0 0 ]
+/Contents (DEMO 210 details)
+/Dest [ 29 0 R /Fit ]
+/Rect [ 700.8 258.3889 819.4 295.3333 ]
+/Subtype /Link
+/Type /Annot
+>>
 endobj
 88 0 obj
 <<
-/Ascent 728.0273 /CapHeight 728.0273 /Descent -209.9609 /Flags 4 /FontBBox [ -1011.23 -329.5898 2260.254 1078.125 ] /FontFile2 87 0 R 
-  /FontName /AAAAAA+ArialUnicodeMS /ItalicAngle 0 /MissingWidth 1000 /StemV 87 /Type /FontDescriptor
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 41 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 89 0 obj
 <<
-/BaseFont /AAAAAA+ArialUnicodeMS /FirstChar 0 /FontDescriptor 88 0 R /LastChar 208 /Name /F5+0 /Subtype /TrueType 
-  /ToUnicode 86 0 R /Type /Font /Widths [ 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 277.832 277.832 354.9805 556.1523 556.1523 889.1602 666.9922 190.918 
-  333.0078 333.0078 389.1602 583.9844 277.832 333.0078 277.832 277.832 556.1523 556.1523 
-  556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 556.1523 277.832 277.832 
-  583.9844 583.9844 583.9844 556.1523 1015.137 666.9922 666.9922 722.168 722.168 666.9922 
-  610.8398 777.832 722.168 277.832 500 666.9922 556.1523 833.0078 722.168 777.832 
-  666.9922 777.832 722.168 666.9922 610.8398 722.168 666.9922 943.8477 666.9922 666.9922 
-  610.8398 277.832 277.832 277.832 469.2383 500 333.0078 556.1523 556.1523 500 
-  556.1523 556.1523 277.832 556.1523 556.1523 222.168 222.168 500 222.168 833.0078 
-  556.1523 556.1523 556.1523 556.1523 333.0078 500 277.832 556.1523 500 722.168 
-  500 500 500 333.9844 259.7656 333.9844 583.9844 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 
-  1000 333.0078 1000 1000 1000 1000 333.0078 1000 1000 1000 
-  1000 1000 1000 1000 1000 1000 1000 1000 1000 ]
+/Length 10235
 >>
+stream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(PLANNING WORKSPACE  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(Cancelled  \057  original plan kept) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(After cancelling\054 the timetable stays at 12 credits\056 DEMO 210 stays in place and DEMO 315 remains an alternative\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 98 m
+249 98 l
+254.528 98 259 102.472 259 108 c
+259 493 l
+259 498.528 254.528 503 249 503 c
+52 503 l
+46.472 503 42 498.528 42 493 c
+42 108 l
+42 102.472 46.472 98 52 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 57 461 Tm
+/F2+0 23 Tf
+27.6 TL
+(Alternatives) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 430 Tm
+/F4+0 15 Tf
+18 TL
+(1 individual course) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+57 412 m
+242 412 l
+S
+1 w
+0.917647 0.92549 0.909804 rg
+n
+62 233 m
+239 233 l
+243.4224 233 247 236.5776 247 241 c
+247 385 l
+247 389.4224 243.4224 393 239 393 c
+62 393 l
+57.5776 393 54 389.4224 54 385 c
+54 241 l
+54 236.5776 57.5776 233 62 233 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 357 Tm
+/F3+0 21 Tf
+25.2 TL
+(DEMO 315) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 329 Tm
+/F4+0 18 Tf
+21.6 TL
+(Field Methods) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 65 294 Tm
+/F4+0 16 Tf
+19.2 TL
+(Conflicts with) Tj
+T*
+ET
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 65 268 Tm
+/F3+0 18 Tf
+21.6 TL
+(DEMO 210) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 196 Tm
+/F4+0 16 Tf
+19.2 TL
+(A conflict card stays) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 173 Tm
+/F4+0 16 Tf
+19.2 TL
+(selectable for inspection\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+284 98 m
+946 98 l
+951.528 98 956 102.472 956 108 c
+956 493 l
+956 498.528 951.528 503 946 503 c
+284 503 l
+278.472 503 274 498.528 274 493 c
+274 108 l
+274 102.472 278.472 98 284 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 292 464 Tm
+/F2+0 26 Tf
+31.2 TL
+(Weekly timetable) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 292 435 Tm
+/F3+0 17 Tf
+20.4 TL
+(12 credits  \057  3 courses) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 375.9689 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(MON) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 500.9 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(TUE) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 621.1689 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(WED) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 745.7138 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(THU) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 871.4241 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(FRI) Tj
+T*
+ET
+0.956863 0.964706 0.941176 rg
+n
+821.4 119 m
+944 119 l
+944 119 944 119 944 119 c
+944 385 l
+944 385 944 385 944 385 c
+821.4 385 l
+821.4 385 821.4 385 821.4 385 c
+821.4 119 l
+821.4 119 821.4 119 821.4 119 c
+h
+f*
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 380 Tm
+/F4+0 13 Tf
+15.6 TL
+(09\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 385 m
+944 385 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 335.6667 Tm
+/F4+0 13 Tf
+15.6 TL
+(10\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 340.6667 m
+944 340.6667 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 291.3333 Tm
+/F4+0 13 Tf
+15.6 TL
+(11\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 296.3333 m
+944 296.3333 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 247 Tm
+/F4+0 13 Tf
+15.6 TL
+(12\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 252 m
+944 252 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 202.6667 Tm
+/F4+0 13 Tf
+15.6 TL
+(13\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 207.6667 m
+944 207.6667 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 158.3333 Tm
+/F4+0 13 Tf
+15.6 TL
+(14\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 163.3333 m
+944 163.3333 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 114 Tm
+/F4+0 13 Tf
+15.6 TL
+(15\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 119 m
+944 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 385 m
+331 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+453.6 385 m
+453.6 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+576.2 385 m
+576.2 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+698.8 385 m
+698.8 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+821.4 385 m
+821.4 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+944 385 m
+944 119 l
+S
+1 w
+0.894118 0.937255 0.913725 rg
+n
+337 347.0556 m
+447.6 347.0556 l
+449.8112 347.0556 451.6 348.8444 451.6 351.0556 c
+451.6 380 l
+451.6 382.2112 449.8112 384 447.6 384 c
+337 384 l
+334.7888 384 333 382.2112 333 380 c
+333 351.0556 l
+333 348.8444 334.7888 347.0556 337 347.0556 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 357.676 360.5278 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+582.2 347.0556 m
+692.8 347.0556 l
+695.0112 347.0556 696.8 348.8444 696.8 351.0556 c
+696.8 380 l
+696.8 382.2112 695.0112 384 692.8 384 c
+582.2 384 l
+579.9888 384 578.2 382.2112 578.2 380 c
+578.2 351.0556 l
+578.2 348.8444 579.9888 347.0556 582.2 347.0556 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 602.876 360.5278 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.901961 0.937255 0.956863 rg
+n
+459.6 258.3889 m
+570.2 258.3889 l
+572.4112 258.3889 574.2 260.1777 574.2 262.3889 c
+574.2 291.3333 l
+574.2 293.5445 572.4112 295.3333 570.2 295.3333 c
+459.6 295.3333 l
+457.3888 295.3333 455.6 293.5445 455.6 291.3333 c
+455.6 262.3889 l
+455.6 260.1777 457.3888 258.3889 459.6 258.3889 c
+h
+f*
+0.176471 0.333333 0.4 rg
+BT
+1 0 0 1 480.276 271.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 210) Tj
+T*
+ET
+0.901961 0.937255 0.956863 rg
+n
+704.8 258.3889 m
+815.4 258.3889 l
+817.6112 258.3889 819.4 260.1777 819.4 262.3889 c
+819.4 291.3333 l
+819.4 293.5445 817.6112 295.3333 815.4 295.3333 c
+704.8 295.3333 l
+702.5888 295.3333 700.8 293.5445 700.8 291.3333 c
+700.8 262.3889 l
+700.8 260.1777 702.5888 258.3889 704.8 258.3889 c
+h
+f*
+0.176471 0.333333 0.4 rg
+BT
+1 0 0 1 725.476 271.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 210) Tj
+T*
+ET
+0.92549 0.909804 0.94902 rg
+n
+337 125.3889 m
+447.6 125.3889 l
+449.8112 125.3889 451.6 127.1777 451.6 129.3889 c
+451.6 158.3333 l
+451.6 160.5445 449.8112 162.3333 447.6 162.3333 c
+337 162.3333 l
+334.7888 162.3333 333 160.5445 333 158.3333 c
+333 129.3889 l
+333 127.1777 334.7888 125.3889 337 125.3889 c
+h
+f*
+0.329412 0.266667 0.4 rg
+BT
+1 0 0 1 357.676 138.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 240) Tj
+T*
+ET
+0.92549 0.909804 0.94902 rg
+n
+582.2 125.3889 m
+692.8 125.3889 l
+695.0112 125.3889 696.8 127.1777 696.8 129.3889 c
+696.8 158.3333 l
+696.8 160.5445 695.0112 162.3333 692.8 162.3333 c
+582.2 162.3333 l
+579.9888 162.3333 578.2 160.5445 578.2 158.3333 c
+578.2 129.3889 l
+578.2 127.1777 579.9888 125.3889 582.2 125.3889 c
+h
+f*
+0.329412 0.266667 0.4 rg
+BT
+1 0 0 1 602.876 138.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 240) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+981 98 m
+1228 98 l
+1233.528 98 1238 102.472 1238 108 c
+1238 493 l
+1238 498.528 1233.528 503 1228 503 c
+981 503 l
+975.472 503 971 498.528 971 493 c
+971 108 l
+971 102.472 975.472 98 981 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 461 Tm
+/F2+0 23 Tf
+27.6 TL
+(Course detail) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 424 Tm
+/F3+0 24 Tf
+28.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 393 Tm
+/F4+0 20 Tf
+24 TL
+(Visual Evidence) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+992 345 m
+1107 345 l
+1110.317 345 1113 347.6832 1113 351 c
+1113 369 l
+1113 372.3168 1110.317 375 1107 375 c
+992 375 l
+988.6832 375 986 372.3168 986 369 c
+986 351 l
+986 347.6832 988.6832 345 992 345 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 998 354 Tm
+/F3+0 15 Tf
+18 TL
+(Fixed course) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 310 Tm
+/F3+0 19 Tf
+22.8 TL
+(Mon \057 Wed) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 281 Tm
+/F4+0 19 Tf
+22.8 TL
+(09\07200\00309\07250) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 252 Tm
+/F4+0 18 Tf
+21.6 TL
+(4 credits) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 986 209 Tm
+/F4+0 16 Tf
+19.2 TL
+(Select any course block or) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 986 186 Tm
+/F4+0 16 Tf
+19.2 TL
+(alternative to inspect it\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+994 115 m
+1202 115 l
+1206.422 115 1210 118.5776 1210 123 c
+1210 149 l
+1210 153.4224 1206.422 157 1202 157 c
+994 157 l
+989.5776 157 986 153.4224 986 149 c
+986 123 l
+986 118.5776 989.5776 115 994 115 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 1021.479 130 Tm
+/F3+0 17 Tf
+20.4 TL
+(Open course detail) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(05 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
 endobj
 90 0 obj
 <<
-/Outlines 92 0 R /PageMode /UseNone /Pages 103 0 R /Type /Catalog
+/Border [ 0 0 0 ]
+/Contents (Confirm swap)
+/Dest [ 41 0 R /Fit ]
+/Rect [ 985 139 1211 181 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 91 0 obj
 <<
-/Author (INFO 5940 Team 15 | Design walkthrough) /CreationDate (D:20261202151906-05'00') /Creator (anonymous) /Keywords () /ModDate (D:20261202151906-05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (unspecified) /Title (CourseCompass | Planning a Fall demo term) /Trapped /False
->>
-endobj
-92 0 obj
-<<
-/Count 10 /First 93 0 R /Last 102 0 R /Type /Outlines
+/Border [ 0 0 0 ]
+/Contents (\074 Back)
+/Dest [ 17 0 R /Fit ]
+/Rect [ 832 22 940 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 93 0 obj
 <<
-/Dest [ 6 0 R /Fit ] /Next 94 0 R /Parent 92 0 R /Title (Confirm the student\220s request)
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 21 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 94 0 obj
 <<
-/Dest [ 18 0 R /Fit ] /Next 95 0 R /Parent 92 0 R /Prev 93 0 R /Title (One plan, with room to change)
+/Length 6050
 >>
-endobj
-95 0 obj
-<<
-/Dest [ 23 0 R /Fit ] /Next 96 0 R /Parent 92 0 R /Prev 94 0 R /Title (DEMO 315  /  Field Methods)
->>
-endobj
-96 0 obj
-<<
-/Dest [ 29 0 R /Fit ] /Next 97 0 R /Parent 92 0 R /Prev 95 0 R /Title (Preview a one-for-one swap)
->>
+stream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(REPLACEMENT PREVIEW  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(Preview a one\055for\055one swap) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(The alternative overlaps with a scheduled course\056 Preview the effects before deciding whether to swap\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 113 m
+765 113 l
+770.528 113 775 117.472 775 123 c
+775 493 l
+775 498.528 770.528 503 765 503 c
+52 503 l
+46.472 503 42 498.528 42 493 c
+42 123 l
+42 117.472 46.472 113 52 113 c
+h
+B*
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+804 113 m
+1228 113 l
+1233.528 113 1238 117.472 1238 123 c
+1238 493 l
+1238 498.528 1233.528 503 1228 503 c
+804 503 l
+798.472 503 794 498.528 794 493 c
+794 123 l
+794 117.472 798.472 113 804 113 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 458 Tm
+/F2+0 29 Tf
+34.8 TL
+(These two courses overlap) Tj
+T*
+ET
+0.901961 0.937255 0.956863 rg
+n
+75 343 m
+741 343 l
+745.4224 343 749 346.5776 749 351 c
+749 421 l
+749 425.4224 745.4224 429 741 429 c
+75 429 l
+70.5776 429 67 425.4224 67 421 c
+67 351 l
+67 346.5776 70.5776 343 75 343 c
+h
+f*
+0.176471 0.333333 0.4 rg
+BT
+1 0 0 1 82 398 Tm
+/F3+0 16 Tf
+19.2 TL
+(REMOVE) Tj
+T*
+ET
+0.176471 0.333333 0.4 rg
+BT
+1 0 0 1 182 398 Tm
+/F3+0 21 Tf
+25.2 TL
+(DEMO 210) Tj
+T*
+ET
+0.176471 0.333333 0.4 rg
+BT
+1 0 0 1 345 398 Tm
+/F4+0 21 Tf
+25.2 TL
+(Design Inquiry) Tj
+T*
+ET
+0.176471 0.333333 0.4 rg
+BT
+1 0 0 1 182 365 Tm
+/F4+0 18 Tf
+21.6 TL
+(Tue \057 Thu   11\07200\00311\07250     \004     4 credits) Tj
+T*
+ET
+0.960784 0.917647 0.862745 rg
+n
+75 241 m
+741 241 l
+745.4224 241 749 244.5776 749 249 c
+749 319 l
+749 323.4224 745.4224 327 741 327 c
+75 327 l
+70.5776 327 67 323.4224 67 319 c
+67 249 l
+67 244.5776 70.5776 241 75 241 c
+h
+f*
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 82 296 Tm
+/F3+0 16 Tf
+19.2 TL
+(ADD) Tj
+T*
+ET
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 182 296 Tm
+/F3+0 21 Tf
+25.2 TL
+(DEMO 315) Tj
+T*
+ET
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 345 296 Tm
+/F4+0 21 Tf
+25.2 TL
+(Field Methods) Tj
+T*
+ET
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 182 263 Tm
+/F4+0 18 Tf
+21.6 TL
+(Tue \057 Thu   11\07200\00311\07250     \004     4 credits) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 68 176 Tm
+/F3+0 19 Tf
+22.8 TL
+(Two shared meeting times) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 68 144 Tm
+/F4+0 20 Tf
+24 TL
+(Tuesday and Thursday\054 both from 11\07200 to 11\07250\056) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 817 458 Tm
+/F2+0 28 Tf
+33.6 TL
+(What would change) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 817 402 Tm
+/F3+0 17 Tf
+20.4 TL
+(Credit total) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 1145.966 402 Tm
+/F3+0 18 Tf
+21.6 TL
+(12 to 12) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+817 388 m
+1213 388 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 817 346 Tm
+/F3+0 17 Tf
+20.4 TL
+(Fixed DEMO 101) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 1173.001 346 Tm
+/F3+0 18 Tf
+21.6 TL
+(Kept) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+817 332 m
+1213 332 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 817 290 Tm
+/F3+0 17 Tf
+20.4 TL
+(Friday) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 1174.979 290 Tm
+/F3+0 18 Tf
+21.6 TL
+(Free) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+817 276 m
+1213 276 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 817 240 Tm
+/F4+0 18 Tf
+21.6 TL
+(The current timetable stays active until the) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 817 216 Tm
+/F4+0 18 Tf
+21.6 TL
+(student confirms\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+825 139 m
+965 139 l
+969.4224 139 973 142.5776 973 147 c
+973 173 l
+973 177.4224 969.4224 181 965 181 c
+825 181 l
+820.5776 181 817 177.4224 817 173 c
+817 147 l
+817 142.5776 820.5776 139 825 139 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 867.126 154 Tm
+/F3+0 17 Tf
+20.4 TL
+(Cancel) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+993 139 m
+1203 139 l
+1207.422 139 1211 142.5776 1211 147 c
+1211 173 l
+1211 177.4224 1207.422 181 1203 181 c
+993 181 l
+988.5776 181 985 177.4224 985 173 c
+985 147 l
+985 142.5776 988.5776 139 993 139 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1041.8 154 Tm
+/F3+0 17 Tf
+20.4 TL
+(Confirm swap) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(04 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
 endobj
 97 0 obj
 <<
-/Dest [ 41 0 R /Fit ] /Next 98 0 R /Parent 92 0 R /Prev 96 0 R /Title (Cancelled  /  original plan kept)
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 19 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
 endobj
 98 0 obj
 <<
-/Dest [ 53 0 R /Fit ] /Next 99 0 R /Parent 92 0 R /Prev 97 0 R /Title (Confirmed  /  DEMO 315 added)
->>
-endobj
-99 0 obj
-<<
-/Dest [ 58 0 R /Fit ] /Next 100 0 R /Parent 92 0 R /Prev 98 0 R /Title (When a fixed class makes the plan impossible)
->>
-endobj
-100 0 obj
-<<
-/Dest [ 63 0 R /Fit ] /Next 101 0 R /Parent 92 0 R /Prev 99 0 R /Title (DEMO 101  /  Visual Evidence)
->>
-endobj
-101 0 obj
-<<
-/Dest [ 68 0 R /Fit ] /Next 102 0 R /Parent 92 0 R /Prev 100 0 R /Title (DEMO 210  /  Design Inquiry)
->>
-endobj
-102 0 obj
-<<
-/Dest [ 73 0 R /Fit ] /Parent 92 0 R /Prev 101 0 R /Title (DEMO 240  /  Systems Studio)
->>
-endobj
-103 0 obj
-<<
-/Count 10 /Kids [ 6 0 R 18 0 R 23 0 R 29 0 R 41 0 R 53 0 R 58 0 R 63 0 R 68 0 R 73 0 R ] /Type /Pages
->>
-endobj
-104 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1902
+/Length 5217
 >>
 stream
-Gat=,968iG&AIa;m&?2G*<pG6QZa@hG!0j+N3,")?5SR.fht^?;<.H/GBX)9PS6'O7mlg!J:0'd$V:p)Oo/K;!T),\c)CiF@"&4+U^#rtE&(5;4B'hlOQOhMQ/UJ"OaCb[P>srfb=!gUT]s;\Wsh4*C03dk>>Q[FU@94RQUq`2i:0_mGKJ+q,Sc_+>!f5+5UsIo\K_"!,T3^@$CmG:?_W\J(BI-lR4:iMRJH,m]ko^YnTt#-fPH"kq*-Q_9u]i9:Jrie-Tn3]AAY&c4C"F'.o=/?cX@\fk+R@l5bXoEg*)<j2g]LF,NT?6Uk22W<K`Y2moc?.-eINo1\c'6nUCJXe`EE9IuL`qLqh8).[1t\0dO]BO??Mok5&N:h,R`d_P66$kjI0tp@`C;m/YuCbgpaGDHBie_#!2jC?sF;U!=gBTRf`EYP&A0kK&`[g8`q)fY#X5Ij\K)n+"ZCMketlI!,_7Qa=G%Y-*iJkEdu*q"3e0!oBJq\:j\"eVCEM%S[Ro@2tHKG`le`P@Sf7[nH?k"e0DAW)ha36HBVCeUQ=gdnPg`0jo,F`*(5ShKm=uXnR]tj.l+kp_\B04tbhG?n(T]FV<:t>UOMdi]9YP\45Gi_Kgk,$Ki/L/"B[#YAdh.]T2WQ*k`4qqOlDd_OO^3;JI``:)ZS2U-,j+o>iBW2+pZ@!lf(Y-A5'1Be:MZ"L%:YXKXtFkZs>O!_m,DF.iVg.2!dL:1]$-Qo>GJ`(34P6p7M[]RB`gZ^`o#/ubQo<4]FX/E=,*"bd!3`\87MYZGoh-3KWLY`C%5".et7L!GYT@SF.k:b\&0n(1+Nrf2:p3tKM\kKm.:<#TgM6Z(8UgHOF.h)OM);q-_FWdEO@\22T=j$@,D/I@+%!I'aY(B%p[A^ht`QRV?>a$Z>/-qW>T_$UbY)+>R.@7p^F"3!N?L_Mkt]-JPS=_BKDU(LPYdkU"/F"Esj+H#Qc8=ujLUn`Vp6S4'+qrDFaD0uhoW`md&g9%??Q#3q-]+)?ZhS;k51b$)@W\7Vg-<Dd^n*FBV;Fm`fY^CsS9sI=L*:=2nib;UMM?fC&<`Mb'Ah<\<'(%HuP];Q*=KI>/lQZa@<UF=40J^emOYr<Tg3@#12`FT\.(Jp#D7.=#r"[d7gon33!Zoosk_aj?>S'rM8.D]pW_k\,-U<(^FU.Y@97f?/?!"G</@tE?pD5kiAn%r2YJ^('D@*U+i`V$XNSTuMYoiqfAlbC>o&DtOqItY[%-Qqgl8d"=jF5G"X*-L+HRZU"WVGg6k(Z.C\@#(OkJErsY+aSbnQ]]pg?RI5CEt4D8UVi4>J&M@A$.E1(9?3T"]jdr$i!X,]4P!BJ3CqL`hjT5g#!a/E4Y";J!a$tY?5:-mc:8bN]Q,.-[R%Gf5U./Z(=]E=SX,g"=G.ibl1/ZlX^7e[WtH3[D7,op4WC.ljbn'%LA^/ckhPX'_Cu/Dh:3f"(:S_3A+FW,c=tod'YO)<_cKoM8S,CWWp)7$s/17`tOq>AnX%H+"/1%nJ]=cnQc>JLp.W0o:K15OE;O7_n^6Ki)rYc;&'"#MJDg1a517g0h6--,l0Dh1%MmR)fHTY_$1q;@>qhXo1k6oE::qcJ*fQZGl4cRON(=1UtP0I&K?QcQo\0hZU@N6Y2?dAT$L.bZ*QgDd1'u"'r\d9EX0^gVlLL)lG@1eYk8da.:N^"K\4^m(BR#-c2U?HZ7[]JG#?1/kp[W]jQ?s7(A6XV>(,TDVd<.g(n$(/e065J06NpS^/<Y!6U.A$a?<.83Tt9td[[N+XtCW1nIFhG<f+bX(]?hTOl/1bGm;#4%,0Vu)?dee$@X3VpoUG>^F?n*csi0SNg!@O.:')j?4-9p8-=#U,PE.Q6$,mo3^oU3fjdnuP:A)To@C#>g;.\P5=+j)@^[GS~>endstream
-endobj
-105 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 3311
->>
-stream
-Gat=.h/a5i&qBX_TuXj[X$PVb='&H<+9?4#f`H6-nDYHaLl\f8-&,_)qs=nc1JY1E"DT^J)Ki+2/c?s&XFu9,MZ1&"+eHuuP7&\$(@u=8Ch(H^[5af)RM<-88MnOZY62G>P:;CD:UA:SL"A,W,8,DJp0TBf#@2*fq2f9&V%UP`J(ki"+N<ibS__MmJ"8GP6u/$#1_HHZ;4=<.53S0P]sLu<W5O&mS^d\(66#9g%ZSMHrpjn&p%GP8[U"Acgthorbl9?Y^LHAkpiG"SQ+W'MM)Im0Nel]^MqLR5e<uJ%1DQYJ`B0C4fd,TD`5A',\8RN'(/3.mOo^c2,L8k8kkY%d="c2FLU5UIc!S2uHN3!daJtHra!;V'c);54NHf1`24BtZpO0B[l#s+.//PpPf\P>#^OEcIIbb>#7#9$gGdb<AFF>gNf@SjGC@g[hkFb><K51arM*tD--lu.'l!uMb;&a.s&2%H&pu_>&B:"sg/mjDF=)WS8p\WXMF0bN!m.G/ar;=g)R%M-A1NqBL,K)kVlNja-Rri4p>\uOlV-e'<-2q0:DT(pc],&#\BQ"ZU:YjOQ==]n5gm5k*8<ZeqSoh_pPfCT#i:6;iO'5/#'Kl5e<:FRs%6QQ#OmjduB$,<VkeM4mofYD<b(*Nc;lS^p]J[AS4:WF^C\HbIs.LeFJj+6Z!&1Ke)EJ9p5D-*t:.JhOe5K7(2X!h)R))>HA>gtUOfB3P-]LAsphiqj')g%#dXhl1XU#Mqomf<h4VQU[('-ML7`:=bVdbDh+Fb4icMCgj]34K$hn$G!!s)C@3LZQ"EN[5pZWqo_/\`oad1Sd:3;ZN(!')8;;K_OV'u1dhnVl^_jO,fLHO(&(3=$]89r&m[ehgEC9<8=XD1(A1nBA]?Kb+;sU8-F5V(>J3%0Qhl)@?s2@OU(eYt,IIc44k_3t/Tp#'qIcZUG5ganAJ5#.tTRS5XDr.gi,rE(K2$Pa`(&W)olo*!na7b!Y6!eb)T*VVBpCQ]oGqkQ[hF#iX+<S*PORmd:@J`l_SI[Dm@DJ`R):Eq]\'5)t_JhfA8n5fFrP2@Ri_7\@MAB!Xq<\6Y!(h;\<A-BAMr?lO;qhmL)8++5N>\$n&Xm_/\9g2<?.R&6Wi:eT@qW$S>KW$UUW`%[1tJeWhU;iFL@$t0Nd0rUdl7Q'CLKf'n;!/<m??(`%fR*&g*jUbqTek+es';D6BTc8:)W9hJ6?2(o0/p=:<8%tK3,gpVdBRg7)?o"p.!)Dou[p6cE`C8QmTUS%\9Q7L/KgeE+;.GoHKPq])hcsG^*b8/,a-Fs-T22',0Yc,`N;[_pI&c%2>n[og\;o;?o)7X_A5Ig%JB#Y%?G(\DedGtPH@s6BedIs1^a!0#,4lsHYY$aUR-H2Es4u*>?=O=bs4q:X>\g!^7(&f`q[rcOWiRg#%J:"M=WFX-Zr'XPA#W0%QL_s/gd#@_lale/g>N*-1!m0!iLi>+::/&6<g\jrlt":];N3EN*4AO8ZV2am$JD`-::JFgEL381PgdSmV]T=Si;<'6R>LXY0FhH$-X3HQr(6\M1s;+Bj7$&l\n0#*2Te`N$IPh^:bh(=3EtQ?Og<7h50G[/Wh^"D(29(FqG^#sH]+7;R6FVk5gf61,u9XS3;1^s9uOF?,SG#liK/Wo0,;LBTu)OR3nR*-B@c(IWtrJocR*<;FqM.+3^m&A>8CDb/Gu?JE'E?7M#!i5lUIY05oK$bE`562C^!Wu:ppZb7UgA!<afSceM]dI4gW+t6,)!`f>FoNS<>-PR%1r:PaAUQ%.W8u9Ug8QeTc@'k&Z;`)LL9fh8HSMI<(>&o=@_hWoS&0G49f1+KlSB4)Rk1;374jY@fr<mk1C_'u)i_oBJV-@F=h;*k\*QMID./@em^o:5OK+N/isY5a!fue0kC2@A4$0QXK/o"PO]4QfNa7oMC(oK'bdG^6Z<;YmQkm63rk,r"V@^"_I)gCOp2i[8%,K+WaT/2d4kBQrOK4rWH1BLGJ08<QRi@Ws0;<:sA3?5rO):=Sd0d(H"C$\A^=Vre\YOc`onm*`E6HGE#q.j0?.=`'"m*+Dhe4Z&,^)fPt`%Jr.#S)o+kC;E@t5)Ojtc`245Z2\$aaT6$bpCpI22C]Y#?[hkM6B:1_-/Z]ji:r*^4;NT-E1mWUHo>R]6!N3f&os(dT93oBE,"Xr!'ejJt>St7l_.]sLAW6X]LGJXl9r0q^TPSkqJt[.te*sLYd:kH:\^A:bdS\]FqGGH*W="J2c1+D(c07$RN?'j@hX'pM`53XGB`Kh_]=eHS.'!Un)c)<E4Y[_2WhX5]Y`GMU@DA,u\kkIjfG]`S0LR-%'^#oDMf3[36Su)O6TjX[:s4+"W(Jj-`$?--;(2[B!,p7eqK:+#VadPb/rtk5:\.a=.aDfYc+,C<RkppP[clGBUmNnNkpd4M$^BGh,\O*V/>fUA-0MbA):!/si+d]k!BATA(su;!.*c`cQ1J`n%b#92o;):bJn)X%loj8(M.O/#XSU%a?dc+E.%s=sdIG;hJ$NNWNRuX<QDBn3B)c)kiLRd[\(.e=[,%_Y\s.0+j"T[h"sP4L5W;.e$]Ld]OH2kDc=*$28Y9)b8D#I1jmh8*_ukli-<b:;:s(+S<ei7!X2kq6.DZ[3Mb^\Y@)*ll[MA,+CsZ(s:$<uhHP\4LX1u7-_jcnt&Q3YF3`1QPaYdrpiedHW/K^flQcj.@:c%3q5"]O>E:S#6SN_:$@7rq1C6jqqbB,E]s,I`_@^5a#I4kN_\*[h5]mWRI.NZ<1=:A8OGY+B's'iC*Pkn/^c`&a,[+%Jfl:I$q<Q$B>RK*rq;MmJO#UY\@1gPoZq)3%#a4gu"$Ui0T!JM10ATbdd7uJoQ[S.KRLo3m'?k?<t?.f"*QD[Cm^g&kILBL814IECgqU04Q!$B#=:OWrg>kprV(hGO"]:VUk)&]h(EH'tP1&[OJF62QR3-o^mE@"kqP3s[Zh#`OZ;he,UFLf/X,lfYB+CN4P$W;L6r9A=hJ2WR2h,;V9'a`NGE9N4E7p=rR-0=p>MHMc=$#k]d71*`id1V+)Wi9cl<=1;!G"ro*&U-Xg,-2k+.fU)V([^BWF3[3t(i0<VHVDPWBZf87Oic,`&48W+MO[.8l$nujFE&)KD:f!%/]#@TDG+m.Ca[nQ8<DSfW.?Er(dPNQMVDO6gfR\MNd0sAB!kjZnr>pn)%Yq`l8Q4"lg-RcHa2J8dFE0hpq^miYhtOO^EHVU<[?(2W/pjGD33dsR;_T81AG.k`kMj)6`qYkHq..Q\k!HaZH[YXY<ue^4dEF7G3YI(0"\lAikH^&M:pco8IA,~>endstream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(COURSE DETAIL  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(DEMO 315  \057  Field Methods) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(Review course facts\054 the recommendation rationale\054 and any missing evidence\056 Use the button to continue\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 114 m
+634 114 l
+639.528 114 644 118.472 644 124 c
+644 495 l
+644 500.528 639.528 505 634 505 c
+52 505 l
+46.472 505 42 500.528 42 495 c
+42 124 l
+42 118.472 46.472 114 52 114 c
+h
+B*
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+672 114 m
+1228 114 l
+1233.528 114 1238 118.472 1238 124 c
+1238 495 l
+1238 500.528 1233.528 505 1228 505 c
+672 505 l
+666.472 505 662 500.528 662 495 c
+662 124 l
+662 118.472 666.472 114 672 114 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 462 Tm
+/F2+0 28 Tf
+33.6 TL
+(Course information) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+72 413 m
+219 413 l
+222.3168 413 225 415.6832 225 419 c
+225 437 l
+225 440.3168 222.3168 443 219 443 c
+72 443 l
+68.6832 443 66 440.3168 66 437 c
+66 419 l
+66 415.6832 68.6832 413 72 413 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 78 422 Tm
+/F3+0 15 Tf
+18 TL
+(Synthetic record) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 377 Tm
+/F4+0 22 Tf
+26.4 TL
+(Practice interviews\054 observation and field notes for) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 347 Tm
+/F4+0 22 Tf
+26.4 TL
+(small research projects\056) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 291 Tm
+/F3+0 17 Tf
+20.4 TL
+(Meeting days) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 536.0107 291 Tm
+/F3+0 18 Tf
+21.6 TL
+(Tue \057 Thu) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 277 m
+616 277 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 233 Tm
+/F3+0 17 Tf
+20.4 TL
+(Meeting time) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 513.915 233 Tm
+/F3+0 18 Tf
+21.6 TL
+(11\07200\00111\07250) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 219 m
+616 219 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 66 175 Tm
+/F3+0 17 Tf
+20.4 TL
+(Credits) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 605.9893 175 Tm
+/F3+0 18 Tf
+21.6 TL
+(4) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+66 161 m
+616 161 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 462 Tm
+/F2+0 28 Tf
+33.6 TL
+(Why this course appears) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 410 Tm
+/F4+0 22 Tf
+26.4 TL
+(It can replace DEMO 210 while keeping the plan at) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 685 379 Tm
+/F4+0 22 Tf
+26.4 TL
+(12 credits\056) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+685 340 m
+1216 340 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 685 299 Tm
+/F3+0 19 Tf
+22.8 TL
+(Evidence available) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 685 264 Tm
+/F4+0 20 Tf
+24 TL
+(No instructor reviews\054 workload figures or difficulty) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 685 236 Tm
+/F4+0 20 Tf
+24 TL
+(estimates are available for this synthetic record\056) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+693 141 m
+947 141 l
+951.4224 141 955 144.5776 955 149 c
+955 175 l
+955 179.4224 951.4224 183 947 183 c
+693 183 l
+688.5776 183 685 179.4224 685 175 c
+685 149 l
+685 144.5776 688.5776 141 693 141 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 735.4275 156 Tm
+/F3+0 17 Tf
+20.4 TL
+(Preview replacement) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(03 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
 endobj
 106 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1991
+/Border [ 0 0 0 ]
+/Contents (\074 Back)
+/Dest [ 13 0 R /Fit ]
+/Rect [ 832 22 940 64 ]
+/Subtype /Link
+/Type /Annot
 >>
-stream
-Gat=,gN&fR&:N^ljtUjRGj`eO;Q6s5fiCNXQaAB[kQS;o(7PIBYZCDjl0\S<<P6JKg-V<\l.bHoSj@sJp^-edD&@W3@'AGq-6ufsR*`*MMfX'QLgluIUHOOKF]Ki.f7nXmR_,MU:j<W[kn'']fY;"VE?`F@#lb:<BUBM%e%]$"$uiZPA^NPB]o$9j33<=A,lnbha-E"T++tp9.(*U:$+AJOORb?UUr"fs&mGe9Q]laM[/!;,\PLuR=17nD(9]E:_&f?'$#d@aZ-s"<5_NY!+/4WaeEK-N"I(lHZC;s[H^Bs#&IWelE8MmS27Ooa9+"o:L7!2Gd(@brZO`DhbFA+<(E]ia5(E>en`hP$cL[Dr2)1iQLa=90Q=T.?Z0Knc=(H-8Ft)b.9te5Ef@u=jf8O"dm%eO!]I[4!>3/IUh&T,u1'.Jo+MGo0*6AedS<T.BA(mGP7f=T<8fcjPjQc@0bpe!`\p/:>:6*&<F++VZM^u4q]tTjhF_l%78DdMhg7^A['F-'fhu];rnoDi)nnq_dgUT>lRMk4>+bNccMbVp0fRCBm6GfR:V+>L#jD]r[cBI(*.H+1obhdBZi=[iqE#En]G7,5._E3VC'[0XW&*Msn`WG!'HjB8.JI?!fK(&GSMa-_15_:4*R1PJ<a?k_,.KT@t84Oo*nYqFh+p4,L(+^Zs%F.Bl32cS)SDf3r2S<[9!'qK:93Q:bM<]cpU8BICJBCLd]u=:\*U3O@B(>TFs+b0L+YFr8:p=X_2+C%=4W"M.MN)!LNo8jZ.#\1gdL`$FL&e@37;2'@7)U6<6m5)f"0Zkak2:G*kAbW_JPdpF9p+]^gmp>l<`H-2fq_nN=4;J>Y^0_D`a6L\@,NXKKP^`g+;BncKdThh:qEnEf$P&o(%*EW:<@tC_0&'oU"OrQ%h^s$LkIV%4X20i<Eg7RiQ0`D*+I9LoT=\[JDTW@"oe/n%Qhff*@el<4Oh&gD7.Kl\lm>H8DpF=P$QgkdO7::Ba39G2dP;<..W/eG?031!E5Rl=tSEb3`T1(H-7=_0ChCNp7^<<YV.hYS#8uhB(o$u/^M!dT%appN:^RGA3smQDrr5K*ihBTT,ub?+W+d#/pQs*!gU;1I@2as3AgHKH@+`(L(6Rg2U%&/Ao7Dn]sk?H4P[*ljR^8($C7B2@UME(+o^E(EGtron/3AW5D4tgBkGF10aC'0C%>i_btkM(-MG`c-d)2$e]10.XQUls1e)_[0CJX:qITU2LT@.\=m2jLrB2^$(W;8U"@'CEcT7Ag's,RT155Ee-PtG)fu(BLF7qcCn#<hJ3J.Xb-Ft"=TFub$"8I>d6:0^BWCMr:dofOMK!Wa[-ni9+P^k-BA/q'.l&T;A=27<%,;%(1CRNLd;.oujYe-8_=U5VW.ClD2Y1[Dmh#R+r4+=,tmq&&!+26JrRq2#/=fbXm[Oo,3(V-4*!>k;BqF-:$5&DWd@bVE)f07lLp:Bl^P2SBRb6oA/+qIlYU,):/`3AoK)LC'4L"<M#'&*q9-RY,qRZ5AnM4LSDN&3TNFifLK>Ib-AE/660U1$<B+W%5E4mJ$q7)?"Ams[bKO+#Id>T(ls)MPF$HdemSc='"Unu=eN!sj#Ch`o3#XF:4(eC:PtY;WOk_\.?7%12N7>!c#lSmB(F@`H=V_sa*aSq?QGc6n1le.&'OkZ!>ZL]*RF#:!2!9j]<!'n3tD!;]=iQM4B786Nn+r;\WN3IXCd:A%4e7-D'd$8JK2R/dr!R<#Yo8qAA'T>OP%Qlb:HK*dW<PoQlj5M=dJq`]chDd4DYE0g^I"S]8kE!4gP!RQ?V,=J=>)WDhb/Rm's[%Rf#bo8Ogk08Qq_ZO`]Lc,BGU'<&?@.8=LD;KgYl^q\SX=Ce*/SRF1Z73W;7J=CQk>^@K5'9BPYYgFni?7WE..Dt)jDBuHhG><a7Q-&^!U%K?s#ko$"kPh%*"[7GLc[quks5r1l@",Y+UMsrdYR)=]$13=fO#;`=S+6LF%N_~>endstream
-endobj
-107 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2262
->>
-stream
-Gau0DgN)%.&q/qEo]&VWLV]5U[^NUoETE'o*%0i]P8Ctf1i6r^,-qms:]>gS)^$GPU-s+Rg*Q>U7c+]e)ZV/ir0@2h=ol:+_t.pU;Si8@Ura(i04?cbo&,`i!V0(^690E3.tWQLIF`!U]ZR&@"I]?25-"Cc;r\:<Ig8t39T%0p^Ju$Y#h])Vfcn%TQK>u/UF"uY!T_Z:*>J=)+itFp;,DKDo+_J/IM&50KrJ<`:maJ<FkcSd53l7AbK]0^R/[ubcR=#E%pA=3."mB2)^d0LiSjWUeq,*:+i#QOkFmJ$;*lRqFFbV>5+05SO&TQ7,o'_6k`W<s]P!"+c/)g?^4MD!/q9MnG5_,!YCG<ul6Q<lLg2@AB>fmoJrPFgZ'k>ngO<#ob6i.1^4^s?m^DkJDVG7U#Is'WXBW/Vdm/,$=0ItXrMeih,8f>GQWJNg,<7NVPI;qX=uNRke_aI]XcIFB4aVDKib\=#Fu>&!f<Yu(Z]FJ@q2<EhGVsj>(?Vsh2u@unRN`L`ED-u)aeg(VjP@EHZE,.@KW_G,^$F7aiY+3\jl`Tn@glH[U*31?a<daA=E6X^-mA,UDM4gH\PYiS8+IKq%6kaqoY%pM>2KUS0C_,q>N!QX#_hjbcF!`8&8V4#i]KlkBp(P[8btk/O"=pU'hG=/e6QK#248M0\'"<`3Vq=g`i4d!]W-pP$#qR@cgqB%.o6_`dBb#!"IdOKXG$kg+G14mRYQEX2[kkg,XRM:5H-NQI.lU)]J(ceWDY.oU9ksdj7F?#`<"$!0F!kOFEA4o!*EroO"A6M*R5WKFM[<g@EcA-MEs!9GYN5>e_kY/o<eEJ$8?WV^K$r6djC,U2.+k&)Z#4!.W0t[ke>R4jtOK$5U+TPd'tN,Hs5;>FPI7CNO@^b_6PD@rYq=GV$mkT(4sQ6ZHa2)?mS7"a=,0:#pkF*e=`G0Oe*:*+b5bF<(*LumGo+J?3Ff3@5+-E;X@3OGM#B\_igk=jWD9II+1q,khu2=dU=N:`kM%Q[a3Kb'["H7d;A.N2JM5IVPKTR;]E?tBtg:IhCS,"\7koO?*:q;p(kho\!(cX<&1l%q6n9a4C;n*0K&kZYjD^U^^?_V*#SqbWc`a%lo,/`<D_[a3jBK'Sp8Vt8;=Lgk*OMRcsBo'OKo)&i@_6s#q<!`$n8<cdZ;gKj&(OE'q_!s"EnKJ,>+IlNj&pHXiNa@JN6CSp*]\uUm4Xt.>eE^7`NUH>AgE:*6kT%Y?pV&FcoAm=Qd0!91q?L0r<O$p_tZ*^9!f.GZ4?pmWS1Y[gW078[Hn",W9YO^D>TOPoA@%2TX.;7-1YQn`83V6bcmV:U>[$JK9`%m?f'@c#*7kb4_-Q?.7^Rn>Y^iE4>790m)V@i6_);`k?JT2?TfopT@'Ya$n\!6at%"X;5Ao?V`k6Oo_h;\of!a8;E]k?6+ut0:U)?98QXgBKnS_E0r)!OWf2'M$I(%=F8@A<npga:--\,]IAjFI(oLl;hh>J$Mf@:S^-bupW1?_aM6?!q^LK=227$.Ek!TTj5I/-R'KKoe)5p94OSWpk4uTk-\SJ'RT#RVVh]!)nTM:<U"Z[$Fk^sVkfZa2?4-Q"lNYM3?[et_g\/epDcTX`+XN&A[Q"0YQL%XXHad7`2YiR>]iTGNa%OK'$UmGmU(B7F)?tu[=/4ch('h3D13.KFMo\>DSL@gM=ehlHOKEc]ZFrk7,Rl3.;)AdXN(h=>/f[_D^(WrE#/>qWmjXSp?T=R2o%"fL7qGoT#G((Wju*Tl9TS7+-$3T,+\0I<bVm"i+H7Au)[O$"Dd\rGfSOs$#t&Hq6FOiI#4HaM#&j7gk5eH$Lae9r=MI^t<]55q:+0VPm$FD"&i8X]KZ1$>Hia5_3s".2djkGe@jR^i4i]0tr.p$\rc:%]/"]^L&j=X]dFTTZ=6FM<#&F;3IUQQLke*HcAqmM`=Cp,m&`C7a,+W!SOCC=2`?djPl(o-r>L6%HKh*^V8/6dm4XsK-030j3P7ej\qJVN@N2ghD!\JYo)D-tIkXk>d;H6k\'6$[R4.7GpJsU'A`tZAl*_MeR.D1Rt8J*4L"r2n!Fprm+bS_WPNR8=;-s7*NI7tTJ@+p4_,Ak9bO_mO_N<%Es?sKWrMA@ml4,(-$d7P"ba4`tom$D8cT:<,LYp2gh<T9"p3CM_g<[2MiZ[Chn#*Ci2OZ,TODhB>*7f&K2[_]mRM7nf'Q-oW:=6p'(^sk)JmMLq\#>+J8q>@oiKI>hci@Y$jCgGS@p@.N6Sfmn<=jkk4~>endstream
 endobj
 108 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 3297
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 17 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
-stream
-Gat=.h/a5i&qBX_TuXj[W^5Ma='&H<+CV7'A.-WOOr*S36@=`/.P^;\hd:k(RW3q=-_q`+/*^09>Q'c864!r_MLN$M+eI$!ZO8(D(@rK=Ch(H^NB!QVRM<-88MnOZY60/V-W:_'T4XQ1$En)77jRptm!lFu*-CS!jC=pTPtq6?rnYkE!%EYpG'5sZq/t90&?Sg(d6rd[7;7oSqd<#GcdHReUD!/U9N(mh$>jaN3]%nUq9+]`f=UqJ`HM2kEI\!!1&ml5s,*"AiicJu<Uqo&-JBR_3$O6(Y@\`I;.iL1buBLn([kKnB9S8Z&J*d[_0q6K[pYA2P73hS*-j`25qgRA^OC;S5+]I`IK&!5Wt2C_)d.<Hrg74@[2BE_E=bouUdifen%Wda\(trPMWJ<V&A-]/mFP.CgTN[^SdBDI'ed">S$)5!p?&6a>AZQpl5]F%9Q1I"23GuF*6$+C31VUT/Sa=i&&Mo%!T3hFk3V[0p#R^on`ns!n,G@oEDG(kS@s1m?CnpF'(b^=Do_9,FbMf2@9k$7ifL=GON"(#7s%BBCO<Pe[+['WnYKT/`96R3DJFEt(!\'GcJaAN][NJDm[%]#JWGGELJPG2*`GL4953>uY,,/U=089K5:ZGApm>i66-.g7_1:uFK/B5m6:\#YV1Oa_HbmWBYjjtHB2/iUqXmP"<.O1F?t&);6q0O.-$<^Mc?+a37*6iD?'1#o]ne[_"R<km(:>C7c`AKGa?W.N&<YTU#ZTY:_'<P(Y_-d\@!I,M0Xq,RLOnEchfX.4`GY@N]:U!N<,L\EpVr+nM:H4KqR0RVKiQV8r1'-XW"rD8_[]R%Z]YZ'%NoitCk-56)5o\$"qh9[#E''@#`:L!e_1Y:5u&BV\.CbYOIHeJTM0IW)l]&JMPu*!TLM;bJO'^`)mY24+m8278$p0Q>8j.^U't8%d%5(B,`MIm(iW4R%BV%C/n82/L<7MeH?C.FOcVl0]L4AQ?,%(l]A;jt3I-U7DLfQUq#"U5\`m2_mU#h!g>.dS],YUGS$E.>%;aM]#MOSG_<AVp"[JZ`Y[M5e2#7X31RfuM`SFGImhXfQOut4]K4E\\IFmm&J+fGCg"o"Ih1#HS[G<Z<0MP'\TU)Zl:eOOu:eT)8Lg_3q"XsX5VAPq_(r@'R@SfGbN+t',$>V]T!=Xg^^-FEY0pTR3b9=m2XcpOp-U^Hd69"J0;;$jL]C'b??0kVXNdNiE8>P.Qd/j]_^gu<@!1_cTDRkAlMn>k.5W<sCR,IK/$(HbCUVSK5$/[G2^:h+J]Z?mbN[pZM31l_hOC.9c`dU%"3E:"%XpGG1;b-6RmDJ";@ShU#JB#Y%?G(VJedH7XH@pDCedEic^a%]N,0V-0YY(-]9_FZsptaA*G`O<'_s]MLjB_re,H;cDhiHtC;.Xr3BrOVTcJj(-Vh9SA),"Q;Q]rlci!'BQ>M""Pdr#Y/MLg>l%gVK!EhY]tZGLEW@4,9VPA6%2k-/E3RUnO*<lgS,G.M8YLqE:IURWt13;itY!8iimcV1]9L2lu<44uCNi_RF(Vcfn0)2GE$dk+MlYYf;4;2@s^K8M+Uj_U&D7ER[?pajJXWKJlYfVDZ5ku/lkS1S39AGT9I!CbTbPWVC?i7MP32A,ZfO@XaaKhDac]N#dNQO4ZMl/4,#Slq!'Y1`lB4I]_H3(;=TlP+JmBiu9%ZgaI`$MQo*Lfc2XZu._c(mMj..Lu\^b>nVn"(dr5@jDg+Bbb5L;K"?"fJ?aU)<?^hHS[5MbpaA=K9Z\S6?rkb`=NRJb]JYB;N80K@m5)rV6SX#dS1^.h'^gq4g4bDWCrgpAd>O&#4d)6Zf;7$&Huksnp7`sr9cmd;XqAO1Tqi6'Gc+hl,!8-Tbo]O.@*2cm?@m$_!(RC#UB_5U.,aQ!u",=\cceE,LFGdV^*'hUPB&D(**?oo!Q^GMd=+4'gek#k.dX'W1iRkI;LZtZdst!,K,5Gj?X1.(:-U8k"e88EG2](;4"AkY\I!#%E5E_2Is-!NFcE,Hr8pVQWr5YkauPT_s1A-j0;P`B@l@43Zaaq=57;j$.:_O*1I4\N#fqc.S.dsfDm7-QSQ\"f%B&<+Z?/?]5c2"r1"!4@[#%T@M<-h]"Q`!\BDfVBjoPbJf9BrP_O#JTWu`,JM0cX%6,*jXA=i#?Khgb'hR\!YCNu3EFAjN%AUV2[P@b3*QmAO2O3OfL2u3$)hu4WVr_2AU=3fSo:Ug!XeW1srM-g[V^`sh%*(G$25ec:2KmGHB!XGr&ds?eV#e@oSb=,DU?j(CD*0*[p;C&eWfEgi^cmWFL&K`Fqa-i]@;@]?_[qg_:n0IX/ABA]%ai@0%IpCo6#GWkUFOOT&<km'7&;_n!k^s3RF_OJS/Rg$]0%Ap5HS^tW49",1tT&&iQ[`ffqLEn;I[dBUj"l$/l6O<P?araZ<4gbQ!E4`@CX%:JueRH"Q3,B@RO.%TX__T<3E953@qYEc'.Es$*FHPWqZFm-^NS+Z0E^gI7_&ZUOk6i7`QbNrlL&&1gY)V>*<>IRf.GQO)G*_hc@p<drqX\lVbT@Nl.M?)2Nr"!o4^4/22g=69Z<Y3JUU`-@K>(+Q9P4PfJ\L&J$9BR:plI5UDm:=WOe)Y9HVuVZKYi,<GMkK)pTQfN,)GE^38(&##cnlohRXXT%XRO'bp76qGF^l9l64V:N04LhG^W[sX?N?!a8mA'ItC\sCbEiT/J;4+6V'_Nof?e1)UjQK_dCr]M"W`FAF%qcs'PDqiTIHhWbe<':)kYS`tm`,8dOs'iC*<;KAsn#;O(>&#5noq]Wp.Uj,VX[9VhUD.e'&549^.:%aOq))t"a4C\s$Ui0J!JLiAZ8uB-U.(@b>LEZ[icM.(%&+*XKrm"AGtPXJk/*BI,hR.u_2A3AQYo_'p]rd-o&(TpH1)9=MWSW6mta1QU\5ob*@0D3B.C!JS&=RUp#X/XE61^uS!\C-0]#N,6IF5frHab0`.3Ag)4r!A!T*=L0#nH8,H96G"^PAqJ3sTt^.<OF21Ds/*<4X//=NXC3(1q6Kf%V!#sos2e9/\Z"dW[\VlZ/>-R*18edjBuIuEKJp@G)MF-.II#D'Z3;_fdo)9a"e>b(jLj>3OOBge6^=%Q0uB7\ln6]g%8,Z\nhE[,3Ya_jItgkJ3+<0>#tZF*Wd"pa80_ObtiCTf[th(&HFOn"#eW.'AGZHdp:ZPWL5)dWE>N?A(Q%/UJ_p)?o[Dab<;LAJu01^5rM\+p7.-Ofu[_83kn,"&LXML7on*P+cSJ?mFF5Hd^iS=[mW7QYb:>F41'47Sr*T>^*rVKi3R~>endstream
 endobj
 109 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 3315
+/Length 10226
 >>
 stream
-Gat=.>B:H<(4Q"]d,XJ/<MTG&CMTsP"@rtI;\57]]Qi-?G\Pp6j"SBcT6$.Em=7oT.cp:_EhA98OZl?,<^OZqUAsUaLo8kaaU9DZ(>$#^fuAp8fAc^Setet09qk3CH6(pXSP2oI50c&B'OK+MN_"8G3./*g*-?T2amY(0<aOeKn:*N0"&ec@mHi<gp=EFl6aT=>7M?p`'r=J?rIZ`%ge4]%O%NZ\Tp,>F;J:^=e=lEbc!R&Zmrs!!BA<*Gq;'jk`:a/Korm"n-2sDl;'dljBVGsa5p2nHqf9+W)Kho&ekCcG3q84VFEYcN&Fo7c#Te;f]`j`Z]4A]'jXB\^*.!)5mc*?)pi,s'\*I+6YMR$A2=P@Frg74@[2BgdBZ-*se7^W/mb;@RBt7TY@PQcd`W">(HiNWbp3n[5'-T!;in8La=a$@ghVKl/X3J\i_81pm#M5&D'8`g,;*:A-e&c(QU,L<p+C2u,M9YLmcRpk(/mjJH=)WS8p\WXMF7T%Dg$@8Lq>$L1EIIi[bqNC47u2d;ee)@9RWSK6g"``RlfE_7OVn7-bnl<"@VTYZ(!\'_j_up%SC=(mgb1V?48ARim5u6e-J[f-iG!2:`@ih48h2?.U^#PjG>c7IhadnmA)JfpUR7Ah4r-<_G^(\C+)"TgCQJuD5+ju>PWd)Brdjr:&j:;>!#VeM)L;]X2hV)f:.JhO]VhQCCs\T10PcfVaj@(Z7=)Y'3GAW]_Ine\Om$E.P87[O;+6:3Hk-K^hD)h^ZO$?B4sF;q*K(^dJGaE"3:$:]h.FB.I9k](bs&-cE\Jep@p=f?B!M3D>27Fcd1RpgS8kJC^mi^WWB0"$$K)BoGK+VfDeU*(4X:6o)5Ie_,>sU;CDs7]-!#Yg2SO/SG\1@+64/9!dF$]>V(>J3%3u*7)G1JV0pHUD9V_qSB6uY5*N%SSJW>Oq[Rd)Vg##BJn!u-DS;JUr;(>k+5aohLP9pA9lIBU17fj+$ndp)\]N]g>Ll9OXmoR,>;[3UW#C&@ggPA>TWnlQh5?I_X6ffpJ>N92[^i]b&\,1`"*s_<3_"EY(Nu6P(2NKnI"p:=M(@?LY&9n$I\&Z]6(!KMoGKXmWmcT(A96%T"_.:.S!rQfFBr6ELNg<No=jO%4S1:J'!0mr30TF_:'VcRF$rBA$E=6nDWhF`n2<]&!2#uMT%>gs+JRW;&.\g^D6]bkd-_[#)#`j-/D\PX8EYL_hQ_1m.@_Z)".@*nr7/Dl^%'Vu!9]d'"d&GhQ(Fp?;\=/kFFHZr^#nFG@Y_kt90P5#ipkBsbc.1q:5pg/a>3Y_Wo>soLk*Pq4ZQIJb:XpDcCP%.Dek(?u]q;rg$jto1i:rPn(N1s]H=?/1Dt'jDH=;R6Gf4AlK`8jp<f,rR;dH4@5$Rl<(R[TQI(!0*^X^dtU=t1sDF"5X.a-#6TcRW*Mo4YHFpcB'/=#I,;N>#!%2_H>f<pC_:))oL!Q3cLU])Z%d2slA@<SZTP<IAd29$JSgbUh41S$WYABu_eh(sC%>^E,C:)ADMIY95%n#+WI-Met)0R]4Wm$Vna-g@td4B()FdoY5eSgf$A.6#X'7&Po.`KbFa[`FMlZHb9jb:u.\dKL/>1eTSe<mnnB,%aEDa%H%R\fRO*(s.A>hoE*\\2Jk*iXIB-;NTh5_AG74f[*.oH`?\^>!.#Z"ut_t";YD^;;80NoEo]`Ju-].J,0ojLtiQHLfA'DB[kE[K:Pt""]WZO!7_*]Rh0'T('eOgAk(5'VDm-^>MSK)Mn]K[/F1QJb)!lk"J2="KUlS.7os<V`%.gAbO_^#47(BLl9=GZ%\rHUCZIe2IId#&mUg).W94ABHD,E<H=[ZlaV70,qa#4G+Z67;h8,[apBh7cZ-RM6rS13hlh(t<+7s_K#!?:8Hu'!pQ2n"CH7$[2R`u_S0#?2h#dc>G0$+:Mke7)0"l"OnHu3r@i[`rE$6`ALo=#PSC+*k9<uXin//[e469aUuCp^E`EN:qSr!B;cp2/A@H6k'nXQie^6ZK0-%GC,TA*MTt=Hr`B3o/Kq4huXMCga#>l?%V!S9%IP-qN+2@=f[S1j57ZW*jci,RAo4?R\,iCe[`DkS$o6E\)Qs-.pmaT:kOOT:c0/e/]e_^k!j+8dh\G("CSXW&/%oH]=k/%q77B6-ob4f>f6%TS`n#N$NP\C;9s)a^HU$%>.ZU[dct_F=>%gfi7g4)p6a0/0,(14q7.a&L0e%JW1G2(QliM<g)0kT;n!?@ZK')l;!]!ltil)o]DhH,p<JT9LD-/mJ@fKA3GJGjG7&S/'$b'nTBp&LA4%ml2jf:G_N(:/8WR#DWnEh)bTUGN?u$dBV1:N<hGGa1=S3g3i^WPp,U5(I9&s--kKW?Q@:uQ`RrD!FlkEHq.YO57E#uoV7EU[=*)BG)Ah5`P[[R',2M<gSUnpgRH/ZoQ,Q'*WT6YfRc-k?$EdF@;G_dqN+dMR.'@YHPq-ZR%L[4Ao;"u[Jcilh69\cSM8aL"?ZhQ*^nb8j6#E#FUZ71O^hC\h-*QJM/P.[`ci1Pf_s;mFYH,W_dk8]/n5@+DO2IbD)2Nr&!o4^4/22f:76VW\3JRcf-@K>(+CX#4PfG":&J$9BR:t8ST]/\)X:ACu=-4fK;lM.mAt@fP]`Yqrpf>&"Z;jO(\"eTR*8Is7=T,X4I"06n+[\j3<%#hM/lfsZ7Q_8)%PJ&WCY%UMg4$5n.S;Wt)Bdi-CC=&/o[/!n>=u5#l\2-:VPC!`G>t"Io?F`aF7Dc0D*NsGmP1#,4FY[3mr.C-ITnE*`+hO$&g/J_Z-maA;A4nc-Ttd>&PEqE0\uMQME,MZ-BYYl?&3Uu@]UBdHONd[7*E#h_?l=03aeq^7@"cpV@+=%ku&Pc728Q6p:d3]R-=[>$]"V@@*+O$C\Ln;QCF&QmpP`757%Uur$!6lC7F7dk7N1J:*!pd7`lBaG_\4i+CWgU*$7ZeQS5Lp930Im`V"6]cFYMm-sF4;?dB@8(_Dc_j7?P*^`.agEpeH9P,dA:ck.$"fS"5/Mj-_8j.dp^pq)Dd1g(-(LmCI:Bfau]KM$Ph=,U&c4NW%I)(Q;C7*[!X*uuj2(/O,\k=Ka?71L/N"9M(eaeWUmi2i'_eIE-X0dDR-7TAW%Q1T0P(-$,DK#3g]@[4/D2[HjU*&]&jCe3&D'e)g!HTNNiYYf9hXEc1fG-P3;=0T>el/nJoJ3Ku^K57d<EPoI+a%[LYj/.h)j+[u_%4R;V;Di>\''"`C-uNRJ!f+sHK>3\fmhK[:Wus/33he$G6rh])OoU_pcKf`r)T1g=XDP=CVkS=Er+dtb1Ph6^r=+B6#S-~>endstream
-endobj
-110 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2104
->>
-stream
-Gat=+=`^*&&:WeDoV:HbG]&78.TNc*gFCBEQ*cBSoKj+i-"]GG=<IQ,h)tjuABWQ([TL7pl#Z\fK#"#>s)JS<C&p!F8<=/o99:JXYW.3/7?Zf$Z6k>`GM];-n&C7?_r`:['-^a1;L&>g#k$Qln2O@q%YESi1)W$)qu"3&JcGh`?^\!Yjms`4R5\;9WYduN^!O;6rQlf-XY^BTQ`sSeOm6!K8s>Ym9-'Grm',5^qWb:hh\LY?$S;:2`H*e@_WN3;13^T&l:iTV3l8f1gS>!A4S'QD!G*;j\-NcuWh^Yu34uR&mqSYg6'YDG8Y\o+ZKFA$o_Re2q!BM8*h9lM]K8@Tlg;<P<fc8/F--g+B0m"5E@`A2'oTWtg((/uW(XWQL'!+[VVBt/]'TLe'&^-L_f!q(9`s3l=`*Htk-<2TO._&>4C7Cm:<ntFS?u;,Tk![d>Q(,QdeX"%S/ttQ]7]_,E-QPPYrFs-5$bD(D[oN;i:YKQ1KYWfJ!g-!Yp!TH&>p'oSn-P06nVP@$O&*I0@_qE%E8^UMiUl!:93<].9`\%[p@nCs"r9?B4VKRSHmQ.U6Cd;\WDKjY#K$'Ed2.s6J<r`gm&WV08Z%49B1*))nb[R'R7apN:nHd`]^[Nhe@J9SAr0-?M$qORdN^Br9:a5h]][$HK:(UFJTC0;hFf#M$<aL<=]4#@MMG5Yuj!`-e':0WE#Nk:=7NA244dgY;.83E_C`k=Wr%i88!V[i^W[*";#5Zj-U3+kXZp16K1rk#`*cD+A.S<Ue'"!MT`'`5<$bg*UT">RR0G<lcCnWJ5K-FY\af$E=>?+-Xni]R0NOZ;D8XaBsQ*RR9to52A-?d1)g*0l.FljmqCnE1;mbf.5<?IS0=hKaH-L;X3\#LrnCKP0M__1M2o-9jr.H\`OdB,3_3jJj0Nl;F31@HA5f7&G[[koC5W=gAM,MRBhcZV2eiEB1/LZ?7MDc^HV$O0TKD_[LfVggkQiCloUKCl%>.OE84EACIJ7J?*bg#1/&M%L&#JAB'M[JY"0o@`kh>@^CCaE,e=3K6$Hl.DV791c>?C=00`>Wq1h4?Ges3!`F['82+,_$r_7f.]$;m5D#sicu&>+uR$k'?TP"YH)Fh]LH3;QT]=)Iai=i>g\Uh!Ud[PROq9"@>o!(?fJ<_+Aj!\9l#3B>@mgc%7CQ&J5A=OfS,;tJdDA[f4)<RF1cidl5h"asA\Fk<Mfg\?sh_lgYR$LT_*GNJt27NlEeYRHN/.YSP*M4*K]/.Yk"eqpj:22GLp"lAk!@pLlgUs<`j(Bsu4&O'nQZ@QITWbJ1&?3Vk4EsC`WQ/N#lgQ@5EicN@G8eY&9^*?(S7_Qj,ZdC["`aL`eTrQm45>j^m@"NVjnbs`N4,/0qD!H%cdR!+Po$+X\H]%ao[N@1mej\DlE'3bI_dQhNS:7*qXso+*J!pT%i:%`rBJcEO*9=f+3Wbdf;r%c&a38%RPMFI=Gs<B)i.im2o`-:u6KP65Sl/0ON1#[+3;Si+@*SSK]&dWV9OC58NCC2<5"#:.97MS3"5EOX`i3dISPN0QRKlgVX(##1TX^[?h.I.:kX:7T[SCi_bm?7`I-<o(b\8U_.Q!["TYA>mUW+!E(+=@%=KIl7hTI#F&Z/PT!\7H;9bV5Cka7#KV26T-hiXX:UYb%Dn<fljKMINC&hU52YQp_#_fjMGcuC,XRl(uMHWBG\h\i@qr6.D_I:YNYjO`&OB<'ed3"d)e'=i>QOJp:BofJdNa/<k$E&9;$)rdSA:jKZK#^O=5:(a9-:]S%FVRRhifFMKe#jhR24T__Fi"=nc(d!l&&Z5)[MEPgLHL,cbJh&IqObtiu_OUt>i14VG3)Q@r;9sY7`oG"6/Y8re*XnE#i)NX'grEj6otb'7pagY`MOZ%Y=s:><!PDg40k.%8)XX.F*F\$LDBfb[[bU/iD7Q2tgPXoI!phfHdm8smFFZ[3IGC-8PiD6UH0r,DLDhPDqZF`gm+Xp#WM8;6.jXmaBf5]\@?aQ:UIFYkU#7jrPM\i%nseXB("u>:fPsfH/>_fRH7t!*&^l8:a,#/aBG*I+P"nm;3%I[r0i(SZ9WG2lOge)d0*D,4o+NDL!t^8<49~>endstream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(PLANNING WORKSPACE  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(One plan\054 with room to change) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(Browse alternatives on the left\054 view your timetable in the center\054 and select a course to see its details\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 98 m
+249 98 l
+254.528 98 259 102.472 259 108 c
+259 493 l
+259 498.528 254.528 503 249 503 c
+52 503 l
+46.472 503 42 498.528 42 493 c
+42 108 l
+42 102.472 46.472 98 52 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 57 461 Tm
+/F2+0 23 Tf
+27.6 TL
+(Alternatives) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 430 Tm
+/F4+0 15 Tf
+18 TL
+(1 individual course) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+57 412 m
+242 412 l
+S
+1 w
+0.917647 0.92549 0.909804 rg
+n
+62 233 m
+239 233 l
+243.4224 233 247 236.5776 247 241 c
+247 385 l
+247 389.4224 243.4224 393 239 393 c
+62 393 l
+57.5776 393 54 389.4224 54 385 c
+54 241 l
+54 236.5776 57.5776 233 62 233 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 357 Tm
+/F3+0 21 Tf
+25.2 TL
+(DEMO 315) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 65 329 Tm
+/F4+0 18 Tf
+21.6 TL
+(Field Methods) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 65 294 Tm
+/F4+0 16 Tf
+19.2 TL
+(Conflicts with) Tj
+T*
+ET
+0.517647 0.286275 0.137255 rg
+BT
+1 0 0 1 65 268 Tm
+/F3+0 18 Tf
+21.6 TL
+(DEMO 210) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 196 Tm
+/F4+0 16 Tf
+19.2 TL
+(A conflict card stays) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 57 173 Tm
+/F4+0 16 Tf
+19.2 TL
+(selectable for inspection\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+284 98 m
+946 98 l
+951.528 98 956 102.472 956 108 c
+956 493 l
+956 498.528 951.528 503 946 503 c
+284 503 l
+278.472 503 274 498.528 274 493 c
+274 108 l
+274 102.472 278.472 98 284 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 292 464 Tm
+/F2+0 26 Tf
+31.2 TL
+(Weekly timetable) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 292 435 Tm
+/F3+0 17 Tf
+20.4 TL
+(12 credits  \057  3 courses) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 375.9689 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(MON) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 500.9 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(TUE) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 621.1689 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(WED) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 745.7138 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(THU) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 871.4241 406 Tm
+/F3+0 14 Tf
+16.8 TL
+(FRI) Tj
+T*
+ET
+0.956863 0.964706 0.941176 rg
+n
+821.4 119 m
+944 119 l
+944 119 944 119 944 119 c
+944 385 l
+944 385 944 385 944 385 c
+821.4 385 l
+821.4 385 821.4 385 821.4 385 c
+821.4 119 l
+821.4 119 821.4 119 821.4 119 c
+h
+f*
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 380 Tm
+/F4+0 13 Tf
+15.6 TL
+(09\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 385 m
+944 385 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 335.6667 Tm
+/F4+0 13 Tf
+15.6 TL
+(10\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 340.6667 m
+944 340.6667 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 291.3333 Tm
+/F4+0 13 Tf
+15.6 TL
+(11\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 296.3333 m
+944 296.3333 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 247 Tm
+/F4+0 13 Tf
+15.6 TL
+(12\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 252 m
+944 252 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 202.6667 Tm
+/F4+0 13 Tf
+15.6 TL
+(13\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 207.6667 m
+944 207.6667 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 158.3333 Tm
+/F4+0 13 Tf
+15.6 TL
+(14\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 163.3333 m
+944 163.3333 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 286 114 Tm
+/F4+0 13 Tf
+15.6 TL
+(15\07200) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 119 m
+944 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+331 385 m
+331 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+453.6 385 m
+453.6 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+576.2 385 m
+576.2 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+698.8 385 m
+698.8 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+821.4 385 m
+821.4 119 l
+S
+1 w
+1 w
+0.819608 0.847059 0.8 RG
+n
+944 385 m
+944 119 l
+S
+1 w
+0.894118 0.937255 0.913725 rg
+n
+337 347.0556 m
+447.6 347.0556 l
+449.8112 347.0556 451.6 348.8444 451.6 351.0556 c
+451.6 380 l
+451.6 382.2112 449.8112 384 447.6 384 c
+337 384 l
+334.7888 384 333 382.2112 333 380 c
+333 351.0556 l
+333 348.8444 334.7888 347.0556 337 347.0556 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 357.676 360.5278 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+582.2 347.0556 m
+692.8 347.0556 l
+695.0112 347.0556 696.8 348.8444 696.8 351.0556 c
+696.8 380 l
+696.8 382.2112 695.0112 384 692.8 384 c
+582.2 384 l
+579.9888 384 578.2 382.2112 578.2 380 c
+578.2 351.0556 l
+578.2 348.8444 579.9888 347.0556 582.2 347.0556 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 602.876 360.5278 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.901961 0.937255 0.956863 rg
+n
+459.6 258.3889 m
+570.2 258.3889 l
+572.4112 258.3889 574.2 260.1777 574.2 262.3889 c
+574.2 291.3333 l
+574.2 293.5445 572.4112 295.3333 570.2 295.3333 c
+459.6 295.3333 l
+457.3888 295.3333 455.6 293.5445 455.6 291.3333 c
+455.6 262.3889 l
+455.6 260.1777 457.3888 258.3889 459.6 258.3889 c
+h
+f*
+0.176471 0.333333 0.4 rg
+BT
+1 0 0 1 480.276 271.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 210) Tj
+T*
+ET
+0.901961 0.937255 0.956863 rg
+n
+704.8 258.3889 m
+815.4 258.3889 l
+817.6112 258.3889 819.4 260.1777 819.4 262.3889 c
+819.4 291.3333 l
+819.4 293.5445 817.6112 295.3333 815.4 295.3333 c
+704.8 295.3333 l
+702.5888 295.3333 700.8 293.5445 700.8 291.3333 c
+700.8 262.3889 l
+700.8 260.1777 702.5888 258.3889 704.8 258.3889 c
+h
+f*
+0.176471 0.333333 0.4 rg
+BT
+1 0 0 1 725.476 271.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 210) Tj
+T*
+ET
+0.92549 0.909804 0.94902 rg
+n
+337 125.3889 m
+447.6 125.3889 l
+449.8112 125.3889 451.6 127.1777 451.6 129.3889 c
+451.6 158.3333 l
+451.6 160.5445 449.8112 162.3333 447.6 162.3333 c
+337 162.3333 l
+334.7888 162.3333 333 160.5445 333 158.3333 c
+333 129.3889 l
+333 127.1777 334.7888 125.3889 337 125.3889 c
+h
+f*
+0.329412 0.266667 0.4 rg
+BT
+1 0 0 1 357.676 138.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 240) Tj
+T*
+ET
+0.92549 0.909804 0.94902 rg
+n
+582.2 125.3889 m
+692.8 125.3889 l
+695.0112 125.3889 696.8 127.1777 696.8 129.3889 c
+696.8 158.3333 l
+696.8 160.5445 695.0112 162.3333 692.8 162.3333 c
+582.2 162.3333 l
+579.9888 162.3333 578.2 160.5445 578.2 158.3333 c
+578.2 129.3889 l
+578.2 127.1777 579.9888 125.3889 582.2 125.3889 c
+h
+f*
+0.329412 0.266667 0.4 rg
+BT
+1 0 0 1 602.876 138.8611 Tm
+/F3+0 14 Tf
+16.8 TL
+(DEMO 240) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+981 98 m
+1228 98 l
+1233.528 98 1238 102.472 1238 108 c
+1238 493 l
+1238 498.528 1233.528 503 1228 503 c
+981 503 l
+975.472 503 971 498.528 971 493 c
+971 108 l
+971 102.472 975.472 98 981 98 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 461 Tm
+/F2+0 23 Tf
+27.6 TL
+(Course detail) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 424 Tm
+/F3+0 24 Tf
+28.8 TL
+(DEMO 101) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 393 Tm
+/F4+0 20 Tf
+24 TL
+(Visual Evidence) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+992 345 m
+1107 345 l
+1110.317 345 1113 347.6832 1113 351 c
+1113 369 l
+1113 372.3168 1110.317 375 1107 375 c
+992 375 l
+988.6832 375 986 372.3168 986 369 c
+986 351 l
+986 347.6832 988.6832 345 992 345 c
+h
+f*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 998 354 Tm
+/F3+0 15 Tf
+18 TL
+(Fixed course) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 310 Tm
+/F3+0 19 Tf
+22.8 TL
+(Mon \057 Wed) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 281 Tm
+/F4+0 19 Tf
+22.8 TL
+(09\07200\00309\07250) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 986 252 Tm
+/F4+0 18 Tf
+21.6 TL
+(4 credits) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 986 209 Tm
+/F4+0 16 Tf
+19.2 TL
+(Select any course block or) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 986 186 Tm
+/F4+0 16 Tf
+19.2 TL
+(alternative to inspect it\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+994 115 m
+1202 115 l
+1206.422 115 1210 118.5776 1210 123 c
+1210 149 l
+1210 153.4224 1206.422 157 1202 157 c
+994 157 l
+989.5776 157 986 153.4224 986 149 c
+986 123 l
+986 118.5776 989.5776 115 994 115 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 1021.479 130 Tm
+/F3+0 17 Tf
+20.4 TL
+(Open course detail) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(02 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+840 22 m
+932 22 l
+936.4224 22 940 25.5776 940 30 c
+940 56 l
+940 60.4224 936.4224 64 932 64 c
+840 64 l
+835.5776 64 832 60.4224 832 56 c
+832 30 l
+832 25.5776 835.5776 22 840 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 858.3542 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(\074 Back) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
 endobj
 111 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1976
+/Border [ 0 0 0 ]
+/Contents (Next \076)
+/Dest [ 15 0 R /Fit ]
+/Rect [ 1104 22 1236 64 ]
+/Subtype /Link
+/Type /Annot
 >>
-stream
-Gat=+gN)%,&:N_ClslK-BNtfSk]AlG3)8Ii0/L&b]_I2W.%<(_\J4/DJ)B&c8PsAiL`$`J!tflA=R6)%"TD!lT.^6%bi%]U"K>e;!1Cb3bg,0h(<&I;-LhXol`<_KSJ^<+1j;e;Omk,haq:RuYkuS\c`%gp&H"c6UOH*cO8nB?0Had#QUgeticPrne0S9bX;F2RS^:]*Ii+@8U.c8'-XjI%+P!XsPbp-7)I!R?e]DRTXG`:mnhF@PIt?9;0RHO19DB.=:3nE1`%FW85p@:R^Q3,+UsjZm#*_0Ii$M!nc6[=)`8[7(h"=4k"C4pA-&jNK_ot2ckj@WZg&"G;I!kp5p>Pl5e,'Y#Y7B"L]SM9i,9mL4Z#%A!MTsp=fBn"6Q9!0q2M:_;=`*Tp=.9u`#iK_,-`a*sWX;db7F@@mh4`m@,8f>OQWH8'"$&-4P;^Q2ZtrKOUVF'=>4:G4jQb4ebpg:gSK4>nZ_QuLcd-TYE<W\tl\dJrLF.emjVs@-EFd>dah`k2ODO3cEkTRE3.3:>7@b5n=!^GRBHKncb!Y$'b(f<Wl;gH0O1nUL]i@\_,B&9,\%aGIO2g)DXj@+kM;n^\KAYp1nNg=UVWaMhq3ps'I!XgTi\sHdE5"7*TSuY1qp+KT+*t\7M'Jc\8mLAs@Zh>'&Gas,a!7)#Y:`RJ'sL;Lb7[F[Tt*RF&3R^o1Vs-+UN]H;#ZOZ1=UP[PWB)2UUa_?9ORe8pB<`*n7lil6>eG@\j03@Ra!F_%$C*3FLWDHOHUD5WYqZ['1$fo$KIHn%)WJ);+/$$r#d)p;83"OY-j7YjkLFIfm/?A34=p(U12>@</99mJ]Ap1&A\D2'bH*9sof1hLmU+b4Z.IVO%)+$=ckpF&Udbu^oSfdU;`E:U3Z_bEinME&C"3YT]$<jE4<%-AK#C\(,@QT,cIk`TWiZYdBOpL2N\G2mqUe%J5\G8%6@V%Gqjqh!NCkW'pXS_L@;UmLe]]Dm,]m"`l*bQG-kti5f$r'L:jk6Wr'"oMol'?gVHD:s!Ht`mnr_iKZ?d#"f>f?kl_!_lg$cmY.#(/l%-+>;&Ci9a7hhi%??GHc$=pBT_qt$uT'X$S083),>2TNbZ:jZpjQ["7(\7a`)EEbWZ32Z[Ragn"HDdfl45@8L(=U0d)E4=7@:2#tiI;Zr15&&'`.X5KmmEsH1biO/R_9l:1r[+DV_>1f-MGaN(Wps>9b*4\>1l>8BSc.3?ekC6ki_hU4BRkaa?qi0*ZoCnr^=t@7uG!LnJE&'f4*U+_=@]oG(Ua?jm?F;AQq<-AU)!N=?%@Zi\<W]+Z-;7_8eQM),<6<OhC76Zr3K$=)k1)rFlVEVlZu*^T5K>.^jl*bUki,/HfhX+C!F_[b9a/Wkjko<#/iF>^fg5&(M$QkG#WD1rUC&j1JVJb'[-qcTgNC[X28P_Mg&\NF^9^:;G-nZ=Ej-A&M<k@[=G(d_CaRn;O@QgMr/].cI)AN@0o82CV\F0VEm<-oF,VO:Mt.;5\t&3pM]@`J''4Jgq[:i.G\[n<&E$_G-@oB7)4eDY8JQLR*Sh0(s3Lbuu$t\$0+#(,`7?fp:9_W1^RPZK_[](Q>$!]+@&fl2c@\A&ib2>\NO20,%9J9;3fogj5[em./sI(m"QWmO5Cc6g)^Y"EFh#'?hO^O&85W)cdYCUfa$;Gn=c&I1sC2W#/XaAPOmi$.I!<B9I;H!Cfh.8oV]rYYL'0Wkt/0[,@?eYW,1I-_6l.o#2K%'6$Zg\i3poJ2^X10SM3!>Tc]IQNkI6X\+J+7Yo;#!"YGQ7SF_q55mjr&k7:C)jt*f][6guhMfN6,1&f0Bd5;_<%gZJ(qcD+Rs/PbqX:\4f'P+Q>OEI_pStDA.Ac<SUPht,%54[_DcB"-hImIF,8>AI2"9'h&oXS,H".deS<P4Wl"X#OV+A%H1goSc0mAQ\e%I%&eG7m*%YiIMDbhj$b/j%VF]j*/iQi*3&H)h>m5q9~>endstream
 endobj
 112 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1974
+/Length 5019
 >>
 stream
-Gat=+gN)%,&:N_ClslK-(u,F>3h8h^47Uh*416ninI%]]2B,8/.*A^m^:Oc9\hm$tN/-PHLqOf[Fo_mNs!7UtjoB<HnEN]!<%s_k1oZ&J"e8>N1h=at!,6E/W=7\(MVt2=9,7g?cP*9?J[u)uY9Nt9WF6"Is+;N[-cPiRs!!:("Dn'pj?B!F9N%!uUEu^n!Mn-O*>J=)+iu?/UVM-]P;riHIMJM4KrMB-;4'"3QKr-_Sh0%8q.fR19`BUb9+#"B;j)GESFDVdP6m.8Gdr3h/3o?C&7?PVk+RO!.%r\gZpPF\De<t?,NT?FUnUL#?':MAp[$8]e!orQQgj84`F"i'f2j'O^#/DG./c>c<%,Fk`/kSO7RF--bg#aR]eA-?J8*m&d,$_)p"fReh#b4j\6QnmZ<<E7%EmG+CoYJ1Z/cH@(uQC#=*oZ(3ARIq[ON+t2QsL<hcMM5%rcT1p$qn@'],EV?CtT/UM$b`/o^aI$7;\&+1@Ru2E<<@hiJhtP;V)B#:ihQYc5+nWk)EMq;U_OC7`HuMD8L]LmBTg+n%>Nibj*_/#:$Ph^Y&M.OFSH[mFVphj)&Kj)=?dBRu5_Z,+K?GBu>u:_pepqPJ8H-@I_ChDghr:!ttjY:VpdUGMb\ZafX_hB,kY`%$i]=#b2e@t\Sb+goJaa;Oj)V^>=S.t]pLO9q68&f!b&r*IYU$`&d="W8FZ-cWD,)UM*!63p.]OWYe.21s1`-UNi8IT!RuoCBq1\ZCibW\,!c>$;H!ECT\WidbNK(kZ>N4$!XG!3A#skH[9:k;Eo5[gA19N0-pFP#9Q+gP"8Wh8OYEi]C]#WNE2AM3%(B=%0&'ZXkr=gM4:Oc?G?((O'C.1c>VtDb2)F"^1u,O[LJtUH66@9so)7LR>:?[]/k%Fb>4I1X[/e7V"oOfSEu^X:a=n)_n/Bq5B*=c>DVJUGej-%Fbu3Ad9dWVt7B9.E@[ON)K.Aq;0WOVC\%XFEC)@7s1,7lLnPXpq+WUe6^"nalccl@2d>;f6+WuF]q)FQpOFJr0T-<:M$m/.4<>J-b=0rbKm5pH0"lo`th'"Tn;'/0k1lk1\%.i3J(uE4PkLe>q2Ykp+10C/(s%ZA6iYITA6W2Ci&/d0$G<*N+c2>-g@29p?chRC0lo2=)-NCG0dsAZr6lUY\ON$^kr^IbKu#<qe0N]1:%3Q5&&/Rec%sS$C_5AoUbX0E6[nb8gh4V#n7IfkDT@h*W:*[N(9p`"[su@q85Rfs3,p;4*V5qZm!bW82O:4_5'De2g8iVV;P!L5-3\DWGj4nd4!31=DH3[2M+_FdP2_aOs>5e_U]>'p0"5s;P$'QdrL#)/:YmE3r`HOUItkq^]W_R'u:Y0-[:BJ(9=lH([\NECA_2!:TNC2C"[m5Qh_>-e_Rec=+DBjeSJ8$lae*bXCE'R45^0?@;MQL,]C-N"RN-C/QR5S+rt_7F0l16rco,E?rSN+MGn=dL5,eRS2;S#=m!9roiahQjk5;RPh:e<%BRrU?XtZN2Hq8'd?"DO7,rfY.te<i>Xk:SN@;BgqqW>rNp=1-]*1',C#-U_EqN6]E6YGlb%n/Um9Wili80%tFOq:;B2g%i%sm!8h9-Rsq$No7Rp6Rhg!6]_Xll$`=($Z;f98doU[rY&!dV\;"S7Dp@[%GV3-dr47#I8sOpA7hM`1ZAJXV-'?0:cWN\I%#E@*-4b?s7OVZ]M;qWaj^UFMdj5RX0_#)e*JHIDUL-==FY3!%W1B*ZoI%sX9S?cEWmXH/$+iNpUm'L>VZ1dZ#6!-l;L0k/QJp$iQUN\Ka.g;jEG(9AQj$[.GE.jAg5Qo5#`6M46`JC3++ZiuLk>kf@UkM?,`W:QQQ_*RaP"OA'fj,GZWOZ0qG%_PXB*I+>FjGd!sNR5IF01ig=53@iA0Q@^9IOX+<l+7XA,=hp6NY-?QBJA78P#%Xph8NbmNU?+)j\8nR4gludIp;\hM^M'p""\=N56~>endstream
+1 0 0 1 0 0 cm
+BT
+/F1 12 Tf
+14.4 TL
+ET
+0.972549 0.968627 0.945098 rg
+n
+0 0 m
+1280 0 l
+1280 0 1280 0 1280 0 c
+1280 720 l
+1280 720 1280 720 1280 720 c
+0 720 l
+0 720 0 720 0 720 c
+0 0 l
+0 0 0 0 0 0 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 681 Tm
+/F2+0 23 Tf
+27.6 TL
+(CourseCompass) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+242 699 m
+242 678 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 264 682 Tm
+/F3+0 15 Tf
+18 TL
+(DESIGN WALKTHROUGH) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 890.0234 682 Tm
+/F4+0 16 Tf
+19.2 TL
+(Synthetic data throughout  \057  No Cornell offerings) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 664 m
+1238 664 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 42 633 Tm
+/F3+0 15 Tf
+18 TL
+(PLANNING CONVERSATION  \057  FALL DEMO TERM) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 42 578 Tm
+/F2+0 48 Tf
+57.6 TL
+(Confirm the student\001s request) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 44 539 Tm
+/F4+0 22 Tf
+26.4 TL
+(Check the term\054 credits\054 fixed course\054 and Friday availability before generating a timetable\056) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+52 113 m
+614 113 l
+619.528 113 624 117.472 624 123 c
+624 495 l
+624 500.528 619.528 505 614 505 c
+52 505 l
+46.472 505 42 500.528 42 495 c
+42 123 l
+42 117.472 46.472 113 52 113 c
+h
+B*
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+654 113 m
+1228 113 l
+1233.528 113 1238 117.472 1238 123 c
+1238 495 l
+1238 500.528 1233.528 505 1228 505 c
+654 505 l
+648.472 505 644 500.528 644 495 c
+644 123 l
+644 117.472 648.472 113 654 113 c
+h
+B*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 460 Tm
+/F2+0 29 Tf
+34.8 TL
+(What the student said) Tj
+T*
+ET
+0.894118 0.937255 0.913725 rg
+n
+78 335 m
+585 335 l
+591.6336 335 597 340.3664 597 347 c
+597 423 l
+597 429.6336 591.6336 435 585 435 c
+78 435 l
+71.3664 435 66 429.6336 66 423 c
+66 347 l
+66 340.3664 71.3664 335 78 335 c
+h
+f*
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 85 397 Tm
+/F4+0 23 Tf
+27.6 TL
+(\001I need 12 to 15 credits this fall\056 Keep DEMO) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 85 365 Tm
+/F4+0 23 Tf
+27.6 TL
+(101 in my plan\056 I want Fridays free\056\002) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 67 293 Tm
+/F3+0 17 Tf
+20.4 TL
+(Planner) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 261 Tm
+/F4+0 21 Tf
+25.2 TL
+(\001Is Friday a requirement\054 or would you take a Friday) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 66 232 Tm
+/F4+0 21 Tf
+25.2 TL
+(class if it were a better match\077\002) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 67 170 Tm
+/F3+0 17 Tf
+20.4 TL
+(Student) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 67 140 Tm
+/F4+0 21 Tf
+25.2 TL
+(\001A requirement\056 No Friday classes\056\002) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 668 460 Tm
+/F2+0 29 Tf
+34.8 TL
+(What the student confirms) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 668 410 Tm
+/F3+0 17 Tf
+20.4 TL
+(Term) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 1082.97 410 Tm
+/F3+0 18 Tf
+21.6 TL
+(Fall demo term) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+668 396 m
+1211 396 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 668 355 Tm
+/F3+0 17 Tf
+20.4 TL
+(Credit range) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 1096.918 355 Tm
+/F3+0 18 Tf
+21.6 TL
+(12\00115 credits) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+668 341 m
+1211 341 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 668 300 Tm
+/F3+0 17 Tf
+20.4 TL
+(Fixed course) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 1121.967 300 Tm
+/F3+0 18 Tf
+21.6 TL
+(DEMO 101) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+668 286 m
+1211 286 l
+S
+1 w
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 668 245 Tm
+/F3+0 17 Tf
+20.4 TL
+(Time rule) Tj
+T*
+ET
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 1030.947 245 Tm
+/F3+0 18 Tf
+21.6 TL
+(Friday free \002 required) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+668 231 m
+1211 231 l
+S
+1 w
+0.12549 0.352941 0.282353 rg
+n
+676 140 m
+942 140 l
+946.4224 140 950 143.5776 950 148 c
+950 174 l
+950 178.4224 946.4224 182 942 182 c
+676 182 l
+671.5776 182 668 178.4224 668 174 c
+668 148 l
+668 143.5776 671.5776 140 676 140 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 711.6982 155 Tm
+/F3+0 17 Tf
+20.4 TL
+(Confirm \046 see timetable) Tj
+T*
+ET
+1 w
+0.819608 0.847059 0.8 RG
+n
+42 75 m
+1238 75 l
+S
+1 w
+0.078431 0.207843 0.180392 rg
+BT
+1 0 0 1 43 36 Tm
+/F3+0 16 Tf
+19.2 TL
+(01 \057 10) Tj
+T*
+ET
+0.278431 0.364706 0.32549 rg
+BT
+1 0 0 1 138 36 Tm
+/F4+0 16 Tf
+19.2 TL
+(INFO 5940  \057  Team 15) Tj
+T*
+ET
+1 1 1 rg
+0.819608 0.847059 0.8 RG
+n
+958 22 m
+1087 22 l
+1091.422 22 1095 25.5776 1095 30 c
+1095 56 l
+1095 60.4224 1091.422 64 1087 64 c
+958 64 l
+953.5776 64 950 60.4224 950 56 c
+950 30 l
+950 25.5776 953.5776 22 958 22 c
+h
+B*
+0.12549 0.352941 0.282353 rg
+BT
+1 0 0 1 980.469 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Initial plan) Tj
+T*
+ET
+0.12549 0.352941 0.282353 rg
+n
+1112 22 m
+1228 22 l
+1232.422 22 1236 25.5776 1236 30 c
+1236 56 l
+1236 60.4224 1232.422 64 1228 64 c
+1112 64 l
+1107.578 64 1104 60.4224 1104 56 c
+1104 30 l
+1104 25.5776 1107.578 22 1112 22 c
+h
+f*
+1 1 1 rg
+BT
+1 0 0 1 1144.251 37 Tm
+/F3+0 17 Tf
+20.4 TL
+(Next \076) Tj
+T*
+ET
+
+endstream
 endobj
 113 0 obj
 <<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1997
+/Author (INFO 5940 Team 15 \174 Design walkthrough)
+/CreationDate (D\07220261202151906\05505\04700\047)
+/Creator (anonymous)
+/Keywords ()
+/ModDate (D\07220261202151906\05505\04700\047)
+/Producer (ReportLab PDF Library \055 \050opensource\051)
+/Subject (unspecified)
+/Title (CourseCompass \174 Planning a Fall demo term)
+/Trapped /False
 >>
-stream
-Gat=,968iG&AIa;m'08h#&aR2?4t:M4LO2e>FA`D@49916\ukINoPWHh$$BlDNoqu%?1lDp@Vk!!%^Fo:\*CP%Ids10Af?_$5P.R-8i"eL#YUbL.k_`+:ZUXQ!nI0#Th^cA<W,E3g%PuW(6?e.H9Ye9d9rC*u)gV.(6a;M^02PYl,<Y9sT)-Ua#D"91Td"8>R+`..Rm9P!bI'Jb'KiCCF,>+[B`K;e;r'0Rl0!mb4g+C=]k>fDQ2;Ipql!JsUGKUg=6Q4J^hE_BKR50&@rp:o#lM=@\U$W8TL(W50eI:rHec$pOAU3J/r`k`SE%Uh/[O47r7Ao&Ta>q#(!\T>cSDo2"g>m!*Z7INLs-Phn-(aG==N+]W@@nmU#)P^QQI1@K;JDqa@AqPLgh!F>hTCuD7+2e?8^ZW`W2[CJJc*+B$Q>iYHkcYt'u`cTX0"[gc$Q+$Moe"u^YDN<",?!JGggZ-9=P>cYsh<WNgm%9idiqVMLQ`3?9_rC;_a^I;7ZX\$[@V#\3\pW`<Eo"QCJ%)MJ\W^J2=<4+^952JJ9t@dfI_-4jiM3T@bc[0CprFs/ZL*"8nBq$V>mW+POk;Vf=Stpr_ZscCS"ag>a(s*nj/L#3`,CgQiHT505oH6@pICE?5P0EN$n#),PW6R;_]0n#,7:DMSpSc0>G%?X7B?p#=@+?:)G=$8_;e$G.kHc?C'ud^TMCGU/_$J^)MAZbVBS;kb%h36`Bf.s)>p:Fn`Ifo_fFEIQW-=#<40*),3+V'%E/gt`\7V;E--17V>s_4N6c'FJBi!VFD`$Ai><f5(aPl==18W[oQuDcYf(b,W)GcXOV8hmh5uQ2D,sBCcMOWpm,kq#jbkWE%2q/2Mle69pB?ueWKBRp"/@one4m>mT"CAnf\4i#XbKS9f,<h37jBc58o-pN'%VkU_+"j4G!7CMSo\*r_PiIX@fpiVK@rg'r>GMR\!06P<(8=HYC(9SC0MHJ]:</icr$?FgUd?Z:`Ou"XdcbPS)tc0o="+l5XQ#%(FP`W^23D8+7&a/XIK1>40F!]IEB*A$0Coe/ZPu?d^d=.Xf*@d(sLWi(p'6m8DrVKGG^.5Fp&SO'f(,NJb**f+hu?l%@6Y4jmp2]N?#r0=bDnMc._YYqU(o.j)Fm1?-Ws^C0Z8^M1N^p9(P[5NZkW!]Wu!9a>/\tdi+YmZHV[lOH8+9=nVA6f*RoN+7p6.O2Ei17jsoJ+s]!6GaL/`k;Do'bl]T9We2K2e,8pJbhHdK9Qm5a]-^=X#37:>pR;AnH6&3KK2pI>Qa3ZX-$iEtpH("\2'2&Pla(uc=kN%-;<-n$4d:.gL5.6>,"fmpee+&*<<t\X+4qHr`Y*[s%>3LOaS<6WWq.ld3P.J;"['>5_\Hu2#)e8sC=DkC?-tS_QMGH!H/JQ,pJ(OmDXo)OI=9_5=I<;p<i]5#gsuA@ZWtjpNsfNS`?Ocu8D`dQ$+O9]SElb_6g:*CStcIDoWOH$!i%fm4[-hjcYti$EgF_@2T%Qp41'i#at/T#'V`NHe8&HOSi0i^io;ZZUFPP,i0.j@n2Z;diLQLd@!jJ^DN0++-_Z/NF$(-B3WVe;p6McNgN%pf?M.<)F.)HgACW=c6l<aZ+!Pl?<>k_-G9)$XMo2ji&u:na>S93Qc)i?s:HlKS#9/DEc_AY2GrmC)]\s3Kq87tM8dOhDN+.h^.m#!e@SJe-!]U9>""/iI)5S<]\k_0S;GO^D`9T\qp@q`K8.e<k3"gcX4Anlh-Rn[un8h@=GjB>LcDf+_VT[ld-83*Y+Y6_;$'W5=OYJ;:Uj/hnfM2HdLH/k_UbNeJT-PFceAnqY$)T:V4jb&3%bXlNg'BBL"K%"oV.]q*[rZ3j*j)sA1Y,<UolXL%O)>n`eSc'LV&FTRgK!;DDnZm'<'_ngW"XG$'R:o[nMWuPDkrG>@iJ+3PTicbhZ`XX$F:JC%TCE(\RRIa*[Sq+_<9ds0r;nXns"B[ae\hP>8OdQi:2;P-qO=>cF6R>~>endstream
 endobj
 xref
 0 114
-0000000000 65535 f 
-0000000061 00000 n 
-0000000144 00000 n 
-0000000251 00000 n 
-0000000402 00000 n 
-0000000541 00000 n 
-0000000675 00000 n 
-0000000903 00000 n 
-0000001058 00000 n 
-0000001209 00000 n 
-0000001362 00000 n 
-0000001521 00000 n 
-0000001680 00000 n 
-0000001837 00000 n 
-0000001996 00000 n 
-0000002144 00000 n 
-0000002276 00000 n 
-0000002416 00000 n 
-0000002551 00000 n 
-0000002839 00000 n 
-0000002987 00000 n 
-0000003120 00000 n 
+0000000022 65535 f 
+0000000015 00000 n 
+0000000100 00000 n 
+0000000173 00000 n 
+0000000284 00000 n 
+0000000407 00000 n 
+0000000527 00000 n 
+0000000650 00000 n 
+0000000776 00000 n 
+0000000898 00000 n 
+0000001034 00000 n 
+0000001158 00000 n 
+0000001282 00000 n 
+0000001393 00000 n 
+0000001622 00000 n 
+0000001777 00000 n 
+0000002063 00000 n 
+0000002219 00000 n 
+0000002453 00000 n 
+0000002601 00000 n 
+0000002842 00000 n 
+0000002977 00000 n 
+0000000030 00001 f 
 0000003260 00000 n 
-0000003395 00000 n 
-0000003634 00000 n 
-0000003769 00000 n 
-0000003911 00000 n 
-0000004044 00000 n 
-0000004184 00000 n 
-0000004319 00000 n 
-0000004565 00000 n 
-0000004721 00000 n 
-0000004873 00000 n 
-0000005027 00000 n 
-0000005186 00000 n 
-0000005345 00000 n 
-0000005502 00000 n 
-0000005661 00000 n 
-0000005809 00000 n 
-0000005942 00000 n 
-0000006082 00000 n 
-0000006217 00000 n 
-0000006508 00000 n 
-0000006664 00000 n 
-0000006816 00000 n 
-0000006970 00000 n 
-0000007129 00000 n 
-0000007288 00000 n 
-0000007445 00000 n 
-0000007604 00000 n 
-0000007752 00000 n 
-0000007885 00000 n 
-0000008025 00000 n 
-0000008160 00000 n 
-0000008451 00000 n 
-0000008604 00000 n 
-0000008737 00000 n 
-0000008877 00000 n 
-0000009012 00000 n 
-0000009251 00000 n 
-0000009402 00000 n 
-0000009535 00000 n 
-0000009675 00000 n 
-0000009810 00000 n 
-0000010049 00000 n 
-0000010200 00000 n 
-0000010333 00000 n 
-0000010473 00000 n 
-0000010608 00000 n 
-0000010847 00000 n 
-0000010998 00000 n 
-0000011131 00000 n 
-0000011271 00000 n 
-0000011406 00000 n 
-0000011645 00000 n 
-0000012395 00000 n 
-0000037929 00000 n 
-0000038181 00000 n 
-0000039366 00000 n 
-0000040127 00000 n 
-0000067778 00000 n 
-0000068036 00000 n 
-0000069219 00000 n 
-0000069979 00000 n 
-0000100530 00000 n 
-0000100776 00000 n 
-0000101926 00000 n 
-0000103210 00000 n 
-0000163590 00000 n 
-0000163848 00000 n 
-0000165450 00000 n 
-0000165538 00000 n 
-0000165862 00000 n 
-0000165938 00000 n 
-0000166051 00000 n 
-0000166175 00000 n 
-0000166296 00000 n 
-0000166417 00000 n 
-0000166544 00000 n 
-0000166667 00000 n 
-0000166807 00000 n 
-0000166932 00000 n 
-0000167057 00000 n 
-0000167168 00000 n 
-0000167293 00000 n 
-0000169288 00000 n 
-0000172692 00000 n 
-0000174776 00000 n 
-0000177131 00000 n 
-0000180521 00000 n 
-0000183929 00000 n 
-0000186126 00000 n 
-0000188195 00000 n 
-0000190262 00000 n 
+0000003412 00000 n 
+0000003646 00000 n 
+0000003797 00000 n 
+0000003933 00000 n 
+0000004073 00000 n 
+0000004211 00000 n 
+0000000032 00001 f 
+0000004445 00000 n 
+0000000035 00001 f 
+0000004581 00000 n 
+0000004719 00000 n 
+0000000037 00001 f 
+0000004953 00000 n 
+0000000043 00001 f 
+0000005089 00000 n 
+0000005225 00000 n 
+0000010512 00000 n 
+0000010637 00000 n 
+0000010920 00000 n 
+0000000051 00001 f 
+0000011076 00000 n 
+0000011230 00000 n 
+0000011389 00000 n 
+0000011548 00000 n 
+0000011705 00000 n 
+0000011864 00000 n 
+0000012012 00000 n 
+0000000056 00001 f 
+0000012148 00000 n 
+0000012286 00000 n 
+0000012520 00000 n 
+0000012673 00000 n 
+0000000073 00001 f 
+0000012809 00000 n 
+0000012947 00000 n 
+0000018030 00000 n 
+0000018102 00000 n 
+0000018210 00000 n 
+0000019356 00000 n 
+0000019605 00000 n 
+0000045140 00000 n 
+0000045891 00000 n 
+0000047035 00000 n 
+0000047290 00000 n 
+0000074942 00000 n 
+0000075704 00000 n 
+0000076815 00000 n 
+0000077058 00000 n 
+0000107610 00000 n 
+0000000080 00001 f 
+0000108371 00000 n 
+0000108626 00000 n 
+0000169007 00000 n 
+0000170292 00000 n 
+0000180591 00000 n 
+0000185785 00000 n 
+0000000083 00001 f 
+0000190987 00000 n 
+0000191146 00000 n 
+0000000084 00001 f 
+0000000085 00001 f 
+0000000086 00001 f 
+0000000087 00001 f 
+0000000092 00001 f 
+0000191305 00000 n 
+0000191443 00000 n 
+0000201732 00000 n 
+0000201874 00000 n 
+0000000095 00001 f 
+0000202010 00000 n 
+0000202148 00000 n 
+0000000096 00001 f 
+0000000099 00001 f 
+0000208251 00000 n 
+0000208389 00000 n 
+0000000100 00001 f 
+0000000101 00001 f 
+0000000102 00001 f 
+0000000103 00001 f 
+0000000104 00001 f 
+0000000105 00001 f 
+0000000107 00001 f 
+0000213659 00000 n 
+0000000110 00001 f 
+0000213796 00000 n 
+0000213935 00000 n 
+0000000000 00001 f 
+0000224216 00000 n 
+0000224355 00000 n 
+0000229428 00000 n 
 trailer
 <<
-/ID 
-[<458017fec9e498310b5cc2431a2d9cc7><458017fec9e498310b5cc2431a2d9cc7>]
-% ReportLab generated PDF document -- digest (opensource)
-
-/Info 91 0 R
-/Root 90 0 R
 /Size 114
+/Root 1 0 R
+/Info 113 0 R
+/ID [ <458017fec9e498310b5cc2431a2d9cc7> <458017fec9e498310b5cc2431a2d9cc7> ]
 >>
 startxref
-192352
+229787
 %%EOF
