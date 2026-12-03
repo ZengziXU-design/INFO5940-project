@@ -14,6 +14,7 @@
   "春季": "Primavera",
   "夏季": "Verano",
   "冬季": "Invierno",
+  "{year} 年{season}": "{season} de {year}",
   "{year} 年{season}（{term}）": "{season} de {year} ({term})",
   "课堂示例": "Ejemplo de clase",
   "字段无效": "Valor no válido",

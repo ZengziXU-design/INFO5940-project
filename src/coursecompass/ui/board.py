@@ -12,17 +12,17 @@ import streamlit as st
 from coursecompass.ui.board_i18n import LOCALES, explanation_lines, label, localize_reason, weekdays
 from coursecompass.ui.palette import PALETTE_CSS
 
-COLORS = ("jade", "blue", "ruby", "amber", "gray")
+COLORS = ("ruby", "blue", "jade", "amber", "gray")
 COURSE_COLORS = "\n".join(
     f".{hue} {{--block-bg:var(--{hue}-3);--block-hover:var(--{hue}-4);"
-    f"--block-active:var(--{hue}-5);--block-edge:var(--{hue}-7);--block-ink:var(--{hue}-12)}}"
+    f"--block-edge:var(--{hue}-7);--block-ink:var(--{hue}-12)}}"
     for hue in COLORS
 )
 CSS = PALETTE_CSS + COURSE_COLORS + """
 :host {color-scheme:light;color:var(--gray-12);font:var(--type-body)/1.45 "Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
 *,*::before,*::after {box-sizing:border-box}
 .mount {container-type:inline-size}
-.board {display:grid;grid-template-columns:minmax(212px,1fr) minmax(390px,2.1fr) minmax(224px,1fr);gap:20px;align-items:start;color:var(--gray-12)}
+.board {display:grid;grid-template-columns:minmax(188px,.85fr) minmax(390px,2.45fr) minmax(204px,.95fr);gap:clamp(16px,1.8cqi,28px);align-items:start;color:var(--gray-12)}
 h2,h3,p,ul,dl,dd {margin:0}
 h2,h3,.facts .title {font-size:var(--type-body);line-height:1.35;font-weight:650}
 h2 {letter-spacing:-.015em}
@@ -32,7 +32,10 @@ button,a,input,select,summary {scroll-margin:12px}
 :focus-visible {outline:var(--hairline) solid var(--ruby-11);outline-offset:2px}
 button:focus-visible,summary:focus-visible {text-decoration:underline;text-underline-offset:2px}
 .panel {min-width:0}
-.panelhead {min-height:40px;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:0 0 12px}
+.panelhead {min-height:46px;display:flex;align-items:baseline;align-content:end;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:0 0 12px}
+.week .panelhead h2 {font:600 var(--type-title)/1.1 "STIX Two Text","Iowan Old Style",Georgia,"Songti SC",serif;letter-spacing:-.035em}
+.week .panelhead .meta {color:var(--gray-12)}
+.week .panelhead .meta span+span {border-inline-start:var(--hairline) solid var(--gray-7);padding-inline-start:10px}
 .meta,.hint,.status,.field-label,.parallel {font-size:var(--type-meta);line-height:1.45;color:var(--gray-11)}
 .meta {display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
 .candidate-controls {padding:0 0 8px}
@@ -40,15 +43,16 @@ input[type="search"],select {appearance:auto;max-width:100%;width:100%;min-heigh
 input[type="search"]:hover,select:hover {border-color:var(--gray-8)}
 input::placeholder {color:var(--gray-11);opacity:1}
 .candidate-results {max-height:clamp(330px,58vh,640px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.card {padding:10px 8px;margin:0;border-block-end:var(--hairline) solid var(--gray-6)}
+.card {padding:12px 6px;margin:0;border-block-end:var(--hairline) solid var(--gray-6)}
 .card:first-child {border-block-start:var(--hairline) solid var(--gray-6)}
 .card[draggable="true"] {cursor:grab}
 .card.conflict,.card.blocked {background:var(--gray-2)}
 .card.conflict .name,.card.blocked .name {color:var(--gray-11)}
 .card[aria-current="true"] {background:var(--ruby-3)}
 .card .open {display:block;width:100%;padding:0;text-align:start;border:0;background:transparent}
-.code {display:block;font-weight:650;font-size:var(--type-body);line-height:1.35}
-.name {display:block;overflow-wrap:anywhere;margin-top:1px;color:var(--gray-12);font-size:var(--type-body)}
+.code {display:block;font-weight:650;font-size:var(--type-meta);line-height:1.4;color:var(--gray-11);font-variant-numeric:tabular-nums}
+.card[aria-current="true"] .code {color:var(--ruby-11)}
+.name {display:block;overflow-wrap:anywhere;margin-top:2px;color:var(--gray-12);font-size:var(--type-body);line-height:1.35}
 .status {margin-top:5px}
 .conflicttext {color:var(--amber-11)}
 button.try,.card select {margin-top:7px;min-height:30px;font-size:var(--type-meta);font-weight:600;color:var(--ruby-11)}
@@ -58,26 +62,35 @@ button.try:hover {border-color:var(--ruby-8);background:var(--ruby-4)}
 .empty {padding:8px 0;color:var(--gray-11)}
 [hidden] {display:none!important}
 .week.dragover .calendar-scroll {outline:var(--hairline) dashed var(--ruby-11);outline-offset:2px;background:var(--ruby-3)}
-.calendar-scroll {overflow-x:auto;container:calendar / inline-size;border:var(--hairline) solid var(--gray-7);border-radius:var(--radius);background:var(--gray-1)}
+.calendar-scroll {overflow-x:auto;border:var(--hairline) solid var(--gray-7);border-radius:var(--radius);background:var(--gray-1)}
 .cal {display:grid;grid-template-columns:40px repeat(var(--days),minmax(50px,1fr));min-width:calc(40px + var(--days) * 50px)}
-.dow {font-size:var(--type-meta);font-weight:650;padding:6px 1px;text-align:center;color:var(--gray-12);background:var(--gray-2);border-bottom:var(--hairline) solid var(--gray-6)}
+.dow {font-size:var(--type-meta);font-weight:650;padding:9px 1px;text-align:center;color:var(--ruby-1);background:var(--ruby-12)}
+.dow:not(:first-child) {border-inline-start:var(--hairline) solid var(--ruby-11)}
 .times,.day {height:var(--height);position:relative}
-.times,.dow:first-child {position:sticky;left:0;z-index:1;background:var(--gray-2)}
-.times span {position:absolute;inset-inline-end:4px;font-size:var(--type-meta);color:var(--gray-11);font-variant-numeric:tabular-nums;line-height:1.1}
+.times,.dow:first-child {position:sticky;inset-inline-start:0;z-index:1}
+.times {background:var(--gray-2)}
+.times span {position:absolute;inset-inline-end:6px;font-size:var(--type-meta);color:var(--gray-11);font-variant-numeric:tabular-nums;line-height:1.1}
 .day {border-inline-start:var(--hairline) solid var(--gray-6);background:repeating-linear-gradient(to bottom,var(--gray-6) 0,var(--gray-6) var(--hairline),transparent var(--hairline),transparent var(--hour))}
-.slot {position:absolute;display:flex;flex-direction:column;align-items:flex-start;left:2px;right:2px;border:var(--hairline) solid var(--block-edge);border-radius:var(--radius-inner);background:var(--block-bg);color:var(--block-ink);padding:1px 3px;text-align:start;overflow:hidden;font-size:var(--type-meta);line-height:1.15;font-weight:650}
+.day:empty {background-color:var(--gray-2)}
+.slot {position:absolute;display:flex;flex-direction:column;align-items:flex-start;container:meeting / size;left:2px;right:2px;border:var(--hairline) solid var(--block-edge);border-radius:var(--radius-inner);background:var(--block-bg);color:var(--block-ink);padding:3px;text-align:start;overflow:hidden;font-size:var(--type-meta);line-height:1.15;font-weight:650}
+.slot .meeting-title {display:none}
+@container meeting (min-width:94px) and (min-height:54px) {
+  .slot .meeting-title {display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+  .slot small {margin-top:auto}
+}
 .slot:hover,.legend button:hover {background:var(--block-hover)}
-.slot[aria-pressed="true"],.legend button[aria-pressed="true"] {background:var(--block-active);border-color:var(--block-ink)}
+.slot[aria-pressed="true"] {background:var(--block-ink);border-color:var(--block-ink);color:var(--block-bg)}
+.legend button[aria-pressed="true"] {background:var(--block-bg);border-color:var(--block-ink);color:var(--block-ink)}
 .slot small {display:block;font:inherit;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
 .slot .until {display:none}
-@container calendar (min-width:520px){.slot .until {display:inline}}
-.legend,.untimed {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;padding-top:8px;font-size:var(--type-meta)}
-.legend button,.untimed button {display:inline-flex;align-items:center;gap:6px;background:var(--gray-1);border:var(--hairline) solid var(--gray-7);border-radius:var(--radius-inner);padding:3px 6px;font-size:var(--type-meta);color:var(--gray-12);min-height:28px}
+@container meeting (min-width:72px){.slot .until {display:inline}}
+.legend,.untimed {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding-top:8px;font-size:var(--type-meta)}
+.legend button,.untimed button {display:inline-flex;align-items:center;gap:6px;background:transparent;border:var(--hairline) solid transparent;border-radius:var(--radius-inner);padding:3px 4px;font-size:var(--type-meta);color:var(--gray-12);min-height:28px}
 .legend button::before {content:"";width:8px;height:8px;background:var(--block-ink)}
 .card .open:hover .code {text-decoration:underline;text-underline-offset:2px}
 .facts .body {padding-bottom:8px;overflow:auto;max-height:clamp(400px,68vh,760px);scrollbar-gutter:stable}
-.detail-code {display:block;font-weight:650;color:var(--ruby-11)}
-.facts .title {margin:2px 0 8px;overflow-wrap:anywhere}
+.detail-code {display:block;font-size:var(--type-meta);font-weight:650;color:var(--ruby-11)}
+.facts .title {margin:2px 0 12px;overflow-wrap:anywhere}
 .facts p,.facts li {line-height:1.45;overflow-wrap:anywhere}
 .facts dl {display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:2px}
 .facts dt {color:var(--gray-11)}
@@ -359,12 +372,16 @@ def timetable(view, courses, locale, selected=None):
                 if len(overlap) > 1
                 else ""
             )
+            course_title = courses.get(ident, {}).get("title") or ""
             title = f"{ident}, {day_names[d]} {span_label}{dates}"
+            if course_title:
+                title += f", {course_title}"
             blocks.append(
                 f'<button class="slot {COLORS[index % len(COLORS)]}" style="top:{top:.3f}%;height:{span:.3f}%;{lane}" '
                 f'data-action="detail" data-id="{h(ident)}" aria-pressed="{str(ident == selected).lower()}" '
                 f'aria-label="{h(title)}" title="{h(title)}">'
-                f'<span>{h(ident)}</span><small>{time_label(start)}<span class="until">–{time_label(end)}</span></small></button>'
+                f'<span>{h(ident)}</span><span class="meeting-title">{h(course_title)}</span>'
+                f'<small>{time_label(start)}<span class="until">–{time_label(end)}</span></small></button>'
             )
         columns.append('<div class="day">' + "".join(blocks) + "</div>")
     return (

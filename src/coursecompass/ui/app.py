@@ -56,9 +56,10 @@ def t(message, **values):
     return tr(locale(), message, **values)
 
 
-def term_name(term):
+def term_name(term, *, show_code=True):
     if re.fullmatch(r"(FA|SP|SU|WI)\d{2}", term):
-        return t("{year} 年{season}（{term}）", season=t(SEASONS[term[:2]]), year="20" + term[2:], term=term)
+        template = "{year} 年{season}（{term}）" if show_code else "{year} 年{season}"
+        return t(template, season=t(SEASONS[term[:2]]), year="20" + term[2:], term=term)
     return t("课堂示例") if term == "DEMO" else term
 
 
@@ -478,12 +479,17 @@ def source_context(view):
         url = f"https://classes.cornell.edu/browse/roster/{quote(snap['term'], safe='')}"
         link = (f'<a href="{url}" target="_blank" rel="noopener noreferrer">'
                 'Cornell Class Roster ↗</a>')
+    term = snap["term"]
+    show_cover = real and not (view.get("schedule") and st.session_state.get("planner_pane", "timetable") == "timetable")
+    layout = "cc-term-cover" if show_cover else "cc-term-strip"
+    if real:
+        details.insert(0, term)
+    meta = "".join(f"<span>{escape(detail)}</span>" for detail in details if detail)
+    photo = '<img class="cc-campus" src="app/static/cornell-campus.webp" alt="">' if show_cover else ""
     st.html(
-        '<div class="cc-source"><b>'
-        + escape(term_name(snap["term"]))
-        + "</b>"
-        + "".join(f"<span>{escape(d)}</span>" for d in details if d)
-        + link + "</div>"
+        f'<section class="{layout}"><div class="cc-term-info">'
+        f'<h2>{escape(term_name(term, show_code=False))}</h2>'
+        f'<div class="cc-term-meta">{meta}</div>{link}</div>{photo}</section>'
     )
 
 

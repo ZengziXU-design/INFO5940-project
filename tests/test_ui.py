@@ -44,6 +44,24 @@ def classroom_view():
     }
 
 
+def test_semester_cover_follows_planning_and_preserves_term_context_on_board(monkeypatch):
+    view = classroom_view()
+    view.update(source_mode="live", subjects=["INFO"])
+    view["snapshot"]["term"] = "SP27"
+    state = {"language": "en", "planner_pane": "conversation"}
+    monkeypatch.setattr(app.st, "session_state", state)
+    rendered = []
+    monkeypatch.setattr(app.st, "html", rendered.append)
+
+    for pane, expected in (("conversation", "cc-term-cover"), ("timetable", "cc-term-strip")):
+        state["planner_pane"] = pane
+        app.source_context(view)
+        html = rendered[-1]
+        assert expected in html and ("cornell-campus.webp" in html) == (pane == "conversation")
+        assert "Spring 2027" in html and ">SP27<" in html and ">INFO<" in html
+        assert 'href="https://classes.cornell.edu/browse/roster/SP27"' in html
+
+
 def test_board_has_matching_edit_and_inspection_targets():
     view = classroom_view()
     html = board_markup(view, "DEMO 101", locale="zh")

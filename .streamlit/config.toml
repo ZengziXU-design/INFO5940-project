@@ -38,3 +38,6 @@ codeBackgroundColor = "#f0f0f0"
 
 [client]
 toolbarMode = "minimal"
+
+[server]
+enableStaticServing = true

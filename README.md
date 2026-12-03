@@ -28,6 +28,8 @@ The first installation and first load of a Cornell roster need a network connect
 3. In the December 2 roster, this produced a 12-credit week with INFO 1340, 2770, 3200 and 3561. Search for **INFO 6120 (Ubiquitous Computing)** under **Alternative courses**. Click the course to check its section, enrollment requirements and Cornell source. For a student who meets those requirements, use **Back to planning**, enter INFO 6120 under **Academic background and other preferences** → **Courses with confirmed eligibility**, and generate again. For a different student or term, choose an eligible alternative.
 4. Click **Preview swap**, or drag the course onto the timetable. The preview shows INFO 3561 leaving, INFO 6120 joining and the credit total. Press Escape or choose **Cancel change** to keep the current week. Open the preview again and select **Confirm change**. INFO 6120 replaces both Monday and Wednesday 10:10–11:25 meetings. The total stays at 12 credits and Friday stays free.
 
+The semester cover uses a Radix Ruby tonal adaptation of [*Morrill Hall and the Library, Cornell University* (1900)](https://www.loc.gov/item/2016794180/), Detroit Publishing Co., Library of Congress, Prints and Photographs Division. The catalog lists no known restrictions on publication. The image ships with the local app.
+
 The team recorded the course data, browser interaction and test results in the [validation record](aidlc-docs/construction/u01/code/code-summary.md).
 
 ### Plan with your academic background

@@ -679,3 +679,11 @@ The student's screenshot showed Spring 2027 ECE, a 17–20 credit target, Monday
 **Timestamp**: 2026-12-03T00:14:12+00:00
 
 The student requested shorter student-facing copy, removal of middle-dot separators, official Radix UI colors, optical alignment, 0.5 px borders, three preferred text sizes with a 12 px minimum, restrained rounding and motion, and fewer decisions. The updates cover planning, timetable details and swap confirmation. The real-course walkthrough is recorded in the U01 code summary.
+
+---
+
+## U01 Code Generation review — semester cover and timetable
+
+**Timestamp**: 2026-12-03T00:23:27+00:00
+
+The student requested a stronger visual identity inspired by Minimal Gallery. The semester cover uses a locally bundled Cornell archival photograph and gives way to a compact term summary once a schedule is generated.
