@@ -47,6 +47,8 @@ class Meeting(Record):
 class Package(Record):
     id: str
     meetings: list[Meeting] = Field(default_factory=list)
+    topics: list[str] = Field(default_factory=list)
+    campuses: list[str] = Field(default_factory=list)
     enrollment_restrictions: list[str] = Field(default_factory=list)
     timing: Literal["scheduled", "async", "tba"] = "scheduled"
     complete: bool = True
@@ -76,10 +78,19 @@ class Course(Record):
     tags: list[str] = Field(default_factory=list)
     packages: list[Package] = Field(default_factory=list)
     eligibility: Literal["eligible", "unknown", "ineligible"] = "eligible"
+    enrollment_advisory: bool = False
     evidence: list[Evidence] = Field(default_factory=list)
     fits: dict[str, float] = Field(default_factory=dict)
     workload_hours: float | None = Field(default=None, ge=0)
     source: str = ""
+
+    @property
+    def has_generic_topic_title(self) -> bool:
+        return bool(re.fullmatch(
+            r"(?:special topics|graduate topics|undergraduate topics)(?: in .+)?",
+            self.title.strip(),
+            re.IGNORECASE,
+        ))
 
 
 class Snapshot(Record):
@@ -99,6 +110,7 @@ class Profile(Record):
     degree_program: str | None = Field(default=None, max_length=100)
     college: str | None = Field(default=None, max_length=100)
     campus: str | None = Field(default=None, max_length=100)
+    preferred_campus: Literal["Ithaca", "Cornell Tech"] | None = None
     term: str = "DEMO"
     min_credits: Credit | None = None
     max_credits: Credit | None = None
@@ -110,10 +122,15 @@ class Profile(Record):
     blocked: list[Meeting] = Field(default_factory=list)
     interests: list[str] = Field(default_factory=list)
     goals: list[str] = Field(default_factory=list)
+    optional_topics: list[str] = Field(default_factory=list)
     weights: dict[str, float] = Field(default_factory=lambda: DEFAULT_WEIGHTS.copy())
     credit_choices: dict[str, Credit] = Field(default_factory=dict)
     weekly_hours: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     preferred_free_days: list[Weekday] = Field(default_factory=list)
+
+    @property
+    def direction_topics(self) -> list[str]:
+        return list(dict.fromkeys(topic.strip() for topic in [*self.interests, *self.goals] if topic.strip()))
 
     @property
     def has_course_level_range(self) -> bool:
@@ -170,6 +187,8 @@ class ScheduleDiagnostics(Record):
     eligible_course_ids: list[str] = Field(default_factory=list)
     eligible_package_ids: dict[str, list[str]] = Field(default_factory=dict)
     missing_section_count: int = Field(ge=0, default=0)
+    direction_course_ids: list[str] = Field(default_factory=list)
+    direction_blockers: dict[str, str] = Field(default_factory=dict)
 
 
 class Pick(Record):
@@ -181,3 +200,23 @@ class Pick(Record):
 class Schedule(Record):
     picks: list[Pick]
     credits: Credit
+
+
+class SummaryCourse(Record):
+    course_id: str
+    package_id: str
+    topics: list[str] = Field(default_factory=list)
+    supporting_topics: list[str] = Field(default_factory=list)
+    optional_topics: list[str] = Field(default_factory=list)
+    pinned: bool = False
+    manual: bool = False
+    reason: str = ""
+
+
+class TimetableSummary(Record):
+    selected: list[SummaryCourse]
+    highlights: list[SummaryCourse]
+    uncovered_topics: list[str]
+    uncovered_optional_topics: list[str]
+    campus_unknown: list[str]
+    campus_mismatch: list[str]

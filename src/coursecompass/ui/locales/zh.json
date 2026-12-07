@@ -1,4 +1,9 @@
 {
+  "Preferred course campus": "首选上课校区",
+  "Optional course topics": "可选课程方向",
+  "Related courses to review: {courses}": "可进一步查看的方向相关课程：{courses}",
+  "No verified sections match your course direction. Review matching courses and their enrollment requirements.": "目前没有可排入课表的方向匹配班级。请查看匹配课程及其选课要求。",
+  "The timetable is outside your credit target. Course direction took priority.": "课表在你的学分目标范围之外。此次排课优先满足课程方向。",
   "Interests": "兴趣",
   "Relevance to goals": "目标相关性",
   "Time convenience": "时间便利",

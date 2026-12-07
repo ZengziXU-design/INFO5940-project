@@ -37,6 +37,9 @@ button:focus-visible,summary:focus-visible {text-decoration:underline;text-under
 .week .panelhead h2 {font:600 var(--type-title)/1.1 "STIX Two Text","Iowan Old Style",Georgia,"Songti SC",serif;letter-spacing:-.035em}
 .week .panelhead .meta {color:var(--gray-12)}
 .week .panelhead .meta span+span {border-inline-start:var(--hairline) solid var(--gray-7);padding-inline-start:10px}
+.week-summary {margin-top:16px;padding:14px 0 4px;border-block-start:var(--hairline) solid var(--gray-6)}
+.week-summary h2,.week-summary h3,.week-summary p,.week-summary ul {margin-bottom:8px}
+.week-summary ul {padding-inline-start:20px}
 .meta,.hint,.status,.field-label,.parallel {font-size:var(--type-meta);line-height:1.45;color:var(--gray-11)}
 .meta {display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
 .candidate-controls {padding:0 0 8px}
@@ -260,10 +263,12 @@ def alternative_list(view, courses, selected, locale):
     cards = []
     for alt in view.get("alternatives", []):
         course_id = alt["course_id"]
-        title = courses.get(course_id, {}).get("title", "")
+        course = courses.get(course_id, {})
         conflicts = alt.get("conflicts") or []
         outgoing = alt.get("replacement_options") or []
         package = alt.get("package_id") or ""
+        topics = (package_for(course, package) or {}).get("topics", [])
+        title = " / ".join(topics) if topics else course.get("title", "")
         action = alt.get("action") or ("swap" if len(conflicts) == 1 else "add")
         editable = action != "blocked"
         classes = "card" + (" conflict" if conflicts else "") + (" blocked" if not editable else "")
@@ -326,15 +331,71 @@ def alternative_list(view, courses, selected, locale):
     )
 
 
+def timetable_summary(view, courses, locale):
+    summary = view.get("summary")
+    if not summary:
+        return ""
+    t = partial(label, locale)
+    profile = view.get("profile") or {}
+
+    def item(entry, *, alternative=False):
+        course = courses[entry["course_id"]]
+        package = package_for(course, entry["package_id"])
+        title = " / ".join(package.get("topics") or []) or course["title"]
+        phrases = []
+        if entry["pinned"]:
+            phrases.append(t("Required by you"))
+        elif entry["manual"]:
+            phrases.append(t("Added by you"))
+        if entry["topics"]:
+            phrases.append(t("Matches {topics}", topics=", ".join(entry["topics"])))
+        if entry["supporting_topics"]:
+            phrases.append(t("Touches on {topics}", topics=", ".join(entry["supporting_topics"])))
+        if entry["optional_topics"]:
+            phrases.append(t("Optional interest: {topics}", topics=", ".join(entry["optional_topics"])))
+        if entry["reason"]:
+            phrases.append(localize_reason(entry["reason"], locale))
+        if not phrases:
+            phrases.append(t("Fits the confirmed timetable") if not profile.get("interests") and not profile.get("goals")
+                           else t("No confirmed topic match"))
+        course_label = h(f'{course["id"]} · {title}' if alternative else course["id"])
+        return f'<li>{course_button(course["id"], course_label)} — {h(" · ".join(phrases))}</li>'
+
+    gaps = []
+    for key, message in (
+        ("uncovered_topics", "Directions still missing: {topics}"),
+        ("uncovered_optional_topics", "Optional interests still open: {topics}"),
+        ("campus_unknown", "Campus unconfirmed for {topics}"),
+        ("campus_mismatch", "Outside your preferred campus: {topics}"),
+    ):
+        if summary[key]:
+            gaps.append(f'<p>{h(t(message, topics=", ".join(summary[key])))}</p>')
+    highlights = summary["highlights"]
+    return (
+        '<section class="week-summary" aria-labelledby="week-summary-heading">'
+        f'<h2 id="week-summary-heading">{h(t("Timetable summary"))}</h2>'
+        '<ul>' + "".join(item(entry) for entry in summary["selected"]) + '</ul>'
+        + "".join(gaps)
+        + f'<h3>{h(t("Also worth considering"))}</h3>'
+        + ('<ul>' + "".join(item(entry, alternative=True) for entry in highlights) + '</ul>'
+           if highlights else f'<p>{h(t("No additional courses have enough evidence to highlight."))}</p>')
+        + "</section>"
+    )
+
+
 def timetable(view, courses, locale, selected=None):
     t = partial(label, locale)
     day_names = weekdays(locale)
     schedule = view.get("schedule") or {"picks": [], "credits": 0}
     meetings, untimed, legend = [], [], []
+    titles = {}
     pins = (view.get("profile") or {}).get("pins", [])
     for index, pick in enumerate(schedule["picks"]):
         ident = pick["course_id"]
-        pkg = package_for(courses.get(ident, {}), pick["package_id"])
+        course = courses.get(ident, {})
+        pkg = package_for(course, pick["package_id"])
+        topics = pkg.get("topics", [])
+        titles[ident] = " / ".join(topics) if topics else course.get("title", "")
         pinned_label = f" ({t('Pinned')})" if ident in pins else ""
         pick_label = h(ident + pinned_label)
         if pkg.get("meetings"):
@@ -373,7 +434,7 @@ def timetable(view, courses, locale, selected=None):
                 if len(overlap) > 1
                 else ""
             )
-            course_title = courses.get(ident, {}).get("title") or ""
+            course_title = titles[ident]
             title = f"{ident}, {day_names[d]} {span_label}{dates}"
             if course_title:
                 title += f", {course_title}"
@@ -400,7 +461,9 @@ def timetable(view, courses, locale, selected=None):
         )
         + '<div class="legend">'
         + "".join(legend)
-        + "</div></section>"
+        + "</div>"
+        + timetable_summary(view, courses, locale)
+        + "</section>"
     )
 
 
@@ -418,10 +481,18 @@ def package_summary(package, locale):
         meetings.append(t("Asynchronous with no fixed meeting time."))
     bounds = [display_credits(package.get(k)) for k in ("credit_min", "credit_max")]
     credit = bounds[0] if bounds[0] == bounds[1] else "–".join(bounds)
+    topics = " / ".join(package.get("topics", []))
+    restrictions = package.get("enrollment_restrictions") or []
     return (
-        f"<strong>{h(credit_label(credit, locale))}</strong><ul>"
+        (f"<p>{h(topics)}</p>" if topics else "")
+        + f"<strong>{h(credit_label(credit, locale))}</strong><ul>"
         + "".join(f"<li>{h(m)}</li>" for m in meetings)
         + "</ul>"
+        + (
+            f"<strong>{h(t('Published enrollment conditions'))}</strong><ul>"
+            + "".join(f"<li>{h(note)}</li>" for note in restrictions)
+            + "</ul>" if restrictions else ""
+        )
     )
 
 
@@ -490,6 +561,12 @@ def course_details(course, reason, package_id=None, *, active=False, locale="en"
         "" if has_review else f"<p>{h(t('No sourced reviews of teaching or difficulty are available.'))}</p>"
     )
     provenance = source_link(course.get("source")) or h(t("Source unavailable"))
+    registration_note = (
+        f'<p class="status">{h(t("Check the published enrollment conditions before registering."))}</p>'
+        if course.get("enrollment_advisory") and (
+            course.get("eligibility") == "unknown" or (package or {}).get("enrollment_restrictions")
+        ) else ""
+    )
     instructor = course.get("instructor")
     if not instructor or instructor == "Instructor unavailable":
         instructor = t("To be announced")
@@ -497,6 +574,7 @@ def course_details(course, reason, package_id=None, *, active=False, locale="en"
         panel
         + '<div class="body">'
         + f'<span class="detail-code">{h(course["id"])}</span><div class="title">{h(course.get("title"))}</div>'
+        + registration_note
         + f'<dl class="parallel"><dt>{h(t("Instructor"))}</dt><dd>{h(instructor)}</dd>'
         + f'<dt>{h(t("Course source"))}</dt><dd>{provenance}</dd></dl>'
         + selected

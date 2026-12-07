@@ -6,7 +6,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from coursecompass.domain import Course, Meeting, Package, Pick, Profile, Snapshot
+from coursecompass.domain import Course, Meeting, Package, Pick, Profile, Snapshot, TimetableSummary
 from coursecompass.optimizer.engine import alternatives, overlaps, preview_edit, recommend, validate
 from coursecompass.scoring.ranking import assess, normalized_weights
 
@@ -224,15 +224,88 @@ def test_shortfall_distinguishes_missing_sections_from_practical_eligibility_che
     overlaps_first = course("B", (1,), credits="4.5")
     separate = course("C", (2,), credits="3")
     catalog = snapshot(missing, monday, first, overlaps_first, separate, needs_consent, useful, busy, future, complete=False)
-    profile = Profile(min_credits=9, max_credits=10, blocked=[Meeting(days=[0], start=0, end=1440)], interests=["circuit design"])
+    profile = Profile(min_credits=9, max_credits=10, blocked=[Meeting(days=[0], start=0, end=1440)])
     result = recommend_detailed(profile, catalog)
     assert result.schedule is None and result.status == "incomplete" and "ECE 2100" not in result.message
     assert result.diagnostics.max_verified_credits == Decimal("7.5")
-    assert result.diagnostics.eligible_course_ids == ["ECE 5500", "ECE 4000"]
+    assert result.diagnostics.eligible_course_ids == ["ECE 4000", "ECE 5500"]
     assert result.diagnostics.missing_section_count == 2
     assert profile.eligible == [] and profile.min_credits == 9
     solved = recommend_detailed(profile.model_copy(update={"min_credits": Decimal("7.5")}), catalog)
     assert solved.schedule.credits == Decimal("7.5") and solved.diagnostics is None
+
+
+def test_direction_prioritizes_exact_section_and_reports_a_credit_shortfall():
+    from coursecompass.optimizer.engine import recommend_detailed
+
+    specialized = course("ECE 6960", (1,), credits="3", topics=["Statistical Inference"])
+    specialized.title = "Special Topics in Electrical and Computer Engineering"
+    specialized.packages.append(
+        course("chip", (2,), credits="3", topics=["Advanced ASIC Design"]).packages[0]
+    )
+    open_course = course("ECE 5999", (1,), credits="4")
+    open_course.title = "Applied Probability"
+    blocked = course("ECE 5744", (3,), credits="4")
+    blocked.title = "Introduction to Digital (VLSI) Design"
+    blocked.eligibility = "unknown"
+    unnamed = course("ECE 6980", (4,), credits="3")
+    unnamed.title = "Graduate Topics in Electrical and Computer Engineering"
+    plan = snapshot(specialized, open_course, blocked, unnamed, complete=False)
+    profile = Profile(min_credits=12, max_credits=15, interests=["芯片设计相关的课程"])
+
+    result = recommend_detailed(profile, plan)
+    assert result.schedule is None
+    assert result.diagnostics.max_verified_credits == 3
+    assert result.diagnostics.direction_course_ids == ["ECE 6960"]
+    assert result.diagnostics.eligible_course_ids == ["ECE 5744"]
+
+    result = recommend_detailed(profile, snapshot(open_course, blocked, unnamed, complete=False))
+    assert result.schedule is None
+    assert result.diagnostics.eligible_course_ids == ["ECE 5744"]
+
+    result = recommend_detailed(
+        profile.model_copy(update={"min_credits": None, "max_credits": Decimal(2)}), plan
+    )
+    assert result.schedule.credits == 3
+    assert [pick.package_id for pick in result.schedule.picks] == ["chip-01"]
+    assert validate(profile, plan, result.schedule.picks)
+
+
+def test_a_topic_does_not_make_a_below_minimum_swap_valid():
+    active = course("ECE 4745", (1,), credits="4")
+    active.title = "Digital ASIC Design"
+    replacement = course("ECE 3000", (1,), credits="3")
+    replacement.title = "Introduction to VLSI Design"
+    plan = snapshot(active, replacement)
+    profile = Profile(min_credits=4, max_credits=6, interests=["chip design"])
+    week, _, _ = recommend(profile, plan)
+    assert week and ids(week) == [active.id]
+    proposed, errors, _ = preview_edit(profile, plan, week, replacement.id, outgoing_id=active.id)
+    assert proposed is None and errors
+
+
+@given(credits=st.integers(1, 6), minimum=st.integers(1, 9))
+@settings(max_examples=20)
+def test_direction_keeps_minimum_and_summary_round_trips(credits, minimum):
+    from coursecompass.optimizer.engine import recommend_detailed, summarize_timetable
+
+    relevant = course("ECE 4745", credits=str(credits))
+    relevant.title = "Digital ASIC Design"
+    unrelated = course("ECE 5999", (1,), credits="9")
+    unrelated.title = "Applied Probability"
+    roster = snapshot(relevant, unrelated)
+    profile = Profile(min_credits=minimum, interests=["chip design"])
+
+    result = recommend_detailed(profile, roster)
+    if credits < minimum:
+        assert not result.schedule
+        assert result.diagnostics.max_verified_credits == credits
+    else:
+        assert result.schedule.credits == credits
+        assert not validate(profile, roster, result.schedule.picks)
+        summary = summarize_timetable(profile, roster, result.schedule, [], set())
+        assert [item.course_id for item in summary.selected] == [relevant.id]
+        assert TimetableSummary.model_validate_json(summary.model_dump_json()) == summary
 
 
 def test_shortfall_keeps_upper_bound_and_pins_and_never_claims_a_truncated_bound(monkeypatch):

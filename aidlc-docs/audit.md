@@ -703,3 +703,75 @@ The student asked to accept the visible opening example with Tab. The localized 
 **Timestamp**: 2026-12-03T01:02:26+00:00
 
 The student requested control over course numbers in chat and the preferences panel. Students can choose either or both bounds, prefer courses in that range, or require every course to match. An explicit range takes precedence over the degree-based ranking. The preference remains empty at the start of a plan.
+
+---
+
+## Direction-first recommendations
+
+**Timestamp**: 2026-12-05T01:59:15Z
+**User Input**: "对，你现在需要修改原本的repo，应当把方向放在首位，其他的都可以当作软边界。你先修改一版"
+**AI Response**: "Implemented the first source version of direction-first recommendations and preserved official section topics. With the Spring 2027 ECE roster and a 12–15 credit target, the planner identifies matching offerings for eligibility review. After confirmation of ECE 5744, it recommends that four-credit course without adding unrelated classes."
+**Context**: "Brownfield update to U01. Security and resiliency extensions remain disabled. The existing partial property-based testing configuration is active. Ran the existing Hypothesis tests and added targeted regressions for the exact topic section, credit target, and chat input."
+
+---
+
+## Cornell enrollment conditions
+
+**Timestamp**: 2026-12-05T02:17:16Z
+**User Input**: "哦我还观察到先修等限制会直接导致很多课程根本没法选入，这里你需要在repo上修改一下，不要关心先修这些限制。"
+**AI Response**: "Changed Cornell enrollment conditions to planning advisories and kept the official notes visible. A live Spring 2027 ECE check recommended ECE 5744, ECE 5745, and ECE 6550 without eligibility attestations."
+**Context**: "Follow-up in U01 Code Generation. Security and resiliency extensions are disabled. Existing partial property-based verification and the specific roster regression cover the unchanged scheduling constraints and new advisory behavior."
+
+---
+
+## Timetable summary requirements review
+
+**Timestamp**: 2026-12-07T20:36:46Z
+**User Input**: "还需要继续改进选课，这里的选课助手选完课程之后就没有下文了，改进是需要在选课之后再给一段选课总结，告诉学生为什么推荐这些课，以及还有哪些课很值得上但是没有放在课表。这里的总结不需要长，但还是需要有的。位置就放在课表的下方就好了。当然你在修改代码的同时还需要修改repo中的一些md注释之类的让项目内容保持统一。"
+**AI Response**: "Workspace detection resumed the existing CourseCompass U01 workflow. Reviewed the existing requirements, student stories, board design, and active timetable and alternative inputs. Recorded a short recommendation summary beneath the active timetable and evidence-backed alternatives to consider. Presented the requirements amendment for approval before planning and implementation."
+**Context**: "Follow-up requirements in an existing workflow. Security and resiliency extensions remain disabled. The previously approved partial property-based testing rules remain enabled and are not applicable to this prose-only checkpoint."
+
+---
+
+## Timetable summary — live integration verification
+
+**Timestamp**: 2026-12-07T20:38:22Z
+**User Input**: "先确认一下你现在知道Cornell gpt4o的那个api_key吧，你后面进行修改的时候肯定需要连接agent进行测试的，需要这个api key。"
+**AI Response**: "Checked the local service ports and course credential availability without exposing credentials. No previous service was reachable, and the current shell did not have the course key. The end-to-end verification should include the live Cornell GPT-4o conversation once the user configures the key in a local terminal."
+**Context**: "Testing scope clarification during requirements review. The approval checkpoint remains pending."
+
+---
+
+## Timetable summary — course credential source
+
+**Timestamp**: 2026-12-07T20:39:52Z
+**User Input**: [The local credential file location is retained in the local audit only.]
+**AI Response**: "Verified that the Windows credential file is accessible via its WSL path. The file contains several lines and one value matching the course credential format. The value was not displayed or recorded. Live authentication is reserved for the integration check."
+**Context**: "Credential access authorized for live testing. Requirements review remains pending."
+
+---
+
+## Timetable summary baseline — live Cornell verification
+
+**Timestamp**: 2026-12-07T20:45:04Z
+**User Input**: "在修改前你先闭环跑一边现在的项目，然后给我一个评估。你需要用我这个密钥使用Cornell的gpt4o。"
+**AI Response**: "Using the supplied credential locally, verified direct calls to Cornell GPT-4o for preference parsing and course evidence. Spring 2027 INFO produced a 15-credit Friday-free timetable. Preview, cancel, and confirm worked for swapping INFO 1340 for INFO 6120 and the credit total was preserved. Windows Edge rendered the current timetable, alternative cards, and details with no summary below the timetable. The composite ECE/CS request produced a 7-credit timetable and failed to match chip-design courses when a parenthetical CPU/GPU qualifier was treated as mandatory literal search text. The full local test suite passed (342 tests). Stopped the temporary test host."
+**Context**: "Baseline assessment before implementation. Application source was unchanged. Requirements review remains pending."
+
+---
+
+## Timetable summary — minimum credits and planning evidence
+
+**Timestamp**: 2026-12-07T20:51:36Z
+**User Input**: "对，你这里的指出的问题有些我也遇到过。比如最后给出的课程学分之和甚至低于最低学分要求，这个是肯定不行的。此外之前的版本没有加入总结。然后之前的分析来看可能把课程介绍中的前提必修课当成了必要条件导致很多课直接就无法选上。这种Prerequisite可以不考虑 。目前这是我注意到的问题，你那边还有什么补充吗？"
+**AI Response**: "Updated the pending requirements to enforce the stated minimum credit load, keep published prerequisites advisory, and add the timetable summary. Proposed separate handling of core topics and optional courses, preserving campus preference, and reporting evidence-backed coverage gaps. Application code remains unchanged."
+**Context**: "Requirements clarification following the live baseline assessment. The amendment remains open for scope review."
+
+---
+
+## Timetable summary approval and verification scope
+
+**Timestamp**: 2026-12-07T21:05:08Z
+**User Input**: "你可以开始按照上面的要求进行修改，你的每一版本修改可以直接push到GitHub的repo上去保留痕迹，这一块不必每次都和我说。最终需要收敛到你能合理的解释比如说选课建议都差不多是对的，此外你也不能只测试比如ECE，可能其他比如历史，管理，金融都可以测试一下。"
+**AI Response**: "Recorded explicit implementation and GitHub push authorization. Implemented hard minimum credits, evidence-based explanations, improved topic matching and enrollment advisories. The U01 change plan includes multiple subject areas in live Cornell GPT-4o verification."
+**Context**: "Continuation of the existing U01 workflow. The implementation instruction approved the scoped amendment and code work. Security and resiliency extensions remain disabled. Partial PBT continues to use Hypothesis with a fixed verification seed."

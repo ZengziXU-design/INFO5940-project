@@ -27,8 +27,8 @@ After the app opens, [connect your own model credential](#connecting-a-teammate)
 
 1. Open CourseCompass. In **Term and model settings**, choose Spring 2027 (SP27). Under **Your preferences**, select **Information Science (INFO)**. English is the default language. The language menu also offers Simplified Chinese and Spanish.
 2. Tell the assistant “I want 12 to 15 credits. Friday must be free all day.” Check the credit fields and Friday in **Your preferences**. You can also enter these manually. Click **Generate timetable**.
-3. In the December 2 roster, this produced a 12-credit week with INFO 1340, 2770, 3200 and 3561. Search for **INFO 6120 (Ubiquitous Computing)** under **Alternative courses**. Click the course to check its section, enrollment requirements and Cornell source. For a student who meets those requirements, use **Back to planning**, enter INFO 6120 under **Academic background and other preferences** → **Courses with confirmed eligibility**, and generate again. For a different student or term, choose an eligible alternative.
-4. Click **Preview swap**, or drag the course onto the timetable. The preview shows INFO 3561 leaving, INFO 6120 joining and the credit total. Press Escape or choose **Cancel change** to keep the current week. Open the preview again and select **Confirm change**. INFO 6120 replaces both Monday and Wednesday 10:10–11:25 meetings. The total stays at 12 credits and Friday stays free.
+3. Read **Timetable summary** below the week to see why courses fit and which individual alternatives are worth considering. Search for **INFO 6120 (Ubiquitous Computing)** under **Alternative courses**. Click its card to check its section, published enrollment requirements and Cornell source. CourseCompass treats prerequisites and permission notes as planning information. Verify those conditions before registering.
+4. Click **Preview swap**, or drag an available course onto the timetable. The preview shows the incoming and outgoing courses and the resulting credit total. Press Escape or choose **Cancel change** to keep the current week. Open the preview again and select **Confirm change** to apply it. The timetable summary refreshes with the confirmed edit.
 
 The semester cover uses a Radix Ruby tonal adaptation of [*Morrill Hall and the Library, Cornell University* (1900)](https://www.loc.gov/item/2016794180/), Detroit Publishing Co., Library of Congress, Prints and Photographs Division. The catalog lists no known restrictions on publication. The image ships with the local app.
 
@@ -43,6 +43,8 @@ Set an optional course-number range in **Your preferences**, or say “Prefer 50
 Ask “What is the semester credit requirement for my program?” or use the credit lookup in the panel. Specify the exact degree and campus when the assistant asks for clarification. The response identifies its official sources, distinguishes term enrollment from credits for the degree, and reports when it cannot verify a rule. Set your personal target separately. Reference lookup and manual planning can operate independently of the AI gateway.
 
 After generating a timetable, use **Back to planning** to revise your inputs or ask a follow-up. Return to the current timetable to continue adjusting it, or confirm the edited requirements to generate a new recommendation.
+
+The minimum credit load applies even when you specify a course direction. If verified matching sections do not reach it, CourseCompass reports the gap when it can establish one. Review related courses, adjust the timetable constraints, or broaden your direction before generating again.
 
 ### Cornell data and hosted inference
 

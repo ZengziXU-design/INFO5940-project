@@ -771,6 +771,11 @@ def fields(view, src):
         key=prefix + "hours",
     )
     left, right = st.columns(2)
+    updated["preferred_campus"] = left.selectbox(
+        t("Preferred course campus"), campuses, index=campuses.index(src.get("preferred_campus")),
+        format_func=lambda value: t(CAMPUSES[value]) if value else t("Not specified"),
+        key=prefix + "preferred_campus",
+    )
     for group, label, col in [
         ("pins", t("Required courses"), left),
         ("excluded", t("Excluded courses"), right),
@@ -778,9 +783,10 @@ def fields(view, src):
         ("eligible", t("Courses with confirmed eligibility"), right),
         ("interests", t("Interests"), left),
         ("goals", t("Academic or career goals"), right),
+        ("optional_topics", t("Optional course topics"), left),
     ]:
         updated[group] = words(
-            col.text_input(label, ", ".join(src[group]), key=prefix + group,
+            col.text_input(label, ", ".join(src.get(group, [])), key=prefix + group,
                            help=t("Separate multiple entries with commas.")),
             group in {"pins", "excluded", "completed", "eligible"},
         )
@@ -891,9 +897,12 @@ def requirement_rows(profile):
         if value:
             labels = {"degree_level": DEGREE_LEVELS, "campus": CAMPUSES}.get(key)
             rows.append((t(title), t(labels[value]) if labels else value))
+    if profile.get("preferred_campus"):
+        rows.append((t("Preferred course campus"), t(CAMPUSES[profile["preferred_campus"]])))
     for key, title in (("pins", "Required courses"), ("excluded", "Excluded courses"), ("completed", "Completed courses"),
                        ("eligible", "Courses with confirmed eligibility"), ("eligible_packages", "Sections you have confirmed eligibility for"),
-                       ("interests", "Interests"), ("goals", "Academic or career goals")):
+                       ("interests", "Interests"), ("goals", "Academic or career goals"),
+                       ("optional_topics", "Optional course topics")):
         if profile.get(key):
             rows.append((t(title), ", ".join(profile[key])))
     day_names = weekdays(locale())
@@ -916,7 +925,9 @@ def show_generation_diagnosis(view):
     diagnosis = view["diagnostics"]
     ceiling = diagnosis.get("max_verified_credits")
     minimum = view["profile"].get("min_credits")
-    if (view["message"].startswith("Pinned course ")
+    if view["message"].startswith("No verified sections match your course direction."):
+        summary = t("No verified sections match your course direction. Review matching courses and their enrollment requirements.")
+    elif (view["message"].startswith("Pinned course ")
             or view["message"].endswith("required course-number range.")):
         summary = localize_reason(view["message"], locale())
     elif ceiling is not None and minimum is not None and Decimal(str(ceiling)) < Decimal(str(minimum)):
@@ -927,6 +938,13 @@ def show_generation_diagnosis(view):
     else:
         summary = t("No combination of verified sections meets the requirements used in the last search.")
     st.warning(summary)
+    if ids := diagnosis.get("direction_course_ids"):
+        titles = {course["id"]: course["title"] for course in view["snapshot"]["courses"]}
+        courses = ", ".join(f"{cid} · {titles[cid]}" for cid in ids[:3] if cid in titles)
+        if courses:
+            st.caption(t("Related courses to review: {courses}", courses=courses))
+    for course_id, reason in diagnosis.get("direction_blockers", {}).items():
+        st.caption(f"{course_id} · {localize_reason(reason, locale())}")
     if diagnosis.get("missing_section_count"):
         st.caption(t("Courses skipped because their section details were incomplete: {count}.",
                      count=diagnosis["missing_section_count"]))
@@ -963,8 +981,6 @@ def eligibility_controls(course, package_ids, course_only, draft, prefix):
         return
     package = packages[package_id]
     st.html(package_summary(package, locale()))
-    for condition in package["enrollment_restrictions"]:
-        st.html(f"<p>{escape(condition)}</p>")
     if package_id in checked_packages and not needs_course:
         st.caption(t("You have confirmed eligibility for this section."))
         return
@@ -1048,7 +1064,8 @@ def profile_editor(view):
         course_range, valid_range = course_level_controls(draft, prefix)
         summary = st.container()
         if view.get("diagnostics"):
-            show_generation_diagnosis(view)
+            if not view["schedule"]:
+                show_generation_diagnosis(view)
             review_eligibility(view, draft)
         with st.expander(t("Academic background and other preferences")):
             profile = fields(view, draft)
@@ -1299,7 +1316,14 @@ def main():
         if on_board:
             st.button(t("Back to planning"), key="back_to_conversation", icon=":material/arrow_back:",
                       on_click=st.session_state.update, kwargs={"planner_pane": "conversation"})
-            if view.get("diagnostics"):
+            profile = view["profile"]
+            credits = Decimal(str(view["schedule"]["credits"]))
+            minimum, maximum = profile["min_credits"], profile["max_credits"]
+            outside_target = (minimum is not None and credits < Decimal(str(minimum))
+                              or maximum is not None and credits > Decimal(str(maximum)))
+            if outside_target and (profile["interests"] or profile["goals"]):
+                st.caption(t("The timetable is outside your credit target. Course direction took priority."))
+            if view.get("diagnostics") and not view["message"].startswith("Verified timetable"):
                 show_generation_diagnosis(view)
             elif message.startswith("Verified timetable") and not view.get("pending"):
                 limited = view.get("status") == "search_limit"

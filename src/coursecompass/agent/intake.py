@@ -68,6 +68,13 @@ def _question(day):
     return f"Is keeping {grammar.DAY_NAMES[day]} free mandatory or a preference?"
 
 
+def requests_ic_design(message):
+    return any(
+        grammar.IC_DESIGN_GOAL.fullmatch(clause.strip())
+        for clause in re.split(grammar.PLANNING_CLAUSES, message, flags=re.IGNORECASE)
+    )
+
+
 def _local(message, profile, pending, snapshot):
     data = profile.model_dump()
     lower = message.lower().replace("’", "'")
@@ -150,7 +157,10 @@ def _local(message, profile, pending, snapshot):
         data["weights"]["workload"] = max(30, data["weights"]["workload"] * 1.5)
         recognized = True
     topic = re.search(grammar.INTEREST, lower)
-    if topic:
+    if requests_ic_design(lower):
+        data["interests"] = _add(data["interests"], ["IC design"])
+        recognized = True
+    elif topic:
         data["interests"] = _add(data["interests"], [topic[1].split(grammar.INTEREST_SUFFIX)[0].strip()])
         recognized = True
     goal = re.search(grammar.GOAL, lower)
@@ -197,6 +207,8 @@ class _Patch(_Schema):
     completed_to_add: list[str]
     interests_to_add: list[str]
     goals_to_add: list[str]
+    optional_topics_to_add: list[str] = Field(default_factory=list)
+    preferred_campus: Literal["Ithaca", "Cornell Tech"] | None = None
     mandatory_free_days: list[int]
     preferred_free_days: list[int]
     unavailable_to_add: list[_Window]
@@ -244,10 +256,13 @@ def _parsed(schema, instruction, content, model_mode, personal_key=None):
         if name:
             operation = {_Patch: "preferences", _EvidenceChoice: "evidence"}[schema]
             return schema.model_validate(codespace.request(name, operation, content))
+        output_schema = schema.model_json_schema()
+        if schema is _Patch:
+            output_schema["required"] = list(output_schema["properties"])
         instruction += (
             " Return exactly one JSON object, with every field required by the following JSON schema. "
             "Return no Markdown, commentary, or extra fields. "
-            + json.dumps(schema.model_json_schema(), separators=(",", ":"))
+            + json.dumps(output_schema, separators=(",", ":"))
         )
     messages = [{"role": "system", "content": instruction}, {"role": "user", "content": content}]
     with _client(model_mode, personal_key) as client:
@@ -303,6 +318,11 @@ def _hosted(message, profile, pending, snapshot, model_mode, personal_key):
         "Convert course IDs to SUBJECT NUMBER, weekday Monday=0. A vague desire for a free day needs a hard versus soft clarification. "
         "For a preference-only request preserve all hard constraints. Weights are relative 0 to 100. Never invent courses, credits or permission. "
         "The planner handles department selection separately. Only add a department as an interest if the student explicitly says it is a topic they like. "
+        "Extract the requested course direction as a short topic without filler such as 'courses related to'. Preserve qualifiers like analog or digital. "
+        "Put parenthetical examples such as CPU or GPU design in their own topic, keeping the parent direction such as chip design. "
+        "Use optional_topics_to_add for explicitly optional course topics (for example '可以选一门AI课程入门' means "
+        "optional_topics_to_add=['introductory AI']; do not put that topic in interests or goals). "
+        "Put a likely or preferred course location in preferred_campus using Ithaca or Cornell Tech, without inferring the student's home campus. "
         "Do not send personal details back. Return a short clarification only if needed.",
         context,
         model_mode,
@@ -328,8 +348,32 @@ def _hosted(message, profile, pending, snapshot, model_mode, personal_key):
     if removals - set(_codes(message)):
         raise ValueError("Model proposed an unmentioned removal.")
     data["pins"] = [code for code in data["pins"] if code not in removals]
-    data["interests"] = _add(data["interests"], patch.interests_to_add)
+    topics = ["IC design" if grammar.IC_DESIGN_GOAL.fullmatch(t.strip()) else t for t in patch.interests_to_add]
+    optional_topics = patch.optional_topics_to_add
+    optional_ai = re.compile(
+        r"(?:也?可以|可选|也能|optional(?:ly)?|could (?:also )?take)"
+        r"[^。；,，;!?]{0,45}(?:\bai\b|artificial intelligence|人工智能)"
+        r"[^。；,，;!?]{0,25}(?:入门|基础|intro(?:ductory|duction)?|fundamentals|basics)",
+        re.IGNORECASE,
+    )
+    if optional_ai.search(message):
+        ai_only = re.compile(
+            r"(?:ai|人工智能|artificial intelligence)(?:\s+(?:intro(?:duction)?|basics|fundamentals))?"
+            r"|(?:intro(?:duction|ductory)?|fundamentals|basics)(?: (?:to|of))? (?:ai|artificial intelligence)",
+            re.IGNORECASE,
+        )
+        topics = [topic for topic in topics if not ai_only.fullmatch(topic.strip())]
+        optional_topics = [topic for topic in optional_topics if not ai_only.fullmatch(topic.strip())]
+        optional_topics.append("introductory AI")
+    if requests_ic_design(message):
+        topics.append("IC design")
+    if re.search(r"(?<![A-Za-z])(?:CPU|GPU)\s*/\s*(?:CPU|GPU)\s*(?:design|设计)", message, re.IGNORECASE):
+        topics.append("CPU/GPU design")
+    data["interests"] = _add(data["interests"], topics)
     data["goals"] = _add(data["goals"], patch.goals_to_add)
+    data["optional_topics"] = _add(data["optional_topics"], optional_topics)
+    if patch.preferred_campus is not None:
+        data["preferred_campus"] = patch.preferred_campus
     for w in patch.weights_to_set:
         data["weights"][w.dimension] = w.value
     for day in patch.preferred_free_days:

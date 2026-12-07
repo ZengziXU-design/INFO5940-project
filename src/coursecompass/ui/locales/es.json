@@ -1,4 +1,9 @@
 {
+  "Preferred course campus": "Campus preferido para las clases",
+  "Optional course topics": "Temas opcionales",
+  "Related courses to review: {courses}": "Cursos relacionados para revisar: {courses}",
+  "No verified sections match your course direction. Review matching courses and their enrollment requirements.": "No hay secciones verificadas que coincidan con tu objetivo. Revisa los cursos pertinentes y sus requisitos de inscripción.",
+  "The timetable is outside your credit target. Course direction took priority.": "El horario queda fuera de tu objetivo de créditos. Se priorizó tu objetivo académico.",
   "Interests": "Intereses",
   "Relevance to goals": "Relación con tus objetivos",
   "Time convenience": "Comodidad del horario",

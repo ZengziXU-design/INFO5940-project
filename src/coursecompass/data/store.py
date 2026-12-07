@@ -41,7 +41,7 @@ def put(name, value):
     return now
 
 
-SOFT_FIELDS = {"weights", "interests", "goals", "weekly_hours", "preferred_free_days"}
+SOFT_FIELDS = {"weights", "interests", "goals", "optional_topics", "preferred_campus", "weekly_hours", "preferred_free_days"}
 LEVEL_BOUNDS = {"course_level_min", "course_level_max"}
 
 

@@ -222,11 +222,19 @@ def _component_packages(group, course_id):
                     unknown = True
         timing = "tba" if unknown else ("scheduled" if meetings else "async")
         notes = dict.fromkeys(note for part in parts for note in _section_restrictions(part))
+        topics = list(dict.fromkeys(
+            topic.strip() for part in parts
+            if isinstance(topic := part.get("topicDescription"), str) and topic.strip()
+        ))
+        campuses = list(dict.fromkeys(
+            campus.strip() for part in parts
+            if isinstance(campus := part.get("campusDescr"), str) and campus.strip()
+        ))
         package_id = course_id.replace(" ", "-") + "-" + "+".join(str(s["classNbr"]) for s in parts)
         packages.append(
             Package(
                 id=package_id, meetings=meetings, timing=timing, complete=True, credit_min=lo, credit_max=hi,
-                enrollment_restrictions=list(notes),
+                enrollment_restrictions=list(notes), topics=topics, campuses=campuses,
             )
         )
     return packages
@@ -300,6 +308,7 @@ def _course(raw, term, stamp):
         tags=tags,
         packages=offered[:MAX_PACKAGES_PER_COURSE],
         eligibility="unknown" if restrictions or common else "eligible",
+        enrollment_advisory=True,
         evidence=evidence,
         source=url,
     )

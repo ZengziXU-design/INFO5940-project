@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 from coursecompass.agent import academic, codespace, course_levels, intake, subject_intent
 from coursecompass.agent.cornell import load_course_key
 from coursecompass.data import catalog, program_requirements, store
-from coursecompass.domain import Course, Profile, Schedule, ScheduleDiagnostics, Snapshot
+from coursecompass.domain import Course, Profile, Schedule, ScheduleDiagnostics, Snapshot, TimetableSummary
 from coursecompass.i18n import program_language as grammar
 from coursecompass.optimizer import engine
 
@@ -103,6 +103,7 @@ class View(Payload):
     subjects: list[str]
     diagnostics: ScheduleDiagnostics | None = None
     program_advice: ProgramAdvice | None = None
+    summary: TimetableSummary | None = None
 
 
 class Detail(Payload):
@@ -127,6 +128,7 @@ class Session:
     status: str = "intake"
     schedule: Schedule | None = None
     alternatives: list = field(default_factory=list)
+    manual_courses: set[str] = field(default_factory=set)
     pending: dict | None = None
     previous: Schedule | None = None
     diagnostics: ScheduleDiagnostics | None = None
@@ -135,7 +137,7 @@ class Session:
     lock: RLock = field(default_factory=RLock)
 
     def view(self):
-        return {
+        view = {
             key: getattr(self, key)
             for key in (
                 "session_id",
@@ -158,6 +160,11 @@ class Session:
                 "diagnostics",
             )
         }
+        if self.schedule:
+            view["summary"] = engine.summarize_timetable(
+                self.profile, self.snapshot, self.schedule, self.alternatives, self.manual_courses,
+            )
+        return view
 
     def guard(self, revision):
         if revision != self.revision:
@@ -330,6 +337,7 @@ def apply_scope(session, snapshot, subjects):
     session.confirmed, session.status, session.message = False, "intake", ""
     session.schedule, session.previous, session.pending = None, None, None
     session.alternatives = []
+    session.manual_courses.clear()
     session.diagnostics = None
 
 
@@ -491,6 +499,7 @@ def confirm_profile(req: ConfirmProfile):
         s.pending, s.diagnostics = None, None
         if s.schedule and engine.validate(profile, s.snapshot, s.schedule.picks):
             s.previous, s.schedule, s.alternatives = s.schedule, None, []
+            s.manual_courses.clear()
         elif s.schedule:
             s.alternatives = engine.alternatives(profile, s.snapshot, s.schedule)
         s.profile, s.draft, s.confirmed = profile, profile.model_copy(deep=True), True
@@ -563,6 +572,11 @@ def confirm_edit(preview_id: str, req: Mutation):
         if change["errors"] or not proposed or engine.validate(s.profile, s.snapshot, proposed.picks):
             raise HTTPException(422, "This change would violate the confirmed profile.")
         updated_cards = engine.alternatives(s.profile, s.snapshot, proposed)
+        if change["kind"] == "edit":
+            s.manual_courses.intersection_update(pick.course_id for pick in proposed.picks)
+            s.manual_courses.add(change["course_id"])
+        else:
+            s.manual_courses.clear()
         s.schedule, s.alternatives, s.pending = proposed, updated_cards, None
         s.revision += 1
         s.status, s.message = "feasible", "Timetable updated."

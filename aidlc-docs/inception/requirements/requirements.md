@@ -1,8 +1,32 @@
 # CourseCompass Requirements
 
-- **Status:** Original requirements approved at e45ec09. The timetable interaction revision was approved with Workflow Planning at f36a8ed.
+- **Status:** Original requirements approved at e45ec09. The timetable interaction revision was approved with Workflow Planning at f36a8ed. The user authorized implementation of the timetable summary and recommendation amendment.
 - **Phase:** AI-DLC v1.0.1 Inception, Requirements Analysis
 - **Baseline:** [Vision](../../../docs/vision.md), [Technical Environment](../../../docs/technical-environment.md), and [answered requirements questions](requirement-verification-questions.md)
+
+## Proposed amendment — Timetable summary
+
+This follow-up extends FR-06 and FR-08 in the existing planning workspace. After generating a timetable, show a short summary immediately below the weekly grid. Explain the active course choices using the confirmed preferences, selected sections and published course information available to the planner. Describe manual selections accurately if the student has changed the timetable.
+
+Highlight up to three relevant courses from the current term and subject scope that are outside the active timetable. Briefly state why each is worth considering and identify a known scheduling barrier when the planner has evidence for one. If the available data supports no highlighted alternatives, say so without adding weak candidates to fill the space. An unconfirmed edit leaves the summary based on the active timetable. Generating a new timetable or confirming a change refreshes the summary.
+
+Keep the summary available without another model request. Use the interface language for the surrounding copy and retain official course or section titles. Update the README walkthrough and the relevant design documentation alongside implementation.
+
+### Confirmed planning requirements
+
+- Enforce the student's stated minimum credits as a hard requirement, including when a direction is set. Check it for automatic recommendations and confirmed edits. When the planner cannot produce a timetable that meets the minimum, show the shortfall or search limitation and relevant options without presenting an under-minimum timetable as a final recommendation or silently broadening the course mix.
+- Keep published prerequisites, corequisites and permission conditions advisory for live Cornell planning. Preserve the published evidence for registration review. Time collisions and the student's explicit hard constraints still apply.
+
+### Additional findings proposed for this follow-up
+
+- Interpret a primary direction and its examples separately. For example, recognize VLSI and ASIC courses from evidence of chip design, while preserving CPU/GPU and RTL as distinct areas to report when supported. Distinguish an optional introductory AI course from a primary direction.
+- Preserve preferred campus information such as Ithaca in the planning draft. Use verified location information when available, and show uncertainty if the published record does not establish where the course meets.
+- In the summary, state which requested directions were covered, which were not covered, and why a relevant course was omitted only when a known reason is available. Verify the complete workflow with the Spring 2027 INFO and ECE/CS scenarios through Cornell GPT-4o.
+
+- [x] Inspect the current timetable, confirmed profile and alternative data.
+- [x] Document the summary behavior and verification cases for review.
+- [x] Record the minimum-credit and prerequisite decisions and the additional baseline findings.
+- [x] Record approval of the requirements amendment.
 
 ## Intent analysis
 

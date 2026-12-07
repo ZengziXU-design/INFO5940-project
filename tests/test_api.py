@@ -30,6 +30,7 @@ def test_cancel_confirm_duplicate_and_isolation():
     other = start_plan()
     preview = post("/schedules/edits/preview", first, course_id="DEMO 315").json()
     assert preview["pending"]["outgoing_id"] == "DEMO 210"
+    assert preview["summary"] == first["summary"]
     cancel = post("/schedules/changes/" + preview["pending"]["id"] + "/cancel", preview).json()
     assert cancel["schedule"] == first["schedule"]
     new = post("/schedules/edits/preview", cancel, course_id="DEMO 315").json()
@@ -39,6 +40,11 @@ def test_cancel_confirm_duplicate_and_isolation():
     assert sorted(r.status_code for r in replies) == [200, 409]
     actual = next(r.json() for r in replies if r.status_code == 200)
     assert {p["course_id"] for p in actual["schedule"]["picks"]} == {"DEMO 101", "DEMO 315", "DEMO 240"}
+    selected = {item["course_id"]: item for item in actual["summary"]["selected"]}
+    assert set(selected) == {"DEMO 101", "DEMO 315", "DEMO 240"}
+    assert selected["DEMO 315"]["manual"] is True
+    assert selected["DEMO 101"]["pinned"] is True
+    assert all(item["course_id"] not in selected for item in actual["summary"]["highlights"])
     assert client.get(base + "/sessions/" + other["session_id"]).json()["schedule"] == first["schedule"]
 
 

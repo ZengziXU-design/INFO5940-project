@@ -66,8 +66,11 @@ TRANSCRIPT_MARKERS = (
 # These broad student terms share a meaning across the interface languages.
 # More specific requests (for example, analog IC design) retain their qualifiers.
 IC_DESIGN_GOAL = re.compile(
-    r"(?:(?:我想|希望|想要|想)?(?:攻读|学习|研究|从事)?\s*(?:ic|芯片|集成电路)\s*设计"
-    r"|(?:ic|integrated[- ]circuit|chip) design|diseño de (?:chips|circuitos integrados))",
+    r"(?:(?:我想|希望|想要|想)?\s*(?:攻读|学习|研究|从事|选修?|修|找)?\s*(?:ic|芯片|集成电路)\s*设计"
+    r"(?:\s*(?:相关|方向)(?:的)?(?:课程|课)?|\s*(?:课程|课))?"
+    r"|(?:(?:i (?:want|would like) (?:to take )?)?(?:courses? (?:related to|in|on) )?)"
+    r"(?:ic|integrated[- ]circuit|chip) design(?: courses?)?"
+    r"|diseño de (?:chips|circuitos integrados))",
     re.IGNORECASE,
 )
 IC_DESIGN_EVIDENCE = re.compile(

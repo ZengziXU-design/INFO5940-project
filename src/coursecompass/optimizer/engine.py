@@ -17,12 +17,23 @@ from coursecompass.domain import (
     Schedule,
     ScheduleDiagnostics,
     Snapshot,
+    SummaryCourse,
+    TimetableSummary,
 )
-from coursecompass.scoring.ranking import assess, normalized_weights, profile_level_penalty, topic_fit
+from coursecompass.scoring.ranking import (
+    assess,
+    campus_penalty,
+    matched_topics,
+    normalized_weights,
+    profile_level_penalty,
+    topic_fit,
+    topic_strengths,
+)
 
 MAX_PACKAGES = 90
 SEARCH_SECONDS = 3.0
 NEED_CREDITS = "Enter a minimum or maximum credit target before generating a timetable."
+NO_DIRECTION_MATCH = "No verified sections match your course direction. Review matching courses and their enrollment requirements."
 
 
 def overlaps(a: Meeting, b: Meeting) -> bool:
@@ -94,10 +105,11 @@ def _problem(profile: Profile, course: Course, package: Package) -> tuple[str, s
     other_campus = _incompatible_campus(profile, course, package)
     if other_campus:
         return "blocked", f"Section {package.id} requires students at {other_campus}."
-    if course.eligibility != "eligible" and course.id not in profile.eligible:
-        return "clarification", f"Confirm prerequisite or repeat eligibility for {course.id}."
-    if package.enrollment_restrictions and package.id not in profile.eligible_packages:
-        return "clarification", f"Confirm the published enrollment restrictions for section {package.id}."
+    if not course.enrollment_advisory:
+        if course.eligibility != "eligible" and course.id not in profile.eligible:
+            return "clarification", f"Confirm prerequisite or repeat eligibility for {course.id}."
+        if package.enrollment_restrictions and package.id not in profile.eligible_packages:
+            return "clarification", f"Confirm the published enrollment restrictions for section {package.id}."
     if not package.complete:
         return "incomplete", f"{course.id} has an unverified required section pairing."
     known_async = package.timing == "async" and not package.meetings
@@ -162,7 +174,8 @@ def validate(profile: Profile, snapshot: Snapshot, picks: list[Pick]) -> list[st
         errors.append(NEED_CREDITS)
     elif not picks:
         errors.append("Select at least one course for the timetable.")
-    elif not profile.accepts_credits(total):
+    elif (profile.min_credits is not None and total < profile.min_credits
+          or not profile.direction_topics and not profile.accepts_credits(total)):
         errors.append(
             f"{total} credits fall outside the confirmed {profile.credit_range_label()} range."
         )
@@ -187,35 +200,44 @@ class Recommendation(NamedTuple):
     diagnostics: ScheduleDiagnostics | None = None
 
 
-def _diagnostics(profile: Profile, courses: list[Course]) -> ScheduleDiagnostics:
+def _diagnostics(profile: Profile, courses: list[Course], *, direction_only: bool = False) -> ScheduleDiagnostics:
     # Assess each section independently with its potential confirmations enabled.
     # Other limits, including a known campus mismatch, still apply. No student
     # attestation or change to their timetable is made during this check.
     candidates = []
     missing = 0
-    targets = [*profile.interests, *profile.goals]
+    targets = profile.direction_topics
     for course in courses:
         if course.id in profile.excluded or course.eligibility == "ineligible":
             continue
-        needs_course = course.eligibility == "unknown" and course.id not in profile.eligible
+        needs_course = (not course.enrollment_advisory and course.eligibility == "unknown"
+                        and course.id not in profile.eligible)
         unchecked_sections = {
-            p.id for p in course.packages if p.enrollment_restrictions and p.id not in profile.eligible_packages
+            p.id for p in course.packages
+            if not course.enrollment_advisory and p.enrollment_restrictions and p.id not in profile.eligible_packages
         }
         hypothetical = profile.model_copy(update={
             "eligible": [*profile.eligible, course.id],
             "eligible_packages": [*profile.eligible_packages, *unchecked_sections],
         })
-        problems = [_problem(hypothetical, course, package) for package in course.packages]
+        packages = [
+            package for package in course.packages
+            if not direction_only or topic_fit(course, targets, package)
+        ]
+        if direction_only and not packages:
+            continue
+        problems = [_problem(hypothetical, course, package) for package in packages]
         if all(problem is not None and problem[0] == "incomplete" for problem in problems):
             missing += 1
         usable_sections = {
-            package.id for package, problem in zip(course.packages, problems)
-            if not problem and (profile.max_credits is None or _credit(hypothetical, course, package) <= profile.max_credits)
+            package.id for package, problem in zip(packages, problems)
+            if not problem and (direction_only or profile.max_credits is None
+                                or _credit(hypothetical, course, package) <= profile.max_credits)
         }
         can_confirm_course = needs_course and bool(usable_sections - unchecked_sections)
         can_confirm_sections = sorted(usable_sections & unchecked_sections)
         if can_confirm_course or can_confirm_sections:
-            fit = topic_fit(course, targets) or 0
+            fit = max((topic_fit(course, targets, package) or 0 for package in packages), default=0)
             candidates.append((-fit, profile_level_penalty(profile, course.id), course.id,
                                can_confirm_course, can_confirm_sections))
     ordered = sorted(candidates)
@@ -237,7 +259,12 @@ def recommend_detailed(
         normalized_weights(profile.weights)
     except ValueError as error:
         return Recommendation(None, "clarification", str(error))
+    targets = profile.direction_topics
     options = []
+    fits = {}
+    matches = {}
+    supplementary = {}
+    direction_blockers = {}
     unresolved = False
     by_id = {c.id: c for c in snapshot.courses}
     for pin in profile.pins:
@@ -250,18 +277,29 @@ def recommend_detailed(
     if snapshot.courses and not courses:
         status = "infeasible" if snapshot.complete else "incomplete"
         return Recommendation(None, status, "No courses in this catalog match the required course-number range.")
-    by_priority = sorted(courses, key=lambda c: (c.id not in profile.pins, profile_level_penalty(profile, c.id), c.id))
-    for course in by_priority:
+    for course in courses:
+        pinned = course.id in profile.pins
         issues = []
         valid = []
         for package in sorted(course.packages, key=lambda p: p.id):
+            key = (course.id, package.id)
+            core = topic_strengths(course, targets, package)
+            extra = matched_topics(course, profile.optional_topics, package)
+            if not pinned and (targets and not (core or extra)
+                               or course.has_generic_topic_title and not package.topics):
+                continue
             problem = _problem(profile, course, package)
             if problem:
                 issues.append(problem)
             else:
                 valid.append((course, package))
+                fits[key] = sum(max(0, score - 1) for score in core.values())
+                matches[key] = core
+                supplementary[key] = extra
         if not course.packages:
             issues.append(("incomplete", f"No complete section data is available for {course.id}."))
+        if targets and not valid and issues and any(topic_fit(course, targets, p) for p in course.packages):
+            direction_blockers[course.id] = issues[0][1]
         if not valid and course.id in profile.pins:
             reason = next((i for i in issues if i[0] in {"clarification", "incomplete"}), issues[0])
             diagnostics = _diagnostics(profile, [course]) if reason[0] == "clarification" else None
@@ -276,6 +314,15 @@ def recommend_detailed(
             unresolved = unresolved or any(issue[0] in {"clarification", "incomplete"} for issue in issues)
         options.extend(valid)
     truncated = len(options) > MAX_PACKAGES
+    options.sort(key=lambda option: (
+        option[0].id not in profile.pins,
+        not matches[option[0].id, option[1].id],
+        -fits[option[0].id, option[1].id],
+        campus_penalty(profile.preferred_campus, option[1]),
+        profile_level_penalty(profile, option[0].id),
+        option[0].id,
+        option[1].id,
+    ))
     if truncated:
         # Give distinct courses a chance before spending the budget on their
         # second or third lecture/lab combinations. Pinned courses come first.
@@ -313,16 +360,36 @@ def recommend_detailed(
     scale = 10**places
     total = sum(int(v * scale) * bit for v, bit in zip(credits, variables))
     model.add(sum(variables) >= 1)
+    for topic in dict.fromkeys(profile.optional_topics):
+        elective = [bit for (course, package), bit in zip(options, variables)
+                    if course.id not in profile.pins and not matches[course.id, package.id]
+                    and topic in supplementary[course.id, package.id]]
+        model.add_at_most_one(elective)
     if profile.min_credits is not None:
-        # A named assumption lets the diagnostic solve remove just the minimum
-        # without changing the catalog, eligibility, time blocks, pins or maximum.
+        # The diagnostic solve can relax only the required minimum.
         require_minimum = model.new_bool_var("require_minimum")
         model.add(total >= int(profile.min_credits * scale)).only_enforce_if(require_minimum)
         model.add_assumption(require_minimum)
-    if profile.max_credits is not None:
+    if targets:
+        # Among direction-matching timetables, prefer the requested upper target.
+        upper_bound = sum(int(v * scale) for v in credits)
+        low = int(profile.min_credits * scale) if profile.min_credits is not None else 0
+        high = int(profile.max_credits * scale) if profile.max_credits is not None else upper_bound
+        credit_gap = model.new_int_var(0, max(low, upper_bound), "credit_target_gap")
+        model.add_max_equality(credit_gap, [low - total, total - high, 0])
+    if not targets and profile.max_credits is not None:
         model.add(total <= int(profile.max_credits * scale))
 
     penalties = {course.id: profile_level_penalty(profile, course.id) for course, _ in options}
+    covered = []
+    for i, topic in enumerate(targets):
+        covering = [bit for (c, p), bit in zip(options, variables) if topic in matches[c.id, p.id]]
+        if covering:
+            hit = model.new_bool_var(f"topic_{i}")
+            model.add_max_equality(hit, covering)
+            covered.append(hit)
+    quality = [fits[c.id, p.id] for c, p in options]
+    priority = (sum(quality) + 1) * sum(covered) + sum(fit * bit for fit, bit in zip(quality, variables))
 
     class BestVerified(cp_model.CpSolverSolutionCallback):
         def __init__(self):
@@ -338,7 +405,14 @@ def recommend_detailed(
 
         def consider(self, selected):
             result = assess(profile, selected)
+            amount = sum((_credit(profile, course, package) for course, package in selected), Decimal(0))
             key = (
+                _credit_distance(profile, amount) if targets else 0,
+                -len({topic for c, p in selected for topic in matches[c.id, p.id]}),
+                -sum(fits[c.id, p.id] for c, p in selected),
+                sum(campus_penalty(profile.preferred_campus, p) for _, p in selected),
+                sum(not fits[c.id, p.id] and not supplementary[c.id, p.id] for c, p in selected),
+                -len({topic for c, p in selected for topic in supplementary[c.id, p.id]}),
                 sum(penalties[c.id] for c, _ in selected),
                 -(result.score if result.score is not None else -1),
                 -result.coverage,
@@ -358,22 +432,35 @@ def recommend_detailed(
     budget = max(0.0, SEARCH_SECONDS if seconds is None else seconds)
     deadline = monotonic() + budget
     callback = BestVerified()
-    if any(penalties.values()):
+    if targets or any(penalties.values()):
         # Seed the bounded enumeration with a feasible week containing the fewest
         # level mismatches. Otherwise early search can visit junior courses only.
-        distance = sum(penalties[c.id] * bit for (c, _), bit in zip(options, variables))
+        distance = credit_gap if targets else sum(penalties[c.id] * bit for (c, _), bit in zip(options, variables))
         model.minimize(distance)
         solver.parameters.max_time_in_seconds = min(.5, budget / 3)
         if solver.solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             selected = [o for o, bit in zip(options, variables) if solver.value(bit)]
             callback.consider(selected)
-            model.add(distance <= sum(penalties[c.id] for c, _ in selected))
+            model.add(distance <= solver.value(distance))
+        model.clear_objective()
+    if covered:
+        model.maximize(priority)
+        solver.parameters.max_time_in_seconds = min(budget / 3, max(0.0, deadline - monotonic()))
+        if solver.solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            selected = [o for o, bit in zip(options, variables) if solver.value(bit)]
+            callback.consider(selected)
+            model.add(priority >= solver.value(priority))
         model.clear_objective()
     solver.parameters.enumerate_all_solutions = True
     solver.parameters.max_time_in_seconds = max(0.0, deadline - monotonic())
     status = solver.solve(model, callback)
     limited = truncated or status not in (cp_model.OPTIMAL, cp_model.INFEASIBLE)
     if callback.best is not None:
+        diagnostics = None
+        if targets and _credit_distance(profile, callback.best.credits):
+            candidates = _diagnostics(profile, courses, direction_only=True)
+            if candidates.eligible_course_ids or candidates.eligible_package_ids:
+                diagnostics = candidates
         msg = (
             "Verified timetable."
             if callback.scored
@@ -384,10 +471,11 @@ def recommend_detailed(
                 callback.best,
                 "search_limit",
                 msg + " Search stopped at its limit; other choices may score higher.",
+                diagnostics,
             )
         if not snapshot.complete or unresolved:
             msg += " Ranking covers verified offerings in the available catalog."
-        return Recommendation(callback.best, "feasible", msg)
+        return Recommendation(callback.best, "feasible", msg, diagnostics)
     if limited:
         return Recommendation(None, "search_limit", "Search reached its time or package limit without a verified timetable.")
     maximum = None
@@ -407,13 +495,21 @@ def recommend_detailed(
             # No nonempty schedule fits the other constraints, even at a zero minimum.
             maximum = Decimal(0)
 
-    diagnostics = _diagnostics(profile, courses)
+    diagnostics = _diagnostics(profile, courses, direction_only=bool(targets))
+    if targets:
+        diagnostics.direction_course_ids = list(dict.fromkeys(
+            course.id for course, package in options
+            if fits[course.id, package.id] or supplementary[course.id, package.id]
+        ))[:MAX_PACKAGES]
+        diagnostics.direction_blockers = dict(list(direction_blockers.items())[:3])
     if maximum is not None and maximum < profile.min_credits:
         diagnostics.max_verified_credits = maximum
     return Recommendation(
         None,
         "incomplete" if unresolved or not snapshot.complete else "infeasible",
-        ("No timetable meets the confirmed requirements within the required course-number range."
+        ("No timetable meets the minimum credits within your course direction." if targets and options
+         else NO_DIRECTION_MATCH if targets
+         else "No timetable meets the confirmed requirements within the required course-number range."
          if profile.course_level_mode == "only" and profile.has_course_level_range
          else "No timetable meets the confirmed requirements using the currently verified sections."),
         diagnostics,
@@ -430,6 +526,12 @@ def recommend(
 def _active_packages(snapshot: Snapshot, schedule: Schedule):
     selected = {(p.course_id, p.package_id) for p in schedule.picks}
     return [(c, p) for c in snapshot.courses for p in c.packages if (c.id, p.id) in selected]
+
+
+def _credit_distance(profile: Profile, amount: Decimal) -> Decimal:
+    low = profile.min_credits if profile.min_credits is not None else amount
+    high = profile.max_credits if profile.max_credits is not None else amount
+    return max(low - amount, amount - high, Decimal(0))
 
 
 def _edit_options(profile, course, package, schedule, current_packages):
@@ -449,14 +551,23 @@ def _edit_options(profile, course, package, schedule, current_packages):
         return "blocked", [], conflicts, f"{course.id} overlaps pinned course {conflicts[0]}."
 
     added_credits = schedule.credits + _credit(profile, course, package)
+    current_gap = _credit_distance(profile, schedule.credits) if profile.direction_topics else None
+
+    def permits_edit_total(amount):
+        if profile.min_credits is not None and amount < profile.min_credits:
+            return False
+        if current_gap is not None:
+            return _credit_distance(profile, amount) <= current_gap
+        return profile.accepts_credits(amount)
+
     possible = sorted(
         pick.course_id
         for pick in schedule.picks
         if pick.course_id not in profile.pins
         and (not conflicts or pick.course_id in conflicts)
-        and profile.accepts_credits(added_credits - pick.credits)
+        and permits_edit_total(added_credits - pick.credits)
     )
-    if not conflicts and profile.accepts_credits(added_credits):
+    if not conflicts and permits_edit_total(added_credits):
         return "add", possible, conflicts, "Fits the confirmed times and credit range."
     if len(possible) == 1:
         return "swap", possible, conflicts, f"Preview replacing {possible[0]}."
@@ -532,9 +643,10 @@ def preview_edit(
 ACTION_ORDER = {"add": 0, "swap": 0, "choose": 1, "blocked": 2}
 
 
-def _card_key(card, penalty=0):
+def _card_key(card, penalty=0, fit=0):
     return (
         ACTION_ORDER[card["action"]],
+        -fit,
         penalty,
         -(card["score"] if card["score"] is not None else -1),
         -card["coverage"],
@@ -548,12 +660,14 @@ def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> li
     current = _active_packages(snapshot, schedule)
     active_ids = {p.course_id for p in schedule.picks}
     cards = []
+    fits = {}
     for course in snapshot.courses:
         if (course.id in active_ids or course.id in profile.excluded or course.eligibility == "ineligible"
                 or not profile.permits_course_level(course.id)):
             continue
         choices = []
         for package in course.packages:
+            fits[course.id, package.id] = topic_fit(course, profile.direction_topics, package) or 0
             action, options, conflicts, reason = _edit_options(profile, course, package, schedule, current)
             rank = assess(profile, [(course, package)])
             choices.append(
@@ -570,7 +684,7 @@ def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> li
                 }
             )
         if choices:
-            cards.append(min(choices, key=_card_key))
+            cards.append(min(choices, key=lambda card: _card_key(card, fit=fits[course.id, card["package_id"]])))
         else:
             cards.append(
                 {
@@ -585,4 +699,70 @@ def alternatives(profile: Profile, snapshot: Snapshot, schedule: Schedule) -> li
                     "dimensions": {},
                 }
             )
-    return sorted(cards, key=lambda card: _card_key(card, profile_level_penalty(profile, card["course_id"])))
+    return sorted(cards, key=lambda card: _card_key(
+        card, profile_level_penalty(profile, card["course_id"]),
+        fits.get((card["course_id"], card["package_id"]), 0),
+    ))
+
+
+def summarize_timetable(
+    profile: Profile, snapshot: Snapshot, schedule: Schedule, cards: list[dict], manual_courses: set[str],
+) -> TimetableSummary:
+    targets = profile.direction_topics
+    optional = profile.optional_topics
+    selected = []
+    campus_unknown, campus_mismatch = [], []
+    selected_titles = set()
+    for course, package in _active_packages(snapshot, schedule):
+        strengths = topic_strengths(course, targets, package)
+        selected_titles.add(tuple(package.topics) or (course.title.casefold().strip(),))
+        selected.append(SummaryCourse(
+            course_id=course.id, package_id=package.id,
+            topics=[topic for topic, strength in strengths.items() if strength > 1],
+            supporting_topics=[topic for topic, strength in strengths.items() if strength == 1],
+            optional_topics=matched_topics(course, optional, package),
+            pinned=course.id in profile.pins, manual=course.id in manual_courses,
+        ))
+        penalty = campus_penalty(profile.preferred_campus, package)
+        if penalty == 1:
+            campus_unknown.append(course.id)
+        elif penalty == 2:
+            campus_mismatch.append(course.id)
+
+    highlights = []
+    by_id = {course.id: course for course in snapshot.courses}
+    selected_ids = {course.course_id for course in selected}
+    for card in cards:
+        course = by_id.get(card["course_id"])
+        if not course or course.id in selected_ids:
+            continue
+        package = next((package for package in course.packages if package.id == card["package_id"]), None)
+        if not package:
+            continue
+        signature = tuple(package.topics) or (course.title.casefold().strip(),)
+        if signature in selected_titles:
+            continue
+        strengths = topic_strengths(course, targets, package)
+        core = list(strengths)
+        extra = matched_topics(course, optional, package)
+        if not (core or extra or not (targets or optional) and card["action"] != "blocked"):
+            continue
+        highlights.append((sum(strengths.values()), len(extra), signature, SummaryCourse(
+            course_id=course.id, package_id=package.id, optional_topics=extra,
+            topics=[topic for topic, strength in strengths.items() if strength > 1],
+            supporting_topics=[topic for topic, strength in strengths.items() if strength == 1],
+            reason=card["reason"],
+        )))
+    highlights.sort(key=lambda item: (-item[0], -item[1]))
+    unique = {}
+    for _, _, signature, item in highlights:
+        unique.setdefault(signature, item)
+    return TimetableSummary(
+        selected=selected,
+        highlights=list(islice(unique.values(), 3)),
+        uncovered_topics=[topic for topic in targets
+                          if not any(topic in item.topics or topic in item.supporting_topics for item in selected)],
+        uncovered_optional_topics=[topic for topic in optional if not any(topic in item.optional_topics for item in selected)],
+        campus_unknown=campus_unknown,
+        campus_mismatch=campus_mismatch,
+    )

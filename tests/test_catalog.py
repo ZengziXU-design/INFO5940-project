@@ -6,7 +6,9 @@ import httpx
 import pytest
 
 from coursecompass.data import catalog, store
-from coursecompass.domain import Profile
+from coursecompass.domain import Profile, Snapshot
+from coursecompass.optimizer.engine import recommend_detailed, validate
+from coursecompass.ui.board import course_details
 
 
 def section(number, kind, *, day="MW", start="09:00AM", end="09:50AM", mode="In Person"):
@@ -165,7 +167,7 @@ def test_network_budget_bounds_slow_stream(monkeypatch):
     assert time.monotonic() - started < 1
 
 
-def test_cornell_tech_note_shared_by_all_packages_requires_course_confirmation():
+def test_cornell_tech_note_shared_by_all_packages_keeps_course_evidence():
     raw = record()
     raw["enrollGroups"][0]["classSections"][0]["notes"] = [
         {"descrlong": "Enrollment limited to: Cornell Tech students."},
@@ -178,6 +180,29 @@ def test_cornell_tech_note_shared_by_all_packages_requires_course_confirmation()
         ("Enrollment limited to: Cornell Tech students.", course.source)
     ]
     assert all(not p.enrollment_restrictions for p in course.packages)
+
+
+def test_cornell_enrollment_conditions_are_advisory_for_planning():
+    raw = record()
+    raw["catalogPrereq"] = "INFO 1200."
+    group = raw["enrollGroups"][0]
+    group["classSections"][1]["addConsent"] = "I"
+    group["classSections"].append(section(202, "DIS", day="R"))
+    course = catalog._course(raw, "SP27", "2026-12-02")
+    restricted = next(package for package in course.packages if package.enrollment_restrictions)
+    single_section = course.model_copy(update={"packages": [restricted]})
+    snapshot = Snapshot(id="advisory", term="SP27", courses=[single_section], source="Test roster")
+    profile = Profile(term="SP27", min_credits=restricted.credit_min, max_credits=restricted.credit_max,
+                      credit_choices={course.id: restricted.credit_max})
+
+    result = recommend_detailed(profile, snapshot)
+    assert result.schedule.picks[0].package_id == restricted.id
+    assert not validate(profile, snapshot, result.schedule.picks)
+    assert profile.eligible == profile.eligible_packages == []
+    details = course_details(course.model_dump(mode="json"), "", restricted.id)
+    assert "Instructor consent required." in details
+    assert "INFO 1200." in details
+    assert "Check the published enrollment conditions before registering." in details
 
 
 def test_enrollment_notes_and_consent_are_specific_to_selected_component():
