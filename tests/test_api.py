@@ -2,7 +2,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 from fastapi.testclient import TestClient
 
+from coursecompass.api import main
 from coursecompass.api.main import app
+from coursecompass.domain import Course, Meeting, Package, Snapshot
 
 client = TestClient(app)
 base = "/api/v1"
@@ -23,6 +25,47 @@ def start_plan():
     result = response.json()
     assert {p["course_id"] for p in result["schedule"]["picks"]} == {"DEMO 101", "DEMO 210", "DEMO 240"}
     return result
+
+
+def test_shortfall_draft_and_completion_require_confirmation(monkeypatch):
+    def course(code, title, day):
+        return Course(id=code, title=title, packages=[
+            Package(id=code + "-A", meetings=[Meeting(days=[day], start=600, end=660)],
+                    credit_min=3, credit_max=3),
+        ])
+
+    direction = [
+        course("ECE 4740", "Digital VLSI Design", 0),
+        course("ECE 4745", "Digital ASIC Design", 1),
+        course("ECE 6550", "Analog IC Design", 2),
+    ]
+    filler = course("ECE 3100", "Probability", 3)
+    overlapping = course("ECE 2200", "Electronics", 2)
+    roster = Snapshot(id="shortfall", term="SP27", courses=[*direction, filler, overlapping], source="Test")
+    monkeypatch.setattr(main, "load_roster", lambda *_: roster)
+    initial = client.post(base + "/sessions", json={"term": "SP27", "subjects": ["ECE"], "source_mode": "live"}).json()
+    profile = {**initial["draft"], "min_credits": "12", "max_credits": "12", "interests": ["IC design"]}
+    confirmed = post("/preferences/confirm", initial, profile=profile).json()
+    offered = post("/schedules/recommend", confirmed).json()
+    assert offered["schedule"] is None
+    diagnostics = offered["diagnostics"]
+    assert diagnostics["draft_schedule"]["credits"] == "9"
+    assert diagnostics["completion"]["credits"] == "12"
+    assert diagnostics["completion_topics"] == {"ECE 3100": []}
+    assert all(pick in diagnostics["completion"]["picks"] for pick in diagnostics["draft_schedule"]["picks"])
+    assert post("/schedules/shortfall/confirm", confirmed).status_code == 409
+    accepted = post("/schedules/shortfall/confirm", offered).json()
+    assert accepted["schedule"] == diagnostics["completion"]
+    assert accepted["diagnostics"] is None
+    assert post("/schedules/shortfall/confirm", offered).status_code == 409
+
+    roster.courses.remove(filler)
+    confirmed = post("/preferences/confirm", accepted, profile=profile).json()
+    assert confirmed["schedule"] is None
+    offered = post("/schedules/recommend", confirmed).json()
+    assert offered["diagnostics"]["draft_schedule"]["credits"] == "9"
+    assert offered["diagnostics"]["completion"] is None
+    assert post("/schedules/shortfall/confirm", offered).status_code == 409
 
 
 def test_cancel_confirm_duplicate_and_isolation():

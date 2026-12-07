@@ -182,15 +182,6 @@ class Profile(Record):
         return self
 
 
-class ScheduleDiagnostics(Record):
-    max_verified_credits: Credit | None = None
-    eligible_course_ids: list[str] = Field(default_factory=list)
-    eligible_package_ids: dict[str, list[str]] = Field(default_factory=dict)
-    missing_section_count: int = Field(ge=0, default=0)
-    direction_course_ids: list[str] = Field(default_factory=list)
-    direction_blockers: dict[str, str] = Field(default_factory=dict)
-
-
 class Pick(Record):
     course_id: str
     package_id: str
@@ -200,6 +191,19 @@ class Pick(Record):
 class Schedule(Record):
     picks: list[Pick]
     credits: Credit
+
+
+class ScheduleDiagnostics(Record):
+    max_verified_credits: Credit | None = None
+    draft_schedule: Schedule | None = None
+    completion: Schedule | None = None
+    completion_limited: bool = False
+    completion_topics: dict[str, list[str]] = Field(default_factory=dict)
+    eligible_course_ids: list[str] = Field(default_factory=list)
+    eligible_package_ids: dict[str, list[str]] = Field(default_factory=dict)
+    missing_section_count: int = Field(ge=0, default=0)
+    direction_course_ids: list[str] = Field(default_factory=list)
+    direction_blockers: dict[str, str] = Field(default_factory=dict)
 
 
 class SummaryCourse(Record):

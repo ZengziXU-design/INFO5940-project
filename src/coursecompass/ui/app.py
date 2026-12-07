@@ -22,6 +22,7 @@ from coursecompass.ui.board import (
     package_for,
     package_summary,
     show_board,
+    show_read_only_timetable,
     time_label,
 )
 from coursecompass.ui.board_i18n import localize_reason, weekdays
@@ -950,6 +951,53 @@ def show_generation_diagnosis(view):
                      count=diagnosis["missing_section_count"]))
 
 
+def shortfall_workspace(view):
+    diagnosis = view["diagnostics"]
+    draft = diagnosis["draft_schedule"]
+    st.subheader(t("Draft timetable"))
+    show_generation_diagnosis(view)
+    show_read_only_timetable(view, draft, key="shortfall_draft", locale=locale())
+    st.subheader(t("Options to reach your minimum credits"))
+    proposal = diagnosis.get("completion")
+    if not proposal:
+        st.info(t(
+            "The search ended before finding a completion in the selected subjects."
+            if diagnosis.get("completion_limited")
+            else "No verified addition reaches your minimum while keeping this draft in the selected subjects."
+        ))
+        st.caption(t("Go back to planning to add subjects or review your time constraints."))
+        profile = view["profile"]
+        directory = subject_directory(profile["term"]) if profile.get("major") else None
+        suggestion = suggest_subject(profile["major"], directory["subjects"]) if directory else None
+        if suggestion and suggestion not in view["subjects"]:
+            st.caption(t("A related subject you can add: {subject}.", subject=suggestion))
+        return
+    kept = {pick["course_id"] for pick in draft["picks"]}
+    courses = {course["id"]: course for course in view["snapshot"]["courses"]}
+    st.caption(t("This proposal keeps your draft and brings it to {credits}.",
+                 credits=credit_label(proposal["credits"], locale())))
+    for pick in proposal["picks"]:
+        course_id = pick["course_id"]
+        if course_id in kept:
+            continue
+        course = courses[course_id]
+        package = package_for(course, pick["package_id"])
+        title = " / ".join(package.get("topics") or []) or course["title"]
+        topics = diagnosis["completion_topics"].get(course_id, [])
+        reason = (t("Matches your topics: {topics}", topics=", ".join(topics)) if topics
+                  else t("This course helps reach your minimum, but has no confirmed match to your stated direction."))
+        st.html(f"<p><strong>{escape(course_id)} · {escape(title)}</strong></p><p>{escape(reason)}</p>"
+                + package_summary(package, locale()))
+    with st.expander(t("Preview completed timetable")):
+        show_read_only_timetable(view, proposal, key="shortfall_completion", locale=locale())
+    if st.button(t("Confirm completed timetable"), type="primary", key="confirm_shortfall") and mutate(
+        "/schedules/shortfall/confirm"
+    ):
+        st.session_state.detail = {}
+        st.session_state.planner_pane = "timetable"
+        st.rerun()
+
+
 def eligibility_controls(course, package_ids, course_only, draft, prefix):
     cid = course["id"]
     course_key, package_key = prefix + "eligible", prefix + "eligible_packages"
@@ -1119,7 +1167,8 @@ def profile_editor(view):
                 succeeded = result.get("schedule") and (
                     result["status"] == "feasible" or result["message"].startswith("Verified timetable")
                 )
-                st.session_state.planner_pane = "timetable" if succeeded else "conversation"
+                is_draft = (result.get("diagnostics") or {}).get("draft_schedule")
+                st.session_state.planner_pane = "timetable" if succeeded else "draft" if is_draft else "conversation"
                 st.rerun()
 
 
@@ -1311,6 +1360,12 @@ def main():
         if message == "Saved soft preferences on this laptop.":
             message = t("Your preferences were saved on this computer.")
         st.info(display_copy(localize_reason(message, locale())))
+    has_draft = (view.get("diagnostics") or {}).get("draft_schedule")
+    if has_draft and st.session_state.get("planner_pane") == "draft":
+        st.button(t("Back to planning"), key="back_from_draft",
+                  on_click=st.session_state.update, kwargs={"planner_pane": "conversation"})
+        shortfall_workspace(view)
+        return
     if view.get("schedule"):
         on_board = st.session_state.get("planner_pane", "timetable") == "timetable"
         if on_board:
@@ -1340,6 +1395,9 @@ def main():
             return
         st.button(t("View timetable"), key="show_current_timetable", icon=":material/calendar_month:",
                   on_click=st.session_state.update, kwargs={"planner_pane": "timetable"})
+    if has_draft:
+        st.button(t("View draft timetable"), key="view_draft_timetable",
+                  on_click=st.session_state.update, kwargs={"planner_pane": "draft"})
     if view.get("previous"):
         ids = [p["course_id"] for p in view["previous"]["picks"]]
         st.warning(t("Your previous timetable needs to be checked again: ") + ", ".join(ids))

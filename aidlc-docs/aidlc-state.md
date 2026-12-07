@@ -100,6 +100,8 @@ The full PBT extension rule was read for Partial mode. PBT-02, PBT-03, PBT-07, P
 
 ## Current Status and Resume
 
+The shortfall follow-up shows verified draft sections and an explicit completion proposal. The build and test record includes both the synthetic credit-gap scenario and a live Cornell GPT-4o History browser check.
+
 The timetable summary follow-up is implemented and verified. The [build and test record](construction/build-and-test/build-and-test-summary.md) includes live Cornell GPT-4o cases in four subject areas, the shortfall case, and browser verification. The [construction plan](construction/plans/timetable-summary-plan.md) records the completed follow-up steps. The team-wide review status above applies to the broader U01 baseline.
 
 The direction-first recommendation update is implemented in the source checkout. Published enrollment conditions from Cornell are advisory during planning and remain visible in course details. The [change plan](construction/plans/direction-first-recommendations-plan.md) records the test and live ECE checks. The existing Windows release predates these updates.

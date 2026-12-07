@@ -44,7 +44,7 @@ Ask “What is the semester credit requirement for my program?” or use the cre
 
 After generating a timetable, use **Back to planning** to revise your inputs or ask a follow-up. Return to the current timetable to continue adjusting it, or confirm the edited requirements to generate a new recommendation.
 
-The minimum credit load applies even when you specify a course direction. If verified matching sections do not reach it, CourseCompass reports the gap when it can establish one. Review related courses, adjust the timetable constraints, or broaden your direction before generating again.
+The minimum credit load applies even when you specify a course direction. If verified matching sections fall short, CourseCompass shows a draft timetable and the credit gap it can establish. A completion proposal keeps the draft sections and identifies which added courses match your topics. Preview the completed timetable and confirm it to make it active. If no verified completion keeps the draft, return to planning to review your time constraints or add subjects.
 
 ### Cornell data and hosted inference
 

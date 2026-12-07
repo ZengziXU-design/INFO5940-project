@@ -775,3 +775,12 @@ The student requested control over course numbers in chat and the preferences pa
 **User Input**: "你可以开始按照上面的要求进行修改，你的每一版本修改可以直接push到GitHub的repo上去保留痕迹，这一块不必每次都和我说。最终需要收敛到你能合理的解释比如说选课建议都差不多是对的，此外你也不能只测试比如ECE，可能其他比如历史，管理，金融都可以测试一下。"
 **AI Response**: "Recorded explicit implementation and GitHub push authorization. Implemented hard minimum credits, evidence-based explanations, improved topic matching and enrollment advisories. The U01 change plan includes multiple subject areas in live Cornell GPT-4o verification."
 **Context**: "Continuation of the existing U01 workflow. The implementation instruction approved the scoped amendment and code work. Security and resiliency extensions remain disabled. Partial PBT continues to use Hypothesis with a fixed verification seed."
+
+---
+
+## Shortfall draft and completion
+
+**Timestamp**: 2026-12-07T21:21:38Z
+**User Input**: "可以，你可以开始进行修改，然后push到GitHub上还是。当然需要完成你的测试"
+**AI Response**: "Implemented the approved shortfall draft and explicit completion preview. Verified a synthetic 9-to-12-credit addition, stale request rejection, a draft without a viable addition, and a live Cornell GPT-4o History walkthrough in Windows Edge. All 348 tests passed."
+**Context**: "Existing U01 follow-up. The minimum remains binding for active schedules, and a draft or proposal does not create an active schedule. User authorized GitHub publication."

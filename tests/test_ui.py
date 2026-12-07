@@ -479,6 +479,8 @@ def test_failed_generation_explains_credit_ceiling_and_accepts_individual_eligib
     at.selectbox(key="language").set_value("zh").run()
     assert any("最高为 4 学分" in w.value and "8 学分 还差 4 学分" in w.value for w in at.warning)
     assert all("ECE 2100" not in w.value for w in at.warning)
+    assert any(w.value == "课表草案" for w in at.subheader)
+    at.button(key="back_from_draft").click().run()
     review_picker = next(w for w in at.selectbox if w.label == "要核对的课程")
     review_picker.select("ECE 4740").run()
     details = "".join(node.proto.body for node in at.get("html"))

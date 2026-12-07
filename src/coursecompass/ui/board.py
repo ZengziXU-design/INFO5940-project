@@ -383,13 +383,19 @@ def timetable_summary(view, courses, locale):
     )
 
 
-def timetable(view, courses, locale, selected=None):
+def timetable(view, courses, locale, selected=None, *, read_only=False):
     t = partial(label, locale)
     day_names = weekdays(locale)
     schedule = view.get("schedule") or {"picks": [], "credits": 0}
     meetings, untimed, legend = [], [], []
     titles = {}
     pins = (view.get("profile") or {}).get("pins", [])
+
+    def legend_item(ident, text, color=""):
+        if read_only:
+            return f"<span>{text}</span>"
+        return course_button(ident, text, css=color, pressed=ident == selected)
+
     for index, pick in enumerate(schedule["picks"]):
         ident = pick["course_id"]
         course = courses.get(ident, {})
@@ -399,10 +405,9 @@ def timetable(view, courses, locale, selected=None):
         pinned_label = f" ({t('Pinned')})" if ident in pins else ""
         pick_label = h(ident + pinned_label)
         if pkg.get("meetings"):
-            legend.append(course_button(ident, pick_label, css=COLORS[index % len(COLORS)], pressed=ident == selected))
+            legend.append(legend_item(ident, pick_label, COLORS[index % len(COLORS)]))
         if not pkg.get("meetings") and "async" in str(pkg.get("timing", "")).lower():
-            untimed.append(course_button(ident, f"{pick_label} ({h(credit_label(pick['credits'], locale))})",
-                                         pressed=ident == selected))
+            untimed.append(legend_item(ident, f"{pick_label} ({h(credit_label(pick['credits'], locale))})"))
         for meeting in pkg.get("meetings", []):
             for day in meeting["days"]:
                 meetings.append((day, meeting["start"], meeting["end"], ident, index, date_span(meeting)))
@@ -438,12 +443,16 @@ def timetable(view, courses, locale, selected=None):
             title = f"{ident}, {day_names[d]} {span_label}{dates}"
             if course_title:
                 title += f", {course_title}"
-            blocks.append(
-                f'<button class="slot {COLORS[index % len(COLORS)]}" style="top:{top:.3f}%;height:{span:.3f}%;{lane}" '
+            tag = "div" if read_only else "button"
+            action = "" if read_only else (
                 f'data-action="detail" data-id="{h(ident)}" aria-pressed="{str(ident == selected).lower()}" '
-                f'aria-label="{h(title)}" title="{h(title)}">'
+                f'aria-label="{h(title)}" '
+            )
+            blocks.append(
+                f'<{tag} class="slot {COLORS[index % len(COLORS)]}" style="top:{top:.3f}%;height:{span:.3f}%;{lane}" '
+                f'{action}title="{h(title)}">'
                 f'<span>{h(ident)}</span><span class="meeting-title">{h(course_title)}</span>'
-                f'<small>{time_label(start)}<span class="until">–{time_label(end)}</span></small></button>'
+                f'<small>{time_label(start)}<span class="until">–{time_label(end)}</span></small></{tag}>'
             )
         columns.append('<div class="day">' + "".join(blocks) + "</div>")
     return (
@@ -635,3 +644,17 @@ def show_board(view, selected, detail, locale="en"):
         on_action_change=lambda: None,
     )
     return result.action
+
+
+def show_read_only_timetable(view, schedule, *, key, locale="en"):
+    courses = {course["id"]: course for course in view["snapshot"]["courses"]}
+    grid = st.components.v2.component(
+        "course_read_only_timetable",
+        html='<div class="mount"></div>',
+        css=CSS,
+        js="""export default function({parentElement, data}) {
+            parentElement.querySelector(".mount").innerHTML = data.markup;
+        }""",
+    )
+    markup = timetable({"schedule": schedule, "profile": view["profile"]}, courses, locale, read_only=True)
+    grid(data={"markup": markup}, key=key)

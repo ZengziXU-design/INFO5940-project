@@ -12,3 +12,9 @@ Verified on December 7, 2026 using the Spring 2027 Cornell roster, Cornell GPT-4
 | Windows Edge | Live Cornell chat, timetable and positioned summary rendered. | An edit preview preserved the original summary. A confirmed edit refreshed its course choices and marked the manual addition. |
 
 All 347 tests passed with Hypothesis seed 20261207. Ruff and the Git whitespace check passed. Property coverage exercised the hard minimum and the summary JSON round trip. The results cover the recorded scenarios and published evidence in their rosters. CourseCompass leaves official enrollment checks with the student.
+
+## Shortfall draft follow-up
+
+The 9-credit regression produced a 12-credit proposal that kept all three draft sections and excluded an overlapping alternative. The draft stayed inactive before confirmation. Stale and repeated confirmations were rejected. Removing the only compatible addition preserved the draft and left the confirmation unavailable.
+
+Using the live Spring 2027 History roster and Cornell GPT-4o, the request for 8–10 credits in modern China and US-China relations produced a 4-credit draft with HIST 1920. Adding HIST 1740 reached 8 credits and preserved HIST 1920. Windows Edge rendered both preview grids, then displayed the active timetable and its summary after confirmation. The fixed-seed test suite passed all 348 tests. Ruff and the Git whitespace check passed.

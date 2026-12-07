@@ -14,7 +14,7 @@ Keep the summary available without another model request. Use the interface lang
 
 ### Confirmed planning requirements
 
-- Enforce the student's stated minimum credits as a hard requirement, including when a direction is set. Check it for automatic recommendations and confirmed edits. When the planner cannot produce a timetable that meets the minimum, show the shortfall or search limitation and relevant options without presenting an under-minimum timetable as a final recommendation or silently broadening the course mix.
+- Enforce the student's stated minimum credits for every active timetable, including confirmed edits. If verified direction-matching sections fall short, display them as a draft and explain the credit gap. Offer a separate completion proposal using the selected subjects when verified additions can preserve the draft sections and meet the credit range. Explain the additions and require confirmation before making the proposal active.
 - Keep published prerequisites, corequisites and permission conditions advisory for live Cornell planning. Preserve the published evidence for registration review. Time collisions and the student's explicit hard constraints still apply.
 
 ### Additional findings proposed for this follow-up

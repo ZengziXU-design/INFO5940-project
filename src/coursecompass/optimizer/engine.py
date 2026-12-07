@@ -249,7 +249,7 @@ def _diagnostics(profile: Profile, courses: list[Course], *, direction_only: boo
 
 
 def recommend_detailed(
-    profile: Profile, snapshot: Snapshot, *, seconds: float | None = None
+    profile: Profile, snapshot: Snapshot, *, seconds: float | None = None, draft: Schedule | None = None,
 ) -> Recommendation:
     if profile.min_credits is None and profile.max_credits is None:
         return Recommendation(None, "clarification", NEED_CREDITS)
@@ -260,6 +260,8 @@ def recommend_detailed(
     except ValueError as error:
         return Recommendation(None, "clarification", str(error))
     targets = profile.direction_topics
+    fixed_sections = {pick.course_id: pick.package_id for pick in draft.picks} if draft else {}
+    pinned_ids = set(profile.pins) | fixed_sections.keys()
     options = []
     fits = {}
     matches = {}
@@ -267,7 +269,7 @@ def recommend_detailed(
     direction_blockers = {}
     unresolved = False
     by_id = {c.id: c for c in snapshot.courses}
-    for pin in profile.pins:
+    for pin in sorted(pinned_ids):
         if pin not in by_id:
             status = "infeasible" if snapshot.complete else "incomplete"
             return Recommendation(None, status, f"Pinned course {pin} is absent from this term snapshot.")
@@ -278,14 +280,16 @@ def recommend_detailed(
         status = "infeasible" if snapshot.complete else "incomplete"
         return Recommendation(None, status, "No courses in this catalog match the required course-number range.")
     for course in courses:
-        pinned = course.id in profile.pins
+        pinned = course.id in pinned_ids
         issues = []
         valid = []
         for package in sorted(course.packages, key=lambda p: p.id):
+            if course.id in fixed_sections and package.id != fixed_sections[course.id]:
+                continue
             key = (course.id, package.id)
             core = topic_strengths(course, targets, package)
             extra = matched_topics(course, profile.optional_topics, package)
-            if not pinned and (targets and not (core or extra)
+            if not pinned and (not draft and targets and not (core or extra)
                                or course.has_generic_topic_title and not package.topics):
                 continue
             problem = _problem(profile, course, package)
@@ -300,7 +304,9 @@ def recommend_detailed(
             issues.append(("incomplete", f"No complete section data is available for {course.id}."))
         if targets and not valid and issues and any(topic_fit(course, targets, p) for p in course.packages):
             direction_blockers[course.id] = issues[0][1]
-        if not valid and course.id in profile.pins:
+        if not valid and pinned:
+            if not issues:
+                issues.append(("incomplete", f"No complete section data is available for {course.id}."))
             reason = next((i for i in issues if i[0] in {"clarification", "incomplete"}), issues[0])
             diagnostics = _diagnostics(profile, [course]) if reason[0] == "clarification" else None
             actionable = diagnostics and (diagnostics.eligible_course_ids or diagnostics.eligible_package_ids)
@@ -315,7 +321,7 @@ def recommend_detailed(
         options.extend(valid)
     truncated = len(options) > MAX_PACKAGES
     options.sort(key=lambda option: (
-        option[0].id not in profile.pins,
+        option[0].id not in pinned_ids,
         not matches[option[0].id, option[1].id],
         -fits[option[0].id, option[1].id],
         campus_penalty(profile.preferred_campus, option[1]),
@@ -339,11 +345,11 @@ def recommend_detailed(
         by_course.setdefault(course.id, []).append(variables[i])
         credits.append(_credit(profile, course, package))
     for course_id, group in by_course.items():
-        if course_id in profile.pins:
+        if course_id in pinned_ids:
             model.add_exactly_one(group)
         else:
             model.add_at_most_one(group)
-    if set(profile.pins) - by_course.keys():
+    if pinned_ids - by_course.keys():
         return Recommendation(None, "search_limit", "The package limit excluded at least one pinned offering.")
     for i, (_, a) in enumerate(options):
         for j in range(i):
@@ -377,7 +383,7 @@ def recommend_detailed(
         high = int(profile.max_credits * scale) if profile.max_credits is not None else upper_bound
         credit_gap = model.new_int_var(0, max(low, upper_bound), "credit_target_gap")
         model.add_max_equality(credit_gap, [low - total, total - high, 0])
-    if not targets and profile.max_credits is not None:
+    if (not targets or draft) and profile.max_credits is not None:
         model.add(total <= int(profile.max_credits * scale))
 
     penalties = {course.id: profile_level_penalty(profile, course.id) for course, _ in options}
@@ -407,6 +413,7 @@ def recommend_detailed(
             result = assess(profile, selected)
             amount = sum((_credit(profile, course, package) for course, package in selected), Decimal(0))
             key = (
+                amount if draft else 0,
                 _credit_distance(profile, amount) if targets else 0,
                 -len({topic for c, p in selected for topic in matches[c.id, p.id]}),
                 -sum(fits[c.id, p.id] for c, p in selected),
@@ -432,10 +439,12 @@ def recommend_detailed(
     budget = max(0.0, SEARCH_SECONDS if seconds is None else seconds)
     deadline = monotonic() + budget
     callback = BestVerified()
-    if targets or any(penalties.values()):
+    if draft or targets or any(penalties.values()):
         # Seed the bounded enumeration with a feasible week containing the fewest
         # level mismatches. Otherwise early search can visit junior courses only.
-        distance = credit_gap if targets else sum(penalties[c.id] * bit for (c, _), bit in zip(options, variables))
+        distance = total if draft else (
+            credit_gap if targets else sum(penalties[c.id] * bit for (c, _), bit in zip(options, variables))
+        )
         model.minimize(distance)
         solver.parameters.max_time_in_seconds = min(.5, budget / 3)
         if solver.solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -479,6 +488,7 @@ def recommend_detailed(
     if limited:
         return Recommendation(None, "search_limit", "Search reached its time or package limit without a verified timetable.")
     maximum = None
+    draft_schedule = None
     if profile.min_credits is not None:
         model.clear_assumptions()
         model.add(require_minimum == 0)
@@ -490,7 +500,8 @@ def recommend_detailed(
             picks = [_pick(profile, c, p) for (c, p), bit in zip(options, variables) if solver.value(bit)]
             relaxed = profile.model_copy(update={"min_credits": Decimal(0)})
             if not validate(relaxed, snapshot, picks):
-                maximum = sum((p.credits for p in picks), Decimal(0))
+                draft_schedule = _schedule(picks)
+                maximum = draft_schedule.credits
         elif relaxed_status == cp_model.INFEASIBLE and not profile.pins:
             # No nonempty schedule fits the other constraints, even at a zero minimum.
             maximum = Decimal(0)
@@ -504,6 +515,7 @@ def recommend_detailed(
         diagnostics.direction_blockers = dict(list(direction_blockers.items())[:3])
     if maximum is not None and maximum < profile.min_credits:
         diagnostics.max_verified_credits = maximum
+        diagnostics.draft_schedule = draft_schedule
     return Recommendation(
         None,
         "incomplete" if unresolved or not snapshot.complete else "infeasible",

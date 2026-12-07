@@ -517,6 +517,17 @@ def recommend(req: Mutation):
             raise HTTPException(409, "Confirm your current planning profile first.")
         profile, snapshot = s.profile, s.snapshot
     schedule, status, message, diagnostics = engine.recommend_detailed(profile, snapshot)
+    if diagnostics and diagnostics.draft_schedule and profile.direction_topics:
+        completion = engine.recommend_detailed(profile, snapshot, draft=diagnostics.draft_schedule)
+        diagnostics.completion = completion.schedule
+        diagnostics.completion_limited = completion.status == "search_limit"
+        if completion.schedule:
+            kept = {pick.course_id for pick in diagnostics.draft_schedule.picks}
+            summary = engine.summarize_timetable(profile, snapshot, completion.schedule, [], set())
+            diagnostics.completion_topics = {
+                item.course_id: item.topics + item.supporting_topics + item.optional_topics
+                for item in summary.selected if item.course_id not in kept
+            }
     with s.lock:
         s.guard(req.revision)
         s.status, s.message, s.pending, s.diagnostics = status, message, None, diagnostics
@@ -531,6 +542,30 @@ def recommend(req: Mutation):
                 s.revision += 1
                 s.pending = pending_change(s, "recommendation", schedule, [])
                 return s.view()
+        s.revision += 1
+        return s.view()
+
+
+@app.post(PREFIX + "/schedules/shortfall/confirm", response_model=View)
+def confirm_shortfall(req: Mutation):
+    s = session_for(req.session_id)
+    with s.lock:
+        s.guard(req.revision)
+        if not s.confirmed or s.question or s.draft != s.profile or not s.diagnostics:
+            raise HTTPException(409, "Generate a current completion proposal before confirming it.")
+        draft, proposal = s.diagnostics.draft_schedule, s.diagnostics.completion
+        if not draft or not proposal:
+            raise HTTPException(409, "Generate a current completion proposal before confirming it.")
+        if (
+            not s.profile.accepts_credits(proposal.credits)
+            or any(pick not in proposal.picks for pick in draft.picks)
+            or engine.validate(s.profile, s.snapshot, proposal.picks)
+        ):
+            raise HTTPException(422, "The completion no longer meets the confirmed requirements.")
+        s.alternatives = engine.alternatives(s.profile, s.snapshot, proposal)
+        s.schedule, s.pending, s.diagnostics = proposal, None, None
+        s.manual_courses = {pick.course_id for pick in proposal.picks if pick not in draft.picks}
+        s.status, s.message = "feasible", "Timetable updated."
         s.revision += 1
         return s.view()
 
