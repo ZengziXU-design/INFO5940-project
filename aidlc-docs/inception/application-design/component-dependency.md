@@ -9,13 +9,13 @@ An arrow in the matrix or diagrams denotes a caller's dependency on a callee. A 
 | Caller | Callee | Contract and boundary |
 | --- | --- | --- |
 | Timetable UI | Local API | Local JSON requests and typed replies. Drag and click request the same operation. |
-| Timetable UI | Completed-course Import | Local transient parsing. Only confirmed identifiers are submitted to Local API. |
+| Timetable UI | Profile editor | Students enter completed-course IDs and review exclusions separately. The local PDF helper is outside this path. |
 | Local API | Planning Service | In-process application command or query with validated session context. |
 | Planning Service | Session Store | In-memory, local-session state with revision-checked transitions. |
 | Planning Service | Conversation | Validated profile proposals and explanations built from minimized context and grounded data. |
 | Planning Service | Catalog and Evidence | Term-scoped snapshots, course details and provenance. |
 | Planning Service | Schedule Engine | Pure scheduling inputs and structured validation, ranking, search or edit outcomes. |
-| Planning Service | Preference Store | Explicit local save and restore of the current user's soft preferences. |
+| Planning Service | Preference Store | Explicit API-only save and restore of the local soft preference set. |
 | Conversation | Model adapter | Configured hosted provider or local mock. Hosted input excludes original transcripts and raw extracted text. |
 | Catalog and Evidence | Cornell adapter and local source | Bounded Cornell retrieval or a labeled snapshot, fixture or permitted evidence file. Approved catalog cache remains local. |
 | Preference Store | Local SQLite | Stored soft preferences separated from the local catalog cache's records. |
@@ -31,13 +31,11 @@ flowchart LR
     Talk["Conversation"]
     Catalog["Catalog and Evidence"]
     Engine["Schedule Engine"]
-    PDF["Local completed-course import"]
     Prefs["Preference Store"]
     Model["Hosted model or local mock"]
     Roster["Cornell adapter or labeled local source"]
     DB["Local SQLite preferences"]
     UI --> API
-    UI --> PDF
     API --> Plan
     Plan --> Session
     Plan --> Talk
@@ -49,7 +47,7 @@ flowchart LR
     Prefs --> DB
 ```
 
-The UI sends a draft or confirmed request to the API, which calls Planning Service. It reads the session and the term snapshot, passes validated input to the engine and requests a grounded explanation. The result returns through the API with the current revision and provenance. The same path previews and confirms edits. PDF parsing runs on the UI side. Model and roster inputs cross separate provider adapters.
+The UI sends a draft or confirmed request to the API, which calls Planning Service. It reads the session and the term snapshot, passes validated input to the local engine and computes a timetable summary. A separate course-detail request can ask the model to select evidence. The result returns through the API with the current revision and provenance. The same path previews and confirms edits. The student interface sends course identifiers rather than transcript files. Model and roster requests use separate adapters.
 
 ## State flow for an individual course edit
 
@@ -73,7 +71,7 @@ flowchart TD
     Commit -->|Still valid| Edited
 ```
 
-A preview reads the active plan without changing it. A blocked edit or a canceled preview leaves the plan intact. Confirming rechecks the exact server-side proposal and matching revision. A successful commit atomically replaces the active plan and refreshes cards. The UI can request a new preview when a stale response includes a newer view.
+A preview reads the active plan without changing it. A blocked edit or a canceled preview leaves the plan intact. Confirming rechecks the exact server-side proposal and matching revision. A successful commit atomically replaces the active plan and refreshes cards. A stale request returns a conflict. Clients can reload the session and preview again. Shortfall completions use a separate revision-checked endpoint that verifies both credit bounds and preserves the draft sections.
 
 ## Coupling constraints
 

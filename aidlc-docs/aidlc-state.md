@@ -81,6 +81,7 @@
 - [x] NFR Requirements and stack approved at `bbda2c8` (budget B).
 - [x] NFR Design approved at `7a3b89e`. Separate Infrastructure Design skipped for local-only hosting.
 - [x] Code Generation plan approved at `cc41a44`; generated and exercised the local application. See the [code summary](construction/u01/code/code-summary.md).
+- [x] Team reviewed the e8de901 baseline, reported teammate runs including a fresh README install, and approved the [revision plan](construction/plans/u01-code-generation-plan.md#dec-16-revision-during-u01-review) at 1b0a31d.
 - [ ] Team to read and run the generated application and record its Code Generation decision.
 - [ ] Build and Test. Record the integrated results and clean-checkout reproduction.
 

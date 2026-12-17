@@ -36,7 +36,7 @@ These are illustrative roles based on the agreed planning goals. A Cornell stude
 ## P4 — Team member running the local demonstration
 
 - **Goal:** Show the complete recommendation workflow in a repeatable local demo.
-- **Context:** Runs the application on a team laptop with a known fixture or a model mock if a service becomes unavailable.
+- **Context:** Uses the web planner with a Cornell roster and a configured model. Can use cached records and manual entry during an outage. Exercises synthetic scenarios separately through the local API and tests.
 - **Challenge:** An external failure or missing source can disrupt a live demonstration or make the status of displayed data unclear.
-- **Success:** The demo distinguishes fixture or mock results from live results and can reproduce the approved scenarios.
+- **Success:** The presenter can identify the course source, show the role of the model and distinguish a live walkthrough from a reproducible test.
 - **Stories:** US-13.

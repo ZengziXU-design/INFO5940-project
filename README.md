@@ -5,6 +5,14 @@
 **Coding agent:** OpenAI Codex (using `AGENTS.md` and `.aidlc-rule-details/`)  
 **Product LLM:** GPT-4o through the INFO 5940 Cornell AI API Gateway. Students can also use GPT-4.1 mini with their own OpenAI API key.
 
+## What CourseCompass does
+
+A Cornell student may need 12–15 credits, want to study chip design and have a firm commitment every Friday. The Class Roster lists sections individually. CourseCompass helps students see which combinations fit the whole week and what they would give up by changing a course.
+
+**Where the LLM helps.** A student can describe a goal, clarify a preference and change it in a follow-up without learning a query language. The model proposes structured changes to a visible draft and can explain a selected course using supplied evidence. A student reviews the fields before generation. A local Python solver (OR-Tools CP-SAT) chooses section packages. A separate validator checks the schedule before it becomes active. The timetable summary uses local topic matches and section data.
+
+**Scope.** Plan one published term across one to four subjects. Compare one recommended week with individual alternatives, inspect course details, and preview a swap before confirming it. Students can pin or exclude courses, enter completed course IDs and choose preferred or required course-number ranges. Missing workload or teaching evidence is labeled. The web app has no transcript upload or preference archive. Cornell determines official enrollment and degree eligibility.
+
 ## Run CourseCompass on a laptop
 
 On the prepared Mac, double-click [Start-CourseCompass.command](Start-CourseCompass.command). Open the local URL printed in Terminal; the default is [127.0.0.1:8501](http://127.0.0.1:8501). If older CourseCompass releases are running, the launcher selects the next available pair of local ports and prints the new address. Leave that Terminal window open while planning. Control-C stops the two services it launched.
@@ -19,7 +27,12 @@ uv sync --locked
 uv run --locked python scripts/run_local.py
 ```
 
-The first installation and first load of a Cornell roster need a network connection. Subsequent requests can use the dated local roster cache. Automated tests use a synthetic four-course fixture. Run `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` in the project root to check the build.
+The first installation and first load of a Cornell roster need a network connection. Subsequent requests can use the dated local roster cache. Automated tests use a synthetic four-course fixture. In a second terminal in the repository root, run the checks without a model key.
+
+```sh
+uv run --locked ruff check src scripts tests
+uv run --locked pytest -q --hypothesis-seed=20261207
+```
 
 After the app opens, [connect your own model credential](#connecting-a-teammate) before trying the chat walkthrough.
 
@@ -36,7 +49,7 @@ The team recorded the course data, browser interaction and test results in the [
 
 ### Plan with your academic background
 
-A plain local URL opens in English. Language-specific links such as `?lang=zh` reopen the requested language. Tell the assistant your major and degree level, for example “I’m a Computer Science undergraduate,” or enter them in the requirements editor. Review your background on the right and select subjects for this search. Where Cornell offers a matching subject, the panel provides a shortcut. Recommendations favor courses at the declared level using the [Cornell course numbering guide](https://catalog.cornell.edu/general-information/course-numbering/). Prerequisites, time conflicts and explicit course selections still apply.
+A plain local URL opens in English. Language-specific links such as `?lang=zh` reopen the requested language. Tell the assistant your major and degree level, for example “I’m a Computer Science undergraduate,” or enter them in the requirements editor. Review your background on the right and select subjects for this search. Where Cornell offers a matching subject, the panel provides a shortcut. Recommendations favor courses at the declared level using the [Cornell course numbering guide](https://catalog.cornell.edu/general-information/course-numbering/). The planner checks time conflicts and explicit selections. Review published prerequisites with Cornell.
 
 Set an optional course-number range in **Your preferences**, or say “Prefer 5000-level courses and above” or “Only include courses numbered 1000–4999.” The bounds are inclusive. Leave either end open. A preference favors matching courses when planning, and a required range also applies to manual swaps.
 
@@ -44,7 +57,7 @@ Ask “What is the semester credit requirement for my program?” or use the cre
 
 After generating a timetable, use **Back to planning** to revise your inputs or ask a follow-up. Return to the current timetable to continue adjusting it, or confirm the edited requirements to generate a new recommendation.
 
-The minimum credit load applies even when you specify a course direction. If verified matching sections fall short, CourseCompass shows a draft timetable and the credit gap it can establish. A completion proposal keeps the draft sections and identifies which added courses match your topics. Preview the completed timetable and confirm it to make it active. If no verified completion keeps the draft, return to planning to review your time constraints or add subjects.
+Every active timetable must respect your minimum and maximum, including when you specify a course topic. Either limit can be left open. If verified matching sections fall short, CourseCompass shows a draft timetable and the credit gap it can establish. A completion proposal keeps the draft sections and identifies which added courses match your topics. Preview the completed timetable and confirm it to make it active. If no verified completion keeps the draft, return to planning to review your time constraints or add subjects.
 
 ### Cornell data and hosted inference
 
@@ -74,7 +87,7 @@ The local API binds to the loopback interface. Planning sessions live in memory 
 
 CourseCompass runs on the Mac. A private GitHub port forward sends a planning message or selected course evidence to a helper in your authorized course Codespace. The helper calls Cornell with the course key and returns the model’s result. CourseCompass calculates and checks your timetable on your Mac.
 
-**Prepare the Codespace once.** In the browser editor for your course fork, drag [codespace_gateway.py](scripts/codespace_gateway.py) from your Mac into the root folder in VS Code’s **Explorer**, or right-click the folder and choose **Upload**. In the Codespace terminal, run these commands from the course repository root:
+**Prepare the Codespace once.** Your course Codespace must already provide the course credential as `OPENAI_API_KEY`. Keep its value private. In the browser editor for your course fork, drag [codespace_gateway.py](scripts/codespace_gateway.py) from your Mac into the root folder in VS Code’s **Explorer**, or right-click the folder and choose **Upload**. In the Codespace terminal, run these commands from the course repository root:
 
 ```sh
 mkdir -p "$HOME/.local/share/coursecompass"
@@ -95,9 +108,7 @@ printf '%s\n' 'your-exact-codespace-name' > "$HOME/Library/Application Support/C
 
 If GitHub stopped the Codespace, reopen it, run the remote `python3 "$HOME/.local/share/coursecompass/gateway_request.py" --serve` command if the helper stopped, then click **Reconnect Cornell AI** on your Mac. If GitHub deletes the Codespace, repeat the preparation for a new one. A saved Codespace takes precedence over a Mac-installed course key. Set `COURSECOMPASS_CORNELL_CODESPACE` to an empty string in the launching shell to select that local key.
 
-## Team
-
-**Team 15** — member names and NetIDs are listed below; Zengzi Xu’s NetID was supplied in teammate commit `ba84f14`.
+## Team 15
 
 | Full name | Cornell NetID |
 | --- | --- |
@@ -106,71 +117,16 @@ If GitHub stopped the Codespace, reopen it, run the remote `python3 "$HOME/.loca
 | Shiyu Cheng | sc3559 |
 | Zengzi Xu | zx377 |
 
-## Project Overview, Problem, and Why an LLM
+We worked in one shared AI-DLC workflow, with one driver at a time. Gangming Zhang built the initial application and coordinated integration. Zengzi Xu refined the timetable summary and credit shortfall flow. Junxiang Gong prepared the product presentation and AI-DLC reflection. Shiyu Cheng recorded the product walkthrough. We used class meetings and group chat to review the student scenarios and resolve design questions.
 
-**Input review status:** The team approved the original input documents and Requirements Analysis at revision e45ec09. The recommendation and timetable revision was approved with Workflow Planning at f36a8ed.
+## How the project fits together
 
-Choosing a Cornell semester schedule requires more than finding interesting classes. Students must satisfy credit and degree constraints, avoid overlapping meeting times, assess prerequisite eligibility, and consider workload, instructor experience, subject interests, and future goals. Cornell's official program pages and catalog list published degree requirements. The Class Roster provides course descriptions and term-specific offerings. Syllabi, instructor pages, and student discussions can provide additional context. Students currently need to reconcile those sources manually while making trade-offs across an *entire combination* of courses. CourseCompass is a local web application that helps Cornell students across majors and degree programs explore course options, express their preferences conversationally, and customize a feasible semester schedule. Students can consult their official program requirements and confirm which courses or constraints to include in their plan.
+One unit of work (U01) connects the Streamlit interface, FastAPI session service, model integration, Cornell data and local optimizer. Keeping them in one unit let us test the same student's journey from the first request through a confirmed swap.
 
-An LLM is useful for translating nuanced, incomplete student requests into structured constraints and preferences. For instance, “I need 12–15 credits, prefer theoretical classes, don't want more than two heavy courses, and would rather keep Fridays free” includes hard and soft requirements that cannot all be handled through keyword search. The LLM asks targeted clarifying questions, extracts preferences in a validated schema, summarizes retrieved course evidence with citations, and explains trade-offs among proposed schedules. Deterministic software—not the LLM—checks credit bounds, meeting-time conflicts, and other supported feasibility constraints and computes schedule combinations.
-
-## Planned LLM Integration
-
-The student talks to a preference-extraction agent, reviews the interpreted profile, and adjusts a small set of weighted criteria: topical/career relevance, personal interest, perceived teaching quality, workload fit, difficulty fit, and timetable convenience. A course-research tool queries Cornell's published course offerings for one selected semester; optional curated evidence links and extracts may be included when permitted. A deterministic schedule optimizer ranks feasible combinations and provides one recommended timetable for the student's confirmed profile. The agent explains why that timetable and additional individual courses fit the student's needs, labels uncertain review-derived claims, and supports conversational refinements such as “keep my first two classes but make Thursday lighter.” The application must not assert that it has checked enrollment seats or verified degree completion unless those capabilities are explicitly implemented and validated.
-
-## MVP Scope and Feasibility
-
-By **December 16, 2026**, the MVP targets F1–F8 and lets students select any published Cornell term with accessible data, across all accessible subjects. Each recommendation covers a single selected term. Historical offerings can provide context. Students specify credit and timing constraints, preferences and a weekly budget for study outside class. Students enter completed course IDs manually. Subject selections and credit targets start blank and reflect the student's conversation or manual edits. The app opens with the recommended timetable filled in. A side panel shows individually recommended courses that the student can try adding or swapping. Clicking a course in either area opens its details. The app previews affected meetings and credits and asks for confirmation before replacing courses that conflict. Preference weights can be edited for the current plan. Roster data powers scheduling. Review cards use permitted curated or user-supplied evidence and source links, and label missing information. Automated enrollment, comprehensive degree audits, live seat guarantees and GPA prediction are outside the MVP.
-
-The project is structured into independent, testable work packages: Cornell data ingestion, structured preference capture, evidence-backed scoring, constraint-based schedule optimization, and the web conversation/calendar UI. We will test scheduling feasibility exhaustively on small synthetic datasets and with representative Cornell schedule cases; we will also assess preference extraction and conversational revisions using labeled scenarios. A recommendation will distinguish official course facts from community opinions and assumptions. The final demo will show an initial student request, one recommended timetable, a confirmed course swap, and a conversational refinement that preserves the student's hard constraints.
-
-## Collaboration Plan
-
-All four members participate in operating Codex and reviewing artifacts. The team reports in-person meetings during class and before or after class, and a shared group chat between meetings. Each working session has one active operator while the others discuss and review; operators may rotate, and everyone continues the same AI-DLC state rather than creating independent Inception workflows. The team plans to meet twice a week for about 60 minutes, with short exchanges before and after class. The final Canvas submission owner will be assigned before submission. GitHub Issues and pull requests remain proposed ways to coordinate Construction. Before each gate approval, the team reviews the documents and checks `aidlc-docs/audit.md` and `aidlc-docs/aidlc-state.md`. Stage approvals are recorded in the AI-DLC audit. The Canvas submission follows final milestone review.
-
-## Repository and Workflow
-
-- `docs/vision.md`: product goals, scope, users, and risks.
-- `docs/technical-environment.md`: planned technical stack, architecture, security, tests, and example code for team review.
-- `AGENTS.md` and `.aidlc-rule-details/`: **official AI-DLC v1.0.1 rules** installed for Codex. `AGENTS.md` is the unmodified official `core-workflow.md`; `.aidlc-rule-details/VERSION` records the source release. [Upstream release](https://github.com/awslabs/aidlc-workflows/releases/tag/v1.0.1).
-- `aidlc-docs/`: **created and maintained by AI-DLC**, including Inception artifacts, audit, and state.
-- Application code (during Construction): at repository root in `src/` and `tests/`, **not** under `aidlc-docs/`.
-
-**Milestone (Nov 24):** Complete Inception through Units Generation, then stop before Construction.  
-**Final (Dec 16):** Complete Construction, test the MVP, and submit the required demonstrations and presentation.
-
-## Mid-semester Deliverables
-
-- [Requirements](aidlc-docs/inception/requirements/requirements.md) and [answered questions](aidlc-docs/inception/requirements/requirement-verification-questions.md)
-- [User stories](aidlc-docs/inception/user-stories/stories.md) and [personas](aidlc-docs/inception/user-stories/personas.md)
-- [Workflow execution plan](aidlc-docs/inception/plans/execution-plan.md)
-- [Application Design overview](aidlc-docs/inception/application-design/application-design.md)
-- [Unit of work](aidlc-docs/inception/application-design/unit-of-work.md), [dependencies](aidlc-docs/inception/application-design/unit-of-work-dependency.md), and [story map](aidlc-docs/inception/application-design/unit-of-work-story-map.md)
-- [Audit](aidlc-docs/audit.md) and [current state](aidlc-docs/aidlc-state.md)
-
-## Mid-semester Workflow Boundary (archived Inception instructions)
-
-The course's mid-semester milestone requirements take precedence when choosing AI-DLC stages. The required Inception stages are Requirements Analysis, User Stories, Workflow Planning, Application Design, and Units Generation. Do not omit their required artifacts because the general workflow labels a stage conditional. After the team approves Units Generation, stop before Construction; Operations is not required for this course project.
-
-The files in `docs/` are team-authored inputs. Team members must review and agree to them before starting the shared workflow. Rule installation alone does not establish that the agent loaded the rules or that Inception has begun. Workflow progress and approvals must come from actual shared sessions and be recorded by AI-DLC.
-
-Once the team is ready, start a fresh Codex session in the repository root and use a prompt such as:
-
-```text
-Using AI-DLC v1.0.1, start CourseCompass from docs/vision.md and
-docs/technical-environment.md. Follow the INFO 5940 mid-semester milestone:
-complete Requirements Analysis, User Stories, Workflow Planning,
-Application Design, and Units Generation. Ask the team the necessary
-questions, wait for actual approvals at the required gates, and keep
-aidlc-docs/audit.md and aidlc-docs/aidlc-state.md accurate. After we approve
-Units Generation, stop before Construction. Do not generate application code.
-```
-
-At each approval gate, review the artifacts together and check the audit and state files. Reset context at gates as the course instructs, then resume in the same repository using the state file and relevant artifacts. Do not prefill team decisions or backfill approvals that did not occur. Submit the repository URL on Canvas after committing and pushing all milestone work, and verify the URL opens without signing in.
-
-## Authoritative References
-
-- [Cornell Class Roster](https://classes.cornell.edu/)
-- [Cornell Programs of Study and Graduate Fields](https://catalog.cornell.edu/programs/)
-- [AWS AI-DLC v1.0.1 release](https://github.com/awslabs/aidlc-workflows/releases/tag/v1.0.1)
-- [AI-DLC v1.0.1 input quickstart](https://github.com/awslabs/aidlc-workflows/blob/v1.0.1/docs/writing-inputs/inputs-quickstart.md)
+| To review | Start here |
+| --- | --- |
+| Product scope and technical choices | [Vision](docs/vision.md) and [technical environment](docs/technical-environment.md) |
+| Requirements and stories | [Requirements](aidlc-docs/inception/requirements/requirements.md), [stories](aidlc-docs/inception/user-stories/stories.md) and [story map](aidlc-docs/inception/application-design/unit-of-work-story-map.md) |
+| Construction | [Code generation plan](aidlc-docs/construction/plans/u01-code-generation-plan.md), [design rules](aidlc-docs/construction/u01/functional-design/business-rules.md) and [implementation](aidlc-docs/construction/u01/code/code-summary.md) |
+| Reproduction | [Build instructions](aidlc-docs/construction/build-and-test/build-instructions.md) and [test results](aidlc-docs/construction/build-and-test/build-and-test-summary.md) |
+| Decisions and approvals | [Workflow state](aidlc-docs/aidlc-state.md) and [audit trail](aidlc-docs/audit.md) |

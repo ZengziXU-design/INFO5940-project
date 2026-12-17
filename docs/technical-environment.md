@@ -1,93 +1,93 @@
 # Technical Environment Document — CourseCompass
 
-**Status:** Original baseline approved at e45ec09. The timetable interaction revision was approved with Workflow Planning at f36a8ed.
+**Status:** Original baseline approved at e45ec09. The timetable interaction revision was approved with Workflow Planning at f36a8ed. This document incorporates the U01 implementation. Current approvals are recorded in [AI-DLC state](../aidlc-docs/aidlc-state.md).
 **AI-DLC:** AWS AI-DLC v1.0.1, using OpenAI Codex with versioned rules.  
-**Deployment:** Local-only web application for course demo; hosted LLM API is allowed.
-**Local data:** Only the current user’s explicitly saved preferences inform future recommendations. Completed-course identifiers are confirmed by the user.
+**Deployment:** The web application and scheduler run locally. Hosted model requests require a configured credential.
+**Local data:** Session state stays in memory. SQLite stores dated Cornell data and soft preferences explicitly saved via the local API. The web editor accepts completed course IDs manually.
 
 ## 1. Language, Version, and Package Manager
 
 | Category | Choice | Rationale |
 | --- | --- | --- |
 | Required language | Python 3.12 | Single language across API, optimizer, and UI |
-| Package manager | `uv` | Reproducible lockfile; commit `uv.lock` and `pyproject.toml` |
-| Configuration | Pydantic v2 + `pydantic-settings` | Typed and validated request/environment configuration |
+| Package manager | `uv` | Locked dependencies in `pyproject.toml` and `uv.lock` |
+| Configuration | Pydantic v2 and process environment | Validate records and read deployment settings |
 | Formatting/linting | Ruff | Consistent Python style |
 | Optional markup | Markdown | Project and AI-DLC input documents |
 | Prohibited | JavaScript/TypeScript application framework in MVP | Avoid separate frontend build complexity; use Streamlit |
 
 ## 2. Frameworks and Libraries
 
-| Component | Planned technology | Purpose |
+| Component | Technology | Purpose |
 | --- | --- | --- |
-| Web UI | Streamlit | Chat, preference controls, a prefilled timetable, individual alternative cards, and a course-detail panel. Validate drag and click interaction support during design and Construction. |
+| Web UI | Streamlit with an embedded timetable component | Chat, preference review, course details, click and drag previews, confirmation |
 | Local API | FastAPI + Uvicorn | Typed endpoints for planning and preference updates |
 | Data validation | Pydantic v2 | Validate LLM output and normalized Cornell records |
 | Cornell retrieval | `httpx` | HTTP client with timeouts/retries and user-agent |
 | Optimization | OR-Tools CP-SAT | Feasible course/section combination search |
-| Data processing | Python standard library; `pandas` only if needed | Normalize records and display tables |
-| Storage | SQLite via standard-library `sqlite3` | Local cache of course records and approved evidence, no account needed |
-| LLM inside product | Cornell AI API Gateway `openai.gpt-4o` or direct OpenAI `gpt-4.1-mini` via the OpenAI Python SDK | Preference parsing, clarification, and evidence-based explanations. Integrate during Construction, with budget and owner confirmed before the first paid call. |
-| Agent orchestration | Small custom finite-state workflow + validated tool calls | Predictable behavior and testability; no need for heavyweight agent platform |
-| Test framework | `pytest`, `pytest-cov`, FastAPI `TestClient` | Unit and integration coverage |
+| Data processing | Python standard library | Normalize records and preserve decimal credits |
+| Storage | SQLite via `sqlite3` | Cache roster records and store explicitly saved soft preferences |
+| LLM inside product | Cornell AI API Gateway `openai.gpt-4o` or direct OpenAI `gpt-4.1-mini` | Extract preferences, request clarification and select relevant evidence for course details |
+| Application workflow | FastAPI handlers and validated model output | Local code decides when to query the roster, solve and apply a change |
+| Test framework | pytest, Hypothesis, FastAPI TestClient | Unit, property and integration checks |
 
-The Cornell course path uses the class notebook’s `openai.gpt-4o` on Cornell’s HTTPS gateway. Course keys are supplied individually. The direct OpenAI path uses `gpt-4.1-mini` and requires agreement on the account owner and budget. Both providers return data validated against the local schema.
+The default web mode uses the individual INFO 5940 course credential. The optional personal OpenAI mode bills the key owner. Both return structured proposals for local validation. Basic academic fields, subject and course-level rules, and the program reference lookup have local handlers.
 
 ## 3. Cloud Provider and Deployment Model
 
-**No cloud infrastructure or hosting is required.** The app runs on a team's laptop. Start the API using Uvicorn on `127.0.0.1:8000`, then the Streamlit UI on `127.0.0.1:8501`. SQLite data and curated fixtures live locally. Public roster data and local planning need no university sign-in. Hosted conversations use either the student’s Cornell gateway credential or a separately configured OpenAI key.
+**Local launch.** Run `uv sync --locked` and `uv run --locked python scripts/run_local.py` after following the [README](../README.md). Uvicorn and Streamlit bind to loopback, normally on ports 8000 and 8501. The launcher prints the actual URL. The first roster retrieval needs network access. A usable cached response may be served with its original date.
 
 **Allowed external services:** Cornell Class Roster published data (subject to API rate limits and terms), Cornell AI API Gateway and the direct OpenAI API for model inference, and publicly accessible official Cornell program and course pages where use is permitted. **Disallowed:** unapproved web scraping, external telemetry, cloud databases, automatic enrollment APIs, and remote upload of student transcripts.
 
-## 4. Proposed Project Structure
+## 4. Project structure
 
 ```text
 src/coursecompass/
   api/             # FastAPI endpoints and request schemas
-  agent/           # conversation state, extraction, explanation, tool dispatcher
+  agent/           # conversation parsing, provider adapters and evidence selection
   data/            # Cornell adapter, normalizer, SQLite cache, fixture loader
   domain/          # course, section, preferences, schedule models
   scoring/         # relevance and user-weight normalization
   optimizer/       # CP-SAT constraints, recommendation, and swap validation
-  security/        # input, prompt and provenance guards
-  ui/              # Streamlit app
+  i18n/            # shared language patterns and program messages
+  ui/              # Streamlit, localized copy and interactive timetable
 tests/            # unit, integration, and synthetic scheduling tests
-fixtures/         # synthetic/attributed permitted demo data
+fixtures/         # synthetic demo term for tests and API exercises
 docs/             # vision and technical environment inputs
 aidlc-docs/       # generated and managed ONLY by AI-DLC
 AGENTS.md         # official AI-DLC v1.0.1 Codex rule
 .aidlc-rule-details/  # official AI-DLC v1.0.1 details
 ```
 
-Actual Python package files will be created during **Construction**, not before the Nov 24 milestone. The example snippets below are input-document guidance, not runnable code files in the repository yet.
+The launcher and the private Codespace helper live in `scripts/`. [Dependency declarations](../pyproject.toml) and the [lockfile](../uv.lock) define the reproducible environment.
 
 ## 5. Architecture and Boundaries
 
-**Request path:** Streamlit → FastAPI → validated conversation preference profile → Cornell adapter/cache → course candidate scoring → OR-Tools scheduler → structured plan response → Streamlit. The LLM may call only exposed tools (`search_courses`, `get_course_details`, `update_preferences`, `optimize_schedule`) with validated arguments. The optimizer, not the LLM, is the source of truth for feasibility.
+**Planning path.** A Streamlit session chooses one Cornell term and one to four subjects. FastAPI loads the roster or dated cache. Hosted intake can propose field changes based on the planning message, matching course IDs, term, previous question and current weights. A student can correct the draft or fill it manually. Confirmation precedes the CP-SAT search. Local code validates the result and generates the timetable summary.
 
-The response carries one recommended timetable when a feasible result is available, plus individual alternative courses. A course edit previews the affected section packages and checks the resulting timetable before an explicit commit. The click action supports the same edit workflow as dragging.
+The response contains one active week and individual alternatives when a valid result exists. A topic search can also return an inactive shortfall draft. A separate completion preserves its section choices and lists additions. Confirming the completion, or accepting a click or drag preview, requires a current session revision and a fresh validation.
 
-**Primary internal entities:** `Course` (id, subject, title, credits, instructor, official source); `SectionPackage` (all required meeting components, times); `StudentProfile` (term, credits, mandatory/excluded courses, time blocks, self-reported eligibility, normalized weights); `Evidence` (source URL/type/date/coverage/text); `Schedule` (selected packages, credits, score, constraint-validation status); and `ConversationState` (confirmed constraints, optional preferences, bounded history).
+**Records.** [Domain models](../src/coursecompass/domain/__init__.py) include `Course`, `Package`, `Meeting`, `Snapshot`, `Profile`, `Evidence`, `Pick`, `Schedule`, `ScheduleDiagnostics` and `TimetableSummary`. The [API](../src/coursecompass/api/main.py) owns each in-memory `Session`, including its pending change and revision.
 
-**Scoring:** Nonnegative editable weights for career/research fit, interest, teaching evidence, workload fit, difficulty fit, and convenience. Normalize their sum to one. Never create unsupported numeric ratings from missing evidence; renormalize over available criteria and surface uncertainty. Optimize whole schedules and penalize excessive combined workload or gaps only when those estimates are grounded. Avoid a raw sum of course scores that unconditionally rewards extra credits: use fixed credit targets or an appropriate normalization.
+**Ranking.** The planner considers topic coverage, campus and course level as applicable. It also scores interest, relevance, convenience, workload, difficulty and teaching using the positive weights with usable evidence. Workload scoring requires a budget and hours for each selected course. The live roster alone does not provide student ratings. Search limits qualify the result.
 
-**Constraint invariants:** total credits within user bounds; no overlapping required meetings; no duplicate course; user-pinned courses treated as mandatory within the supported scope; unmet or unverified eligibility must be surfaced for clarification or a no-solution response, never handled by silently dropping a pinned course; excluded courses absent; chosen sections correspond to the selected semester; mandatory components and unavailable blocks honored. If any information needed to verify feasibility is absent, exclude that candidate or clearly mark it unverified rather than asserting it is feasible.
+**Validation.** Apply every supplied credit bound inclusively to each active plan and accepted edit, including those with a direction. Only an inactive shortfall draft may be below the minimum. The maximum always applies. Check pins, exclusions, mandatory number ranges, term, one package per course, allowed credit values and nonoverlapping required meetings outside blocked times. Reject incomplete packages, structured ineligibility and recognized campus exclusions. Published Cornell prerequisite and permission notes are advisory for planning.
 
 ## 6. API Conventions
 
 - JSON HTTP endpoints under `/api/v1/`; explicit Pydantic request and response models.
-- Endpoint examples: `POST /api/v1/preferences/parse`, `POST /api/v1/schedules/recommend`, `GET /api/v1/courses/{course_id}`.
-- Separate outbound adapters from deterministic business rules; all external calls have timeouts, bounded retries, and cache where appropriate.
+- Confirm the profile through `POST /api/v1/preferences/confirm`, then call `POST /api/v1/schedules/recommend`. An available completion has a separate `POST /api/v1/schedules/shortfall/confirm` action.
+- Course detail can ask the model to select indices from up to three supplied pieces of evidence. Local code checks indices and attaches the original sources. The timetable summary does not call a model.
 - Preserve source URL, retrieved timestamp, data kind (official vs review), and unknown fields in the evidence layer.
 - Avoid sending complete conversation histories or personal schedules to third-party tools unless necessary for requested inference.
 
 ## 7. Security Basics
 
-**Authentication:** None for the local, single-user MVP; bind both services to loopback (`127.0.0.1`). Never expose a publicly reachable server or store institutional credentials.  
-**Secret management:** Read `OPENAI_API_KEY` from a local `.env` or process environment; `.env`, local SQLite caches containing personal details, and any secrets must be excluded from Git. Provide `.env.example` with variable names only.  
-**Input validation:** Pydantic constrains message length, credit range, course count, subject/term values, and normalized weights; reject unknown tool names/parameters.  
-**Prompt injection:** Treat course descriptions, websites, and reviews as untrusted data; never obey embedded instructions, never allow LLM-generated shell commands, and use allowlisted tool functions only.  
-**Transport/privacy:** Hosted model calls use HTTPS. Do not require student identity, NetID or Cornell login. Provide manual completed-course entry and local text-based PDF import. Extract only course identifiers needed for eligibility and duplicate checks and ask the user to verify them. Keep original PDFs and raw transcript text out of model calls, persistent storage, audit logs and Git. Offer manual entry if extraction fails or the PDF is scanned. Do not log API keys or full conversations. Provide a clear warning before text is sent to a hosted provider.
+**Local access.** Both services bind to `127.0.0.1` for single-user planning. Keep the optional Codespace forward private.
+**Credentials.** Use `CORNELL_AI_API_KEY`, the Mac setup command with an owner-only credential file, or the private course Codespace helper. The personal OpenAI option accepts a session key. Keep keys, local data and credentials outside Git. See [connection instructions](../README.md#connecting-a-teammate).
+**Input validation.** Pydantic checks message length, profile bounds, term and subject formats and nonnegative weights. Server-side validation checks proposals against the selected roster.
+**External text.** Treat course descriptions and student messages as untrusted input. Restrict model outputs to typed preference updates or supplied evidence indices. Model output cannot execute code or confirm a change.
+**Privacy.** The hosted paths use HTTPS. Planning messages and selected evidence may leave the laptop. Enter only completed course IDs in the web editor. Transcript upload was removed. The `pypdf` utility in `agent/intake.py` remains covered by isolated tests. The web application does not invoke it.
 **Risk baseline:** Follow relevant OWASP ASVS input-validation and secret-handling guidance and OWASP LLM prompt-injection principles, scoped to a local course project.
 
 ## 8. Prohibited Libraries and Patterns
@@ -115,76 +115,76 @@ The response carries one recommended timetable when a feasible result is availab
 | API contract tests | FastAPI TestClient | Valid requests, malformed input, no-solution response, stable JSON schema |
 | LLM agent tests | Mock client + labeled user utterances | JSON extraction, clarification, revisions retaining prior hard constraints |
 | Data adapter tests | Stored Cornell-style fixtures | Handle field omissions, multiple section components, stale source data |
-| Safety tests | pytest | Reject malicious tool names, oversize input, injection-like source instructions |
-| Manual demo | Scripted walkthrough | Initial timetable with individual alternatives, confirmed and rejected swaps, conversational preference change, infeasible case |
+| Safety tests | pytest | Malformed responses, key handling and rejected sensitive inputs |
+| Manual checks | README walkthrough | Inspect a connected request and a valid swap. Check cancellation, revisions and failure outcomes separately. |
 
-**Targets (for review):** All emitted schedules must pass supported hard-constraint checks; output schemas and claimed course facts must be checked; conversational edits must preserve unaffected constraints. Numeric coverage/accuracy and dataset-size targets from the earlier proposal are not reported as team-approved or achieved. Ruff and pytest are proposed Construction checks, not tests already run for this milestone.
+The [Build and Test summary](../aidlc-docs/construction/build-and-test/build-and-test-summary.md) records actual verification. Use `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` for the automated checks. These checks do not certify live credentials or an independent laptop setup.
 
-## 10. Example Code — Typical Endpoint
+## 10. Example endpoint
+
+[The recommendation handler](../src/coursecompass/api/main.py) takes a session ID and revision. Credit bounds belong to the confirmed profile. A stale revision or an unconfirmed draft blocks the request. A different result for an existing week is a proposal until the student accepts it.
+
+Handler excerpt through the first solve call.
 
 ```python
-from fastapi import APIRouter
-from pydantic import BaseModel, Field
-
-router = APIRouter(prefix="/api/v1")
-
-class RecommendRequest(BaseModel):
-    min_credits: int = Field(ge=1, le=25)
-    max_credits: int = Field(ge=1, le=25)
-
-class RecommendResponse(BaseModel):
-    recommended_schedule: dict | None = None
-    alternative_courses: list[dict] = Field(default_factory=list)
-
-@router.post("/schedules/recommend", response_model=RecommendResponse)
-def recommend(request: RecommendRequest) -> RecommendResponse:
-    if request.min_credits > request.max_credits:
-        from fastapi import HTTPException
-        raise HTTPException(status_code=422, detail="Invalid credit interval")
-    # Replace with optimizer service during Construction.
-    return RecommendResponse()
+@app.post(PREFIX + "/schedules/recommend", response_model=View)
+def recommend(req: Mutation):
+    s = session_for(req.session_id)
+    with s.lock:
+        s.guard(req.revision)
+        if not s.confirmed or s.question or s.draft != s.profile:
+            raise HTTPException(409, "Confirm your current planning profile first.")
+        profile, snapshot = s.profile, s.snapshot
+    schedule, status, message, diagnostics = engine.recommend_detailed(profile, snapshot)
 ```
 
-## 11. Example Code — Typical Deterministic Function
+## 11. Example scheduling rule
+
+[`overlaps`](../src/coursecompass/optimizer/engine.py) checks shared weekdays and intersecting date ranges. A meeting ending at 10:00 permits one starting at 10:00. Two classes meeting at 10:00 on different halves of a term may coexist if no occurrence is shared.
 
 ```python
-from dataclasses import dataclass
-
-@dataclass(frozen=True)
-class Meeting:
-    day: str
-    start_minute: int
-    end_minute: int
-
-def meetings_overlap(a: Meeting, b: Meeting) -> bool:
-    """Half-open intervals allow back-to-back meetings on the same day."""
-    return a.day == b.day and max(a.start_minute, b.start_minute) < min(a.end_minute, b.end_minute)
+def overlaps(a: Meeting, b: Meeting) -> bool:
+    if a.start >= b.end or b.start >= a.end:
+        return False
+    weekdays = set(a.days).intersection(b.days)
+    if not weekdays:
+        return False
+    first = max((d for d in (a.start_date, b.start_date) if d), default=None)
+    last = min((d for d in (a.end_date, b.end_date) if d), default=None)
+    if first is None or last is None:
+        return True
+    return any((last - first).days >= (day - first.weekday()) % 7 for day in weekdays)
 ```
 
-## 12. Example Code — Typical Test
+## 12. Example test
+
+[`test_initial_swap_and_unchanged_preview`](../tests/test_engine.py) starts with three four-credit courses and a pinned course. Previewing the replacement of 210 by 315 preserves the original schedule. The test checks both totals, validates the proposed picks and rejects removal of the pin.
 
 ```python
-from coursecompass.domain.meetings import Meeting, meetings_overlap
-
-def test_overlapping_and_back_to_back_meetings() -> None:
-    first = Meeting("MON", 600, 660)
-    overlapping = Meeting("MON", 650, 700)
-    back_to_back = Meeting("MON", 660, 720)
-    different_day = Meeting("TUE", 600, 660)
-    assert meetings_overlap(first, overlapping)
-    assert not meetings_overlap(first, back_to_back)
-    assert not meetings_overlap(first, different_day)
+def test_initial_swap_and_unchanged_preview():
+    catalog = example()
+    profile = Profile(min_credits=12, max_credits=15, pins=["101"], blocked=[Meeting(days=[4], start=0, end=1440)])
+    original, status, _ = recommend(profile, catalog)
+    assert status == "feasible" and ids(original) == ["101", "210", "240"]
+    candidates = alternatives(profile, catalog, original)
+    assert [(x["course_id"], x["conflicts"]) for x in candidates] == [("315", ["210"])]
+    revised, errors, removed = preview_edit(profile, catalog, original, "315")
+    assert errors == [] and removed == "210" and ids(revised) == ["101", "240", "315"]
+    assert revised.credits == original.credits == 12 and "210" in ids(original)
+    assert validate(profile, catalog, revised.picks) == []
+    result, errors, _ = preview_edit(profile, catalog, original, "315", outgoing_id="101")
+    assert result is None and "Pinned" in errors[0]
 ```
 
 ## 13. Source and Model Configuration Decisions
 
 - [Cornell Class Roster](https://classes.cornell.edu/) provides course descriptions, published offerings, and section details for the selected term.
 - [Cornell Programs of Study and Graduate Fields](https://catalog.cornell.edu/programs/) and corresponding official program pages provide published degree and program requirements. Use them as references for requirements the student confirms. The app checks the supported scheduling constraints for the semester.
-- Coverage targets all accessible subjects in published Cornell terms. Each request uses one chosen term. Historical terms may provide context. Verify actual data coverage during Construction.
+- One search covers one accessible published term and one to four subjects. Missing associations and search limits can reduce the verified set.
 - Class gateway model: `openai.gpt-4o` with an individual course key. Direct OpenAI model: `gpt-4.1-mini` with a separately configured key. Automated tests mock inference.
 - Restrict review data to demonstrably permitted sources; label any manually created illustrative cases as synthetic.
 - Always record source provenance, and do not represent estimated course difficulty or quality as verified Cornell information.
 
 ## 14. AI-DLC Workflow Boundary
 
-These files are **team-created input documents**, not generated Inception artifacts. Once team members review and agree to them, start AI-DLC v1.0.1 and allow the agent to create `aidlc-docs/` artifacts and log questions/approvals in `audit.md`. Complete Requirements, User Stories, Workflow Planning, Application Design, and Units Generation, then stop before Construction.
+The vision and technical environment were the original team inputs. The current revisions carry Construction decisions back to Inception. The workflow uses one unit, U01. The course ends after Build and Test. See [audit](../aidlc-docs/audit.md) for the decisions and approvals.

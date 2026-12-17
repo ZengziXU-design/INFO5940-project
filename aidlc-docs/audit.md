@@ -818,3 +818,23 @@ The student requested control over course numbers in chat and the preferences pa
 **Timestamp** 2026-12-17T02:14:24Z
 
 **Prompt.** Review the six-step [Dec 16 amendment](construction/plans/u01-code-generation-plan.md#dec-16-revision-during-u01-review) and [credit rules](construction/u01/functional-design/business-rules.md#credit-shortfalls-and-topic-matches). Approve the affected-file sequence or request changes before generation. The final code and Build and Test decisions will be requested separately.
+
+## U01 baseline review and amended plan decision
+
+**Timestamp** 2026-12-17T02:17:05Z
+
+**Prompt.** Confirm the other three members ran the product, whether someone used the README on a previously unconfigured laptop, and the team's decision on the reviewed e8de901 baseline.
+
+**User input**
+
+> 是，三人都运行过，且至少一人按 README 首次安装成功
+>
+> 团队已审阅并运行，同意按方案修复
+
+**Evidence.** Team-reported runs of the existing product, including at least one fresh laptop installation. This is distinct from the automated clean checkout of the revision. The team requested the credit fix before final acceptance.
+
+**Amendment decision in response to the preceding plan prompt**
+
+> 团队审阅后批准这份修订计划，开始生成代码
+
+**Result.** The team approved the six-step plan at 1b0a31d. Reconcile the U01 design with FR-06/07, US-07/08/11/12 and the delivered scope in the vision, technical environment, requirements, stories, application design and quality documents. Proceed to focused tests and code. The separate code and integrated test reviews remain open.

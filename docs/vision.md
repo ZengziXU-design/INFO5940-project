@@ -1,19 +1,19 @@
 # Vision Document — CourseCompass
 
 **Project type:** New, local-first LLM-integrated web application  
-**Audience:** Cornell students across majors and degree programs who are planning a semester\
+**Audience:** Cornell students across majors and degree programs who are planning a semester
 **Planning horizon:** Inception by November 24, 2026; functional MVP by December 16, 2026
-**Status:** Original baseline approved at e45ec09. The timetable interaction revision was approved with Workflow Planning at f36a8ed.
+**Status:** Original baseline approved at e45ec09. The timetable interaction revision was approved with Workflow Planning at f36a8ed. The scope below incorporates changes from U01. See the [shared record](../aidlc-docs/audit.md) for decisions and [current workflow status](../aidlc-docs/aidlc-state.md) for approvals.
 
 ## 1. Executive Summary
 
-CourseCompass is a conversational course-planning assistant for Cornell students. Students describe academic constraints, intended career or research direction, workload tolerance, scheduling preferences, and instructor or course quality priorities. An LLM turns those preferences into an editable profile and asks the student to confirm it. A deterministic optimizer selects one recommended feasible timetable for the chosen term. The web view opens with that timetable filled in and shows additional individual courses that the student can try adding or swapping. The MVP retains F1–F8 and targets Cornell terms and subjects with accessible roster data. Historical offerings can provide context.
+CourseCompass helps Cornell students turn a request such as “12–15 credits, ECE, Fridays free” into an editable weekly plan. A hosted model helps interpret the request. The student reviews the fields before a local solver checks section combinations for one published term and up to four selected subjects. The result is one recommended week and individual alternatives to inspect or swap. If topic matches fall short, the student can review a partial draft and consider additional courses before committing.
 
 ## 2. Problem Statement
 
 A student selecting courses must jointly consider credits, meeting times, prerequisites, degree progress, topic fit, instructor experience, assessment style, workload, and individual schedules. Cornell's catalog and official program pages provide published degree and program requirements. The Cornell Class Roster provides course descriptions and term-specific section details. Qualitative information can be scattered across department sites and student discussions. Optimizing courses one at a time can produce an infeasible or unbalanced schedule once the student combines them.
 
-CourseCompass aims to reduce manual comparison and make trade-offs explicit. The user should be able to explain a goal in ordinary language, inspect or change the criteria inferred by the LLM, and start with a feasible semester timetable and evaluate individual course changes using explanations and source references. It is a decision-support tool, not an official academic advisor or degree-certification service.
+Students can see how changing one course affects the rest of their week. Planning checks cover scheduling constraints. Cornell determines registration and degree eligibility.
 
 ## 3. Target Users and Primary Jobs
 
@@ -25,19 +25,19 @@ CourseCompass serves students across Cornell majors and degree programs. The exa
 | Student exploring another field | Compare electives across subjects while managing workload | “I want to try a public policy or design elective that fits around my required courses.” |
 | Research-oriented student | Prioritize technical depth and research relevance | “I want theory-focused classes but not three heavy proof courses together.” |
 
-Users can look up the published requirements for their program in the applicable catalog or on the official program page, then confirm which requirements to use in their semester plan. Users also supply completed-course information. They may identify courses they cannot or do not want to repeat. The user can enter completed courses manually or use optional local text-based PDF import. Confirm extracted course identifiers before use. Scanned PDFs are outside the MVP. The MVP does not authenticate with Cornell or certify graduation.
+The program lookup links to published Cornell rules when available. Students decide which rules to apply and enter a personal credit target separately. They type completed course IDs in the editor and specify any courses to exclude. The team removed transcript upload to keep the form focused on the identifiers needed for planning.
 
 ## 4. User Inputs and Preference Categories
 
-**Hard constraints (never silently violated):** chosen semester; credit minimum and maximum; forbidden meeting windows; section meeting conflicts; at most one section package per course; required or excluded courses if explicitly supplied; declared prerequisite eligibility when reliable structured data is available; required course components such as mandatory lectures and discussions when modeled.
+**Hard constraints.** Each active timetable must satisfy both inclusive credit bounds when supplied, even for a specific topic. A student can also set only one bound. The planner honors the selected term, pins, exclusions, required course-number limits, blocked times and supported component pairings. Each course uses one package of sections. Meetings may touch but cannot overlap. A below-minimum result is an inactive draft. A completion must preserve its sections, satisfy every bound and receive confirmation. The maximum also applies to drafts.
 
-**Study-time input:** The weekly time budget measures study outside class. Display workload evidence as an estimate or label it unavailable.
+**Study time.** The weekly budget covers study outside class. Workload estimates require evidence for each course in the combination.
 
-**Soft, weighted criteria:** (1) career/research relevance, (2) subject interest, (3) teaching quality when there is evidence, (4) manageable workload, (5) difficulty fit relative to the student's background, (6) preferred days/times and compactness. The user can edit weights, and the system normalizes nonnegative weights. When evidence is missing, the criterion is marked unavailable rather than fabricated or automatically treated as a bad score.
+**Soft preferences.** Students can edit six nonnegative weights. The initial values are interest 25, career or research relevance 20, convenience 20, workload 15, difficulty 10 and teaching 10. Scoring normalizes over supported criteria with positive weight. Missing evidence does not count as a poor rating.
 
-**Cold-start default proposal:** Interest 25%, career/research relevance 20%, timetable convenience 20%, workload fit 15%, difficulty fit 10%, teaching evidence 10%. These are assistant-proposed editable defaults under the user’s request for a default priority, not a separately approved fixed policy. Missing evidence is not a negative rating. The app may restore preferences the current user has chosen to save locally. New users start with editable defaults.
+**Profile lifetime.** The web editor keeps preferences for the current planning session. The local API supports explicit save and restore of selected soft preferences. Those actions are absent from the web interface.
 
-**Additional optional profile inputs:** preferred assessment method, current obligations, preferred course level, desire for exploratory electives, self-reported prior courses, and expected graduation timeline. Only those that can be handled consistently by the MVP should affect automated optimization.
+**Academic context.** Students may enter major, degree level, program, college and campus. Course-number bounds can be preferred or required. A preferred course campus and optional topics guide comparison without guaranteeing a match.
 
 ## 5. Full Product Vision (Beyond MVP)
 
@@ -47,16 +47,16 @@ In a mature product, CourseCompass could support multiple universities and terms
 
 | ID | Feature | User value and expected behavior |
 | --- | --- | --- |
-| F1 | Conversational onboarding and refinement | Interpret free-form student preferences into structured fields; ask clarification for missing critical inputs; display fields for confirmation/editing. |
-| F2 | Cornell semester course ingestion | Query published Cornell course and section data for one selected published term and all data-accessible Cornell subjects; retain source URLs, retrieval time, credits, title, instructor, and meeting information where available. |
-| F3 | Course information and evidence cards | Show official facts and, when available, permitted curated review evidence, with source attribution and uncertainty labeling. |
+| F1 | Conversation and review | Use the connected model for request interpretation and clarification. Review fields and manually enter completed course IDs before generating a plan. |
+| F2 | Cornell offerings | Choose one published term and one to four subjects. Show available course and section data, source links and the date of cached records. |
+| F3 | Course information | Inspect official facts, published enrollment conditions and the evidence behind recommendations. Identify missing teaching, difficulty and workload data. |
 | F4 | Editable weighted preference profile | Expose six preference weights, allow user adjustments, normalize weights, and distinguish soft preferences from hard constraints. |
-| F5 | Feasibility and schedule optimization | Select one recommended feasible schedule for the confirmed profile and validate proposed course changes against the same credit, meeting, and eligibility rules. Report no-solution cases and actionable adjustments. |
-| F6 | Editable timetable and course detail | Prefill one weekly grid and show a side panel of individual course recommendations. Support drag and click actions, replacement previews, conflict warnings, and explicit confirmation of swaps. Clicking any course opens its title, description, instructor, recommendation reason, available reviews and workload estimates, and sources. |
+| F5 | Feasibility and recovery | Verify one recommended week. Explain shortfalls, blockers or search limits. When possible, offer a completion for an inactive draft and check the same constraints on each edit. |
+| F6 | Editable timetable | Open details from the weekly grid or alternatives. Drag or click to preview additions and swaps. Show conflicts, affected courses and resulting credits before confirmation. The local summary reports topic coverage and highlights up to three alternatives. |
 | F7 | Conversational revision | Update one or more preferences and recompute a recommendation while preserving other hard constraints. |
-| F8 | Local demo/test fixtures | Support a stable curated snapshot or fixture when Cornell API or model provider is temporarily unavailable; label demo data visibly. |
+| F8 | Local recovery and tests | Show cached course data when available and allow manual planning if the model is unavailable. Synthetic courses and mock inference are available through the API and automated tests. |
 
-**Scope boundaries:** Ask the user when prerequisite eligibility is unclear. Identify unavailable pinned courses, explain no-solution cases and never silently relax hard constraints. No promise to infer all prerequisites from free-text descriptions. The system cannot guarantee seating or enrollment. No external reviews are required for the core recommendation path.
+**Enrollment conditions.** Cornell prerequisites, corequisites and permission notes are advisory. Students review them before registering. The planner blocks explicit campus conflicts it can recognize, structured ineligibility and unverified section packages. A completed course alone does not forbid a repeat.
 
 ## 7. MVP Scope — Features Out
 
@@ -72,48 +72,42 @@ In a mature product, CourseCompass could support multiple universities and terms
 
 ## 8. Data and Evidence Policy
 
-Use [Cornell Programs of Study and Graduate Fields](https://catalog.cornell.edu/programs/) and the corresponding official program pages for published degree and program requirements. Use the [Cornell Class Roster](https://classes.cornell.edu/) for course descriptions, credits, instructors, and sections and meeting times in the selected term. Official course pages and syllabi can supplement topics and assignments. Published program rules inform planning through user-confirmed requirements and do not provide an individual degree audit. Community comments may inform *qualitative* ratings only where collection and use are permitted, and must include the source, date if available, and an explicit uncertainty indicator. We will never invent instructor ratings or infer a student's likely grade from a single review. Sources requested by the team include the Cornell Class Roster and course websites, with Rate My Professors and Reddit as possible review references. The MVP displays source links and accepts permitted curated or user-supplied evidence. Users can open the source in a browser. Inclusion in the MVP does not depend on automated retrieval from either review site. For a new course, a professor’s official research interests may be described, but they are not evidence of teaching quality or course workload. If a source is unavailable, label missing information and keep the official-course path usable.
+Use the [Class Roster](https://classes.cornell.edu/) for section times, credits, instructors, descriptions and enrollment notes. The [Cornell catalog](https://catalog.cornell.edu/programs/) and official program pages inform credit lookup. A degree total is distinct from a semester target. The live adapter does not collect community reviews. Any supplied evidence in a fixture must remain attributable and clearly distinguishable from official facts. No instructor rating, workload or grade is inferred from a research area.
 
 ## 9. Success Metrics and Acceptance Targets
 
 | Metric | Proposed verification method | Target |
 | --- | --- | --- |
-| Hard-constraint validity | Property and fixture tests over generated recommendations | 100% of emitted plans satisfy implemented hard constraints |
+| Hard-constraint validity | Property and fixture tests over active plans and edits | Every active plan satisfies the supplied bounds, including topic searches. An incomplete draft cannot be activated directly. |
 | Optimizer correctness | Compare solver with exhaustive enumeration on small instances | Match optimum for small seeded cases under the documented objective |
 | Preference extraction quality | Labeled requests with explicit expected fields | Correct schema and user-confirmed constraints; numerical dataset/accuracy targets remain proposals for review |
 | Manual course swaps | Fixture with a compatible replacement, an overlap, and a conflict with a pinned course | Only confirmed feasible swaps change the timetable |
 | Conversational revisions | Follow-up scenarios with expected changes | Apply the requested update and preserve all unaffected hard constraints |
 | Provenance | Audit displayed official course facts | All externally-derived facts carry a source or explicit unavailable flag |
-| Demonstrability | Offline fixtures and documented local startup | End-to-end scripted demo on a team laptop |
+| Demonstrability | README setup and a connected Cornell walkthrough, plus repeatable tests | Generate, inspect and change a timetable on a laptop |
 
 ## 10. Example User Journey
 
-1. Student selects a supported Cornell semester and says: “I need 12–15 credits, prefer theoretical CS and ORIE, and want Fridays free.”
-2. Agent extracts 12–15 credits, topic priorities, and a Friday constraint, then asks whether Fridays free is mandatory.
-3. Student marks Friday as mandatory, reviews six weights, and confirms self-reported eligibility.
-4. After the student confirms the profile, the research service loads available offerings and the optimizer selects one feasible recommended timetable.
-5. The week opens with the recommended courses scheduled. The side panel lists individual alternatives. The student selects a course in either area to inspect its details and available evidence.
+1. A student selects Spring 2027 and ECE and requests 12–15 credits with a mandatory free Friday.
+2. The connected assistant proposes the credit bounds and Friday restriction. The student checks them and adds a preferred course-number range.
+3. The student checks the selected subjects and confirms the request with **Generate timetable**.
+4. The solver checks combinations in the selected roster. If a requested topic yields only three credits against a minimum of 12, the student sees a nine-credit gap and can inspect any verified completion before confirming it.
+5. The active week shows meeting times and total credits. The student opens a course to inspect its description, enrollment notes and sources.
 6. The student drags an alternative onto the timetable or clicks the replacement action. The app previews the affected courses, meetings, and credits, then applies a valid change only after confirmation.
-7. The student says “Keep my required course but reduce the workload.” The system updates the soft preference and preserves confirmed hard constraints. When no timetable can be verified, it explains the reason and offers user-controlled adjustments.
+7. The student uses **Back to planning** to request a change, checks the revised profile and generates a new recommendation. Unaffected hard constraints remain in force.
 
 ## 11. Risks and Mitigations
 
 | Risk | Consequence | Mitigation |
 | --- | --- | --- |
-| Cornell API changes / unavailable | Data ingestion fails | Adapter, schema validation, local snapshots and fixture-based demo |
+| Cornell API changes or outage | Missing course data | Use dated local data when available and disclose gaps. Keep fixtures separate from live planning. |
 | Incomplete section component representation | False feasibility | Model mandatory components; fail conservatively if meeting data incomplete |
-| Subjective or sparse ratings | Misleading recommendations | Separate official facts from opinions; show coverage/confidence; support no-review mode |
-| LLM hallucination / malformed output | Incorrect constraints | Pydantic validation, fixed tool schema, user confirmation, deterministic rules |
+| Sparse ratings | Misleading recommendations | Label missing evidence and keep unsupported ratings out of scoring. |
+| Incorrect model output | Wrong planning conditions | Validate the response schema, ask the student to review the fields and check each plan locally. |
 | Combinatorial explosion | Slow optimization | Bounded candidate pool and per-request solver timeout, return feasible incumbent when available |
 | Student misunderstands recommendations | Enrollment/degree mistakes | Clear disclaimer, links to source, no enrollment or degree guarantees |
-| API costs or access | Demo interruption | Configurable model key, mock LLM responses and deterministic test fixtures |
+| API costs or access | Interrupted chat | Allow manual editing with an available roster. Use synthetic scenarios for tests. |
 
-## 12. Open Questions for Team and AI-DLC Inception
+## 12. Decision history
 
-Q1–Q10 are recorded in the formal requirements question file. Remaining design work includes:
-
-- Validate the Cornell roster’s term and subject coverage and identify which lecture, discussion, and lab combinations have enough data to verify feasibility.
-- Define which prerequisite and repeat-enrollment rules can be checked using official data and user-confirmed completed-course identifiers.
-- Validate the editable default weights and workload scoring against representative scheduling examples.
-- Confirm extraction and calendar acceptance scenarios, including course swaps, unavailable required courses, and infeasible schedules.
-- Identify the API budget owner and spending limit before the first paid call in Construction.
+The [original answers](../aidlc-docs/inception/requirements/requirement-verification-questions.md) record Inception choices. The [current requirements](../aidlc-docs/inception/requirements/requirements.md) and [stories](../aidlc-docs/inception/user-stories/stories.md) track the revised scope. The [Build and Test summary](../aidlc-docs/construction/build-and-test/build-and-test-summary.md) separates measured outcomes from targets.
