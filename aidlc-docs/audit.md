@@ -838,3 +838,11 @@ The student requested control over course numbers in chat and the preferences pa
 > 团队审阅后批准这份修订计划，开始生成代码
 
 **Result.** The team approved the six-step plan at 1b0a31d. Reconcile the U01 design with FR-06/07, US-07/08/11/12 and the delivered scope in the vision, technical environment, requirements, stories, application design and quality documents. Proceed to focused tests and code. The separate code and integrated test reviews remain open.
+
+## U01 focused regeneration and team code review request
+
+**Timestamp** 2026-12-17T02:19:22Z
+
+**Execution.** After the approved plan and upstream reconciliation, tests reproduced over-limit schedules at the solver and API. Regenerated the scoped engine, interface strings and version metadata. Added a search-budget regression. All 352 tests passed with seed 20261207, Ruff passed, and the local launcher started. Rechecked the real cached SP27 ECE example at 3 and 4 credits and performed cancel/confirm swaps in ECE and INFO. See [the implementation record](construction/u01/code/code-summary.md) and [updated story map](inception/application-design/unit-of-work-story-map.md).
+
+**Review prompt.** Read the revised code and summary and run 0.10.2. Approve Code Generation for U01 and proceed to the formal integrated build, or request changes. This prompt does not approve Build and Test.

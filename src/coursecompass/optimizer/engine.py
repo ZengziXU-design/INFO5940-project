@@ -174,8 +174,7 @@ def validate(profile: Profile, snapshot: Snapshot, picks: list[Pick]) -> list[st
         errors.append(NEED_CREDITS)
     elif not picks:
         errors.append("Select at least one course for the timetable.")
-    elif (profile.min_credits is not None and total < profile.min_credits
-          or not profile.direction_topics and not profile.accepts_credits(total)):
+    elif not profile.accepts_credits(total):
         errors.append(
             f"{total} credits fall outside the confirmed {profile.credit_range_label()} range."
         )
@@ -231,8 +230,9 @@ def _diagnostics(profile: Profile, courses: list[Course], *, direction_only: boo
             missing += 1
         usable_sections = {
             package.id for package, problem in zip(packages, problems)
-            if not problem and (direction_only or profile.max_credits is None
-                                or _credit(hypothetical, course, package) <= profile.max_credits)
+            if not problem and (
+                profile.max_credits is None or _credit(hypothetical, course, package) <= profile.max_credits
+            )
         }
         can_confirm_course = needs_course and bool(usable_sections - unchecked_sections)
         can_confirm_sections = sorted(usable_sections & unchecked_sections)
@@ -319,6 +319,12 @@ def recommend_detailed(
         if course.id not in profile.excluded and course.eligibility != "ineligible":
             unresolved = unresolved or any(issue[0] in {"clarification", "incomplete"} for issue in issues)
         options.extend(valid)
+    had_candidates = bool(options)
+    if profile.max_credits is not None:
+        # Discard individually oversized electives before applying the search budget.
+        # Keep pins in the model so an impossible pin cannot silently disappear.
+        options = [(c, p) for c, p in options
+                   if c.id in pinned_ids or _credit(profile, c, p) <= profile.max_credits]
     truncated = len(options) > MAX_PACKAGES
     options.sort(key=lambda option: (
         option[0].id not in pinned_ids,
@@ -376,14 +382,7 @@ def recommend_detailed(
         require_minimum = model.new_bool_var("require_minimum")
         model.add(total >= int(profile.min_credits * scale)).only_enforce_if(require_minimum)
         model.add_assumption(require_minimum)
-    if targets:
-        # Among direction-matching timetables, prefer the requested upper target.
-        upper_bound = sum(int(v * scale) for v in credits)
-        low = int(profile.min_credits * scale) if profile.min_credits is not None else 0
-        high = int(profile.max_credits * scale) if profile.max_credits is not None else upper_bound
-        credit_gap = model.new_int_var(0, max(low, upper_bound), "credit_target_gap")
-        model.add_max_equality(credit_gap, [low - total, total - high, 0])
-    if (not targets or draft) and profile.max_credits is not None:
+    if profile.max_credits is not None:
         model.add(total <= int(profile.max_credits * scale))
 
     penalties = {course.id: profile_level_penalty(profile, course.id) for course, _ in options}
@@ -414,7 +413,6 @@ def recommend_detailed(
             amount = sum((_credit(profile, course, package) for course, package in selected), Decimal(0))
             key = (
                 amount if draft else 0,
-                _credit_distance(profile, amount) if targets else 0,
                 -len({topic for c, p in selected for topic in matches[c.id, p.id]}),
                 -sum(fits[c.id, p.id] for c, p in selected),
                 sum(campus_penalty(profile.preferred_campus, p) for _, p in selected),
@@ -439,12 +437,10 @@ def recommend_detailed(
     budget = max(0.0, SEARCH_SECONDS if seconds is None else seconds)
     deadline = monotonic() + budget
     callback = BestVerified()
-    if draft or targets or any(penalties.values()):
-        # Seed the bounded enumeration with a feasible week containing the fewest
-        # level mismatches. Otherwise early search can visit junior courses only.
-        distance = total if draft else (
-            credit_gap if targets else sum(penalties[c.id] * bit for (c, _), bit in zip(options, variables))
-        )
+    if draft or (not targets and any(penalties.values())):
+        # Complete a draft with the fewest extra credits. Without a topic,
+        # seed the search with a week that minimizes level mismatches.
+        distance = total if draft else sum(penalties[c.id] * bit for (c, _), bit in zip(options, variables))
         model.minimize(distance)
         solver.parameters.max_time_in_seconds = min(.5, budget / 3)
         if solver.solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
@@ -465,11 +461,6 @@ def recommend_detailed(
     status = solver.solve(model, callback)
     limited = truncated or status not in (cp_model.OPTIMAL, cp_model.INFEASIBLE)
     if callback.best is not None:
-        diagnostics = None
-        if targets and _credit_distance(profile, callback.best.credits):
-            candidates = _diagnostics(profile, courses, direction_only=True)
-            if candidates.eligible_course_ids or candidates.eligible_package_ids:
-                diagnostics = candidates
         msg = (
             "Verified timetable."
             if callback.scored
@@ -480,11 +471,10 @@ def recommend_detailed(
                 callback.best,
                 "search_limit",
                 msg + " Search stopped at its limit; other choices may score higher.",
-                diagnostics,
             )
         if not snapshot.complete or unresolved:
             msg += " Ranking covers verified offerings in the available catalog."
-        return Recommendation(callback.best, "feasible", msg, diagnostics)
+        return Recommendation(callback.best, "feasible", msg)
     if limited:
         return Recommendation(None, "search_limit", "Search reached its time or package limit without a verified timetable.")
     maximum = None
@@ -519,7 +509,7 @@ def recommend_detailed(
     return Recommendation(
         None,
         "incomplete" if unresolved or not snapshot.complete else "infeasible",
-        ("No timetable meets the minimum credits within your course direction." if targets and options
+        ("No matching timetable fits the confirmed credit range and constraints." if targets and had_candidates
          else NO_DIRECTION_MATCH if targets
          else "No timetable meets the confirmed requirements within the required course-number range."
          if profile.course_level_mode == "only" and profile.has_course_level_range
@@ -540,12 +530,6 @@ def _active_packages(snapshot: Snapshot, schedule: Schedule):
     return [(c, p) for c in snapshot.courses for p in c.packages if (c.id, p.id) in selected]
 
 
-def _credit_distance(profile: Profile, amount: Decimal) -> Decimal:
-    low = profile.min_credits if profile.min_credits is not None else amount
-    high = profile.max_credits if profile.max_credits is not None else amount
-    return max(low - amount, amount - high, Decimal(0))
-
-
 def _edit_options(profile, course, package, schedule, current_packages):
     """Classify a package against the verified week before ranking its card."""
     conflicts = sorted(c.id for c, active in current_packages if _clashes(package, active))
@@ -563,23 +547,14 @@ def _edit_options(profile, course, package, schedule, current_packages):
         return "blocked", [], conflicts, f"{course.id} overlaps pinned course {conflicts[0]}."
 
     added_credits = schedule.credits + _credit(profile, course, package)
-    current_gap = _credit_distance(profile, schedule.credits) if profile.direction_topics else None
-
-    def permits_edit_total(amount):
-        if profile.min_credits is not None and amount < profile.min_credits:
-            return False
-        if current_gap is not None:
-            return _credit_distance(profile, amount) <= current_gap
-        return profile.accepts_credits(amount)
-
     possible = sorted(
         pick.course_id
         for pick in schedule.picks
         if pick.course_id not in profile.pins
         and (not conflicts or pick.course_id in conflicts)
-        and permits_edit_total(added_credits - pick.credits)
+        and profile.accepts_credits(added_credits - pick.credits)
     )
-    if not conflicts and permits_edit_total(added_credits):
+    if not conflicts and profile.accepts_credits(added_credits):
         return "add", possible, conflicts, "Fits the confirmed times and credit range."
     if len(possible) == 1:
         return "swap", possible, conflicts, f"Preview replacing {possible[0]}."

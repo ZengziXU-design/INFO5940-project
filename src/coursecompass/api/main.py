@@ -16,7 +16,7 @@ from coursecompass.domain import Course, Profile, Schedule, ScheduleDiagnostics,
 from coursecompass.i18n import program_language as grammar
 from coursecompass.optimizer import engine
 
-app = FastAPI(title="CourseCompass", version="0.10.1")
+app = FastAPI(title="CourseCompass", version="0.10.2")
 PREFIX = "/api/v1"
 OpenAIKeyHeader = Annotated[
     SecretStr | None, Header(alias="X-CourseCompass-OpenAI-Key", include_in_schema=False)

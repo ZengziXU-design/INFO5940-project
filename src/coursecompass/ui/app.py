@@ -936,16 +936,18 @@ def show_generation_diagnosis(view):
         summary = t("The last search could fit up to {available} with your confirmed requirements. That is {shortfall} below your minimum of {requested}.",
                     available=credit_label(ceiling, locale()), requested=credit_label(minimum, locale()),
                     shortfall=credit_label(shortfall, locale()))
+    elif view["message"].startswith("No matching timetable fits the confirmed credit range"):
+        summary = t("No matching timetable fits your credit range and other requirements. Review your limits or add subjects.")
     else:
         summary = t("No combination of verified sections meets the requirements used in the last search.")
     st.warning(summary)
     if ids := diagnosis.get("direction_course_ids"):
         titles = {course["id"]: course["title"] for course in view["snapshot"]["courses"]}
-        courses = ", ".join(f"{cid} · {titles[cid]}" for cid in ids[:3] if cid in titles)
+        courses = ", ".join(f"{cid} {titles[cid]}" for cid in ids[:3] if cid in titles)
         if courses:
             st.caption(t("Related courses to review: {courses}", courses=courses))
     for course_id, reason in diagnosis.get("direction_blockers", {}).items():
-        st.caption(f"{course_id} · {localize_reason(reason, locale())}")
+        st.caption(f"{course_id} — {localize_reason(reason, locale())}")
     if diagnosis.get("missing_section_count"):
         st.caption(t("Courses skipped because their section details were incomplete: {count}.",
                      count=diagnosis["missing_section_count"]))
@@ -1371,13 +1373,6 @@ def main():
         if on_board:
             st.button(t("Back to planning"), key="back_to_conversation", icon=":material/arrow_back:",
                       on_click=st.session_state.update, kwargs={"planner_pane": "conversation"})
-            profile = view["profile"]
-            credits = Decimal(str(view["schedule"]["credits"]))
-            minimum, maximum = profile["min_credits"], profile["max_credits"]
-            outside_target = (minimum is not None and credits < Decimal(str(minimum))
-                              or maximum is not None and credits > Decimal(str(maximum)))
-            if outside_target and (profile["interests"] or profile["goals"]):
-                st.caption(t("The timetable is outside your credit target. Course direction took priority."))
             if view.get("diagnostics") and not view["message"].startswith("Verified timetable"):
                 show_generation_diagnosis(view)
             elif message.startswith("Verified timetable") and not view.get("pending"):

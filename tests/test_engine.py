@@ -263,12 +263,65 @@ def test_direction_prioritizes_exact_section_and_reports_a_credit_shortfall():
     assert result.schedule is None
     assert result.diagnostics.eligible_course_ids == ["ECE 5744"]
 
-    result = recommend_detailed(
-        profile.model_copy(update={"min_credits": None, "max_credits": Decimal(2)}), plan
-    )
+    capped = Profile(max_credits=2, interests=profile.interests)
+    over = recommend_detailed(capped, plan)
+    assert over.schedule is None
+    assert not over.diagnostics.eligible_course_ids
+    assert over.diagnostics.draft_schedule is None
+
+    exact = Profile(max_credits=3, interests=profile.interests)
+    result = recommend_detailed(exact, plan)
     assert result.schedule.credits == 3
     assert [pick.package_id for pick in result.schedule.picks] == ["chip-01"]
+    assert validate(exact, plan, result.schedule.picks) == []
+    assert validate(capped, plan, result.schedule.picks)
     assert validate(profile, plan, result.schedule.picks)
+
+
+@given(first=st.integers(1, 9), second=st.integers(1, 9), limit=st.integers(1, 18))
+@settings(max_examples=35)
+def test_direction_credit_ceiling_matches_exhaustive_half_credit_choices(first, second, limit):
+    a, b, cap = (Decimal(value) / 2 for value in (first, second, limit))
+    one = course("ECE 4740", (0,), credits=str(a))
+    two = course("ECE 4745", (1,), credits=str(b))
+    one.title, two.title = "Digital VLSI Design", "Digital ASIC Design"
+    roster = snapshot(one, two)
+    profile = Profile(max_credits=cap, interests=["chip design"])
+    week, _, _ = recommend(profile, roster)
+    possible = {value for value in (a, b, a + b) if value <= cap}
+    assert bool(week) == bool(possible)
+    if week:
+        assert week.credits in possible
+        assert not validate(profile, roster, week.picks)
+        if a + b <= cap:
+            assert week.credits == a + b
+
+
+def test_direction_credit_ceiling_blocks_oversized_swap_and_add():
+    one = course("ECE 4740", (0,), credits="3.5")
+    two = course("ECE 4745", (1,), credits="4")
+    one.title, two.title = "Digital VLSI Design", "Digital ASIC Design"
+    roster = snapshot(one, two)
+    profile = Profile(min_credits="3.5", max_credits="3.5", interests=["chip design"])
+    week, _, _ = recommend(profile, roster)
+    assert ids(week) == [one.id]
+    for outgoing in (None, one.id):
+        proposed, errors, _ = preview_edit(profile, roster, week, two.id, outgoing_id=outgoing)
+        assert proposed is None and errors
+    assert ids(week) == [one.id]
+
+
+def test_oversized_electives_do_not_consume_the_candidate_budget_or_hide_a_pin(monkeypatch):
+    monkeypatch.setattr("coursecompass.optimizer.engine.MAX_PACKAGES", 1)
+    large = course("ECE 4740", (0,), credits="4")
+    small = course("ECE 4745", (1,), credits="3")
+    large.title = small.title = "Digital ASIC Design"
+    roster = snapshot(large, small)
+    profile = Profile(max_credits=3, interests=["chip design"])
+    week, status, _ = recommend(profile, roster)
+    assert status == "feasible" and ids(week) == [small.id]
+    pinned = profile.model_copy(update={"pins": [large.id]})
+    assert recommend(pinned, roster)[0] is None
 
 
 def test_a_topic_does_not_make_a_below_minimum_swap_valid():

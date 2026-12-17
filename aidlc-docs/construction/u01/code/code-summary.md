@@ -1,4 +1,4 @@
-# U01 first running classroom build
+# U01 implementation and validation history
 
 [Run the app](../../../../README.md) · [Numbered code plan](../../plans/u01-code-generation-plan.md) · [U01 functional model](../functional-design/business-logic-model.md)
 
@@ -7,7 +7,7 @@ One laptop runs the Streamlit timetable, FastAPI service, independent validation
 | Module | Implementation | Review focus |
 | --- | --- | --- |
 | M1 | [Cornell roster and fixture](../../../../src/coursecompass/data/catalog.py), [local cache and preferences](../../../../src/coursecompass/data/store.py) | Term scope, dated live/cached data, compatible section groups, TBA and explicitly asynchronous delivery. |
-| M2 | [Conversation, hosted adapter and PDF import](../../../../src/coursecompass/agent/intake.py) | English/Chinese classroom flow, validated patches, privacy and labeled fallback. |
+| M2 | [Conversation, hosted adapter and isolated PDF helper](../../../../src/coursecompass/agent/intake.py) | English/Chinese classroom flow, validated patches, privacy and labeled fallback. |
 | M3 | [Search and independent validation](../../../../src/coursecompass/optimizer/engine.py), [preference scoring](../../../../src/coursecompass/scoring/ranking.py) | Actual meeting dates, exact selected credits, preserved pins, solver limits and attributed evidence. |
 | M4 | [Local session service](../../../../src/coursecompass/api/main.py) | Confirmed versus proposed state, per-session guards, duplicate or stale confirmations. |
 | M5 | [Web UI](../../../../src/coursecompass/ui/app.py), [timetable and drag/click component](../../../../src/coursecompass/ui/board.py) | Review both input gestures, selectable conflict cards, confirmed edits, course provenance and manual correction. |
@@ -20,7 +20,7 @@ One laptop runs the Streamlit timetable, FastAPI service, independent validation
 - The running API retrieved 51 published semesters from Cornell. The historical FA24 INFO request returned 68 course records; INFO 1300 contained 15 lecture/discussion packages. The source was labeled Cornell and partial subject scope. This check used the mock conversational mode.
 - The first browser run exposed a repeated clarification after selecting the hard Friday option. The parser now retains a resolved weekday across clauses, and a regression test covers the exact classroom reply. The real browser walkthrough passed after the fix.
 
-A fresh GitHub checkout of product revision `7fc0539` on the same Mac created its own virtual environment from the lockfile and cached wheels. All 35 tests passed (two dependency deprecation warnings on first import). The clean checkout also started both services on temporary ports, served the healthy UI and opened a planning session containing all four synthetic courses. A teammate's independent laptop run remains outstanding.
+A fresh GitHub checkout of product revision `7fc0539` on the same Mac created its own virtual environment from the lockfile and cached wheels. All 35 tests passed (two dependency deprecation warnings on first import). The clean checkout also started both services on temporary ports, served the healthy UI and opened a planning session containing all four synthetic courses. At this checkpoint, independent laptop verification was pending. See the December 16 report below.
 
 ### What the team still needs to verify
 
@@ -109,3 +109,16 @@ In a Chinese-language browser session using the Spring 2027 ECE roster and Corne
 ### English defaults and language resources
 
 Version 0.10.1 uses English source strings for the interface, planning diagnostics, and Cornell key setup. The language selector loads translations for Simplified Chinese and Spanish. Language-specific input patterns remain available for interpreting student messages. Cornell roster text keeps its published wording. The classroom walkthrough uses English captions on all ten pages.
+
+### December 7 — topic coverage and completion
+
+Revisions `961836f` and `e8de901` added a local summary, a minimum-credit check, inactive shortfall drafts and a separate completion preview. The [prior test record](../../build-and-test/build-and-test-summary.md) covers hosted Cornell GPT-4o requests and the Windows browser walkthrough. Cornell enrollment notes remain advisory. A student can enter completed IDs manually. The web app no longer imports PDFs or saves preferences.
+
+### December 16 — CourseCompass 0.10.2
+
+- **Defect.** A strong topic match could exceed the maximum. Three of the first four focused checks failed on the earlier engine. One API request for exactly five credits activated two three-credit courses.
+- **Search and edits.** [engine.py](../../../../src/coursecompass/optimizer/engine.py) enforces an inclusive upper bound before ranking and during the diagnostic solve. A separate check recomputes the sum from the submitted picks. Edits use the same limits. Lowering a limit moves an incompatible active plan into history. Only the minimum may be relaxed for an inactive draft.
+- **Interface.** [app.py](../../../../src/coursecompass/ui/app.py) and the Spanish and Chinese catalogs replace the obsolete topic override with a no-fit message. The API, project metadata and lock report 0.10.2 so the launcher can distinguish an older session. Dependency versions did not change.
+- **Regressions.** [Engine tests](../../../../tests/test_engine.py) cover exact and one-sided limits, half-credit combinations, swaps, pins and the search budget. [API tests](../../../../tests/test_api.py) exercise a 3-credit draft, a confirmed 5-credit completion and a new 2-credit ceiling. The existing stale-confirmation, minimum and summary round-trip cases remain in the suite.
+- **Observed.** The local launch succeeded and all 352 tests passed with seed 20261207. Ruff passed. Using dated SP27 data and manual profiles, the ECE chip-design case at exactly 3 credits produced a 2-credit draft (ECE 6550). With 3–4 credits it selected ECE 4740 at 4. Revalidation rejected that selection at 3. INFO 6120 and ECE 3140 both passed preview, cancellation and confirmation on separate 12-credit plans. These checks did not invoke a hosted model.
+- **Reproduction.** The team representative reported that all three teammates ran the prior build and at least one installed it from the README on a fresh laptop. The revised code and integrated results have their own review entries in the [audit](../../../audit.md).

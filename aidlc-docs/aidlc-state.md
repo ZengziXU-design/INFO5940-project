@@ -4,10 +4,10 @@
 - Project: CourseCompass, INFO 5940 Team 15
 - Project Type: Greenfield
 - Start Date: 2026-11-19T19:02:28Z
-- Current Stage: CONSTRUCTION — U01 credit-bound correction in progress during code review.
+- Current Stage: CONSTRUCTION — U01 0.10.2 ready for team code review.
 - AI-DLC version: 1.0.1
 - Base commit after requested pull: ba84f141a04f46003ff1725993ce8e9f71b1dcf5
-- Milestone: 2026-11-24; complete Units Generation and stop before Construction
+- Inception milestone: Units Generation complete. Final project boundary: Build and Test, December 16, 2026.
 
 ## Workspace State
 - Existing application code: Yes. The local CourseCompass API and web UI are implemented under `src/coursecompass/`.
@@ -26,7 +26,7 @@
 - [x] Workflow Planning — revised execution plan and timetable interaction amendment approved at 2026-11-20T06:48:14Z.
 - [x] Application Design — design presented and continuation authorized by the team representative at 2026-11-20T06:57:43Z.
 - [x] Units Generation — team approval confirmed by the team representative for revision 6676822. Confirmation recorded at 2026-11-24T01:18:04Z.
-- [ ] Construction — started for the final project. U01 Functional Design is approved.
+- [ ] Construction — U01 implemented. The team's generated-code and integrated result decisions are tracked below.
 - [ ] Operations — not required; not started.
 
 ## Requirements Analysis Progress
@@ -101,10 +101,6 @@ The full PBT extension rule was read for Partial mode. PBT-02, PBT-03, PBT-07, P
 
 ## Current Status and Resume
 
-The shortfall follow-up shows verified draft sections and an explicit completion proposal. The build and test record includes both the synthetic credit-gap scenario and a live Cornell GPT-4o History browser check.
+U01 is the only unit. The [implementation history](construction/u01/code/code-summary.md) documents local and hosted checks separately. The [revision plan](construction/plans/u01-code-generation-plan.md#dec-16-revision-during-u01-review) supersedes the initial topic-first credit behavior. Both credit limits now apply to recommendations, validated edits and completed drafts. The [README](../README.md) covers setup, the published Cornell roster walkthrough and current limitations.
 
-The timetable summary follow-up is implemented and verified. The [build and test record](construction/build-and-test/build-and-test-summary.md) includes live Cornell GPT-4o cases in four subject areas, the shortfall case, and browser verification. The [construction plan](construction/plans/timetable-summary-plan.md) records the completed follow-up steps. The team-wide review status above applies to the broader U01 baseline.
-
-The direction-first recommendation update is implemented in the source checkout. Published enrollment conditions from Cornell are advisory during planning and remain visible in course details. The [change plan](construction/plans/direction-first-recommendations-plan.md) records the test and live ECE checks. The existing Windows release predates these updates.
-
-Inception, Functional Design, NFR Requirements, NFR Design and the U01 Code Generation plan have team approval. The revised runnable build opens Cornell’s newest published term in English by default, offers English, Simplified Chinese and Spanish and selects the course-provided GPT-4o on new plans. The planner records self-reported major and degree level, supports official program credit lookup and lets students return to their conversation from the timetable. It collects subjects alongside credit and time requirements. New plans open with empty subject and credit fields. Each teammate can configure their own Cornell connection or enter a personal OpenAI key for their browser session. An end-to-end test on the student's Mac used the course-issued credential via a private Codespace to interpret a Chinese request, generate a 12-credit timetable and confirm a course replacement. The Cornell classroom walkthrough and verification results are documented in the README and code summary. Resume with the team's review of the generated code after running the [classroom scenario](../README.md). Then proceed to formal Build and Test. Record actual approvals and keep Operations outside the course boundary.
+Resume at the team's decision on the generated 0.10.2 code. On approval, build and test a clean checkout, present the integrated results and stop after their approval. Operations is outside the project.

@@ -1,5 +1,7 @@
 # Direction-first recommendations
 
+**Revision note, Dec 16.** The earlier credit preference below is superseded by the [U01 credit rules](../u01/functional-design/business-rules.md#credit-shortfalls-and-topic-matches). Both bounds are mandatory for active timetables.
+
 The existing CourseCompass application should prioritize an explicitly stated course direction. The automatically generated timetable uses course and section evidence. When related options fall short of the desired credit load, it reports the gap or the enrollment conditions the student can review. Existing scheduling constraints and manually selected courses retain their meaning.
 
 - [x] Reproduce the Spring 2027 ECE case through the current catalog and planner.

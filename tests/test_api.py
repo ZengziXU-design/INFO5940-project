@@ -153,3 +153,36 @@ def test_shortfall_diagnostics_are_scoped_to_the_attempt_and_cleared_on_revision
     edited = post("/preferences/confirm", failed, profile=initial["draft"]).json()
     assert edited["diagnostics"] is None
     assert post("/schedules/recommend", edited).json()["schedule"]
+
+
+def test_topic_credit_ceiling_survives_shortfall_completion_and_a_lower_limit(monkeypatch):
+    def offering(code, title, day, credits):
+        section = Package(id=code + "-A", meetings=[Meeting(days=[day], start=600, end=660)],
+                          credit_min=credits, credit_max=credits)
+        return Course(id=code, title=title, packages=[section])
+
+    roster = Snapshot(id="ceiling", term="SP27", source="Test", courses=[
+        offering("ECE 4740", "Digital VLSI Design", 0, 3),
+        offering("ECE 4745", "Digital ASIC Design", 1, 3),
+        offering("ECE 3100", "Probability", 2, 2),
+    ])
+    monkeypatch.setattr(main, "load_roster", lambda *_: roster)
+    initial = client.post(base + "/sessions", json={"term": "SP27", "subjects": ["ECE"], "source_mode": "live"}).json()
+    profile = {**initial["draft"], "min_credits": "5", "max_credits": "5", "interests": ["IC design"]}
+    confirmed = post("/preferences/confirm", initial, profile=profile).json()
+    offered = post("/schedules/recommend", confirmed).json()
+    assert offered["schedule"] is None
+    details = offered["diagnostics"]
+    assert details["draft_schedule"]["credits"] == "3"
+    assert details["max_verified_credits"] == "3"
+    assert details["completion"]["credits"] == "5"
+    assert details["draft_schedule"]["picks"][0] in details["completion"]["picks"]
+    active = post("/schedules/shortfall/confirm", offered).json()
+    assert active["schedule"] == details["completion"]
+    lowered = {**profile, "min_credits": None, "max_credits": "2"}
+    revised = post("/preferences/confirm", active, profile=lowered).json()
+    assert revised["schedule"] is None and revised["previous"] == active["schedule"]
+    assert post("/schedules/shortfall/confirm", offered).status_code == 409
+    blocked = post("/schedules/recommend", revised).json()
+    assert blocked["schedule"] is None
+    assert "credit range" in blocked["message"]
