@@ -1,12 +1,12 @@
 # U01 frontend components
 
-This design covers the local Streamlit interface in M5 and its interactions with M2 and M4. The student confirms a profile, receives one verified timetable, then inspects and edits individual courses. The classroom example uses fictional DEMO courses.
+The Streamlit planner (M5) presents the profile and the verified timetable from the local API. The public Cornell roster supplies course data. The DEMO fixture is for automated regression checks.
 
 ## Session view and navigation
 
 ### Real-roster first use and legibility
 
-The student can start with a published Cornell term directly on the main page. For this classroom build use Spring 2027 (SP27), INFO by default, with the term, subject and source visible and editable. Preserve the synthetic scenario as an explicit option. A failed official request offers a retry or explicit source switch. The roster and conversation provider are independent choices, and the source stays visible after generation.
+Start with the newest available Cornell term and the course gateway selected. Students choose one to four subjects for generation. Subject and credit fields start empty. Show the selected scope, cache status and provider separately. Keep manual planning available when the model is offline. The optional personal key stays in the session.
 
 Use a compact heading, legible chat and form surfaces, and a visible path from conversation to confirmed profile to timetable. Text, placeholders, input values, conflict messages, credits and the confirm/cancel actions must have readable foreground and background pairs under light and dark system appearance. Keep the week and selected course in reach with a large real roster. Surface valid additions and one-for-one swaps, group or label unavailable options and make multiple possible outgoing courses an explicit selection. A preview and its confirmation retain the same revision guards as before.
 
@@ -17,7 +17,7 @@ The planning service owns the confirmed profile, active schedule, revision, cata
 | Surface | Input and local state | Student action and visible result |
 | --- | --- | --- |
 | Conversation and profile | Draft prompt, missing or ambiguous fields, confirmed values, selected term and six soft weights | Enter a request. The agent asks about ambiguous language such as “Fridays free.” Review and correct the draft; confirm which time restrictions are hard before generating a schedule. |
-| Course history | Locally extracted identifiers or manual text, student edits and confirmation | Review or remove imported identifiers. A scanned or unreadable file opens manual entry. Only confirmed identifiers are passed to the planning API. A completed course and a confirmed exclusion have distinct controls. |
+| Course history | Completed IDs and exclusions entered by the student | Review the IDs in the profile editor. Confirm exclusions separately from prior study. |
 | Weekly timetable | Active schedule, term, credits, verified meeting intervals, pins and any explicitly asynchronous items | Open course details from any meeting block. Labeled blocks show every required meeting and indicate dates for partial-term components. Put asynchronous courses in an untimed row and include their selected credits once. |
 | Timetable summary | Current course matches, manual choices, uncovered interests and up to three ranked alternatives | Render directly below the weekly grid. Previewing or canceling a change leaves the summary based on the active timetable. A confirmed change refreshes it with existing roster and solver evidence. |
 | Shortfall draft | Verified sections under the minimum, the credit gap and any completion proposal | Show a read-only draft grid, additions with matched topics or a credit-only explanation, and a separate completion preview. Explicit confirmation activates a verified completion. |
@@ -30,8 +30,8 @@ Conversation precedes the planning workspace. On a laptop the workspace places i
 
 ## Forms and schedule edits
 
-- The confirmation view groups one term, credit bounds, pins, exclusions and blocked periods separately from ranked preferences. Distinguish outside-class study hours from class meeting time. Highlight contradictions and missing critical inputs beside the affected field. Weights are finite and nonnegative. If all six are zero, offer to restore defaults or enter a positive value. Restoring saved soft preferences opens a draft; saving requires an explicit action.
-- Display the full published credit range for a variable-credit package. Prompt for a permitted value before including it in a recommendation or edit. Show the chosen value on the card and preview, including both resulting credit bounds checks. A package with unresolved required meeting times can still be inspected. Label it “Time to be announced; schedule cannot be verified.” Only explicit evidence of asynchronous delivery permits the untimed treatment in Q1.
+- The confirmation view groups one term, credit bounds, pins, exclusions and blocked periods separately from ranked preferences. Distinguish outside-class study hours from class meeting time. Highlight contradictions and missing critical inputs beside the affected field. Weights are finite and nonnegative. If all six are zero, offer to restore defaults or enter a positive value. The API exposes optional soft-preference persistence separately from this form.
+- Enforce every confirmed bound even with topic preferences. If no combination fits, invite the student to change the range or subjects. Display the full published credit range for a variable-credit package. Prompt for a permitted value before including it in a recommendation or edit. Show the chosen value on the card and preview, including both resulting credit bounds checks. A package with unresolved required meeting times can still be inspected. Label it “Time to be announced; schedule cannot be verified.” Only explicit evidence of asynchronous delivery permits the untimed treatment in Q1.
 - Both edit gestures submit the same incoming course, chosen package and credits, optional outgoing course and expected revision. A clearly labeled preview shows a single addition or a single replacement. If a candidate overlaps multiple courses, names a pinned outgoing course, or fails a credit bound, show the blockers and disable confirmation. Offer another available section or a return to the timetable where appropriate.
 - After confirmation, render the service's updated schedule and refreshed alternatives. A canceled edit leaves the prior courses, credits and meeting blocks intact. For a stale or consumed preview, show the latest session view and invite a new preview. On a lost confirmation response, refresh the session before offering any retry.
 - A soft-preference chat change stages a fresh suggestion and preserves the student's hand-edited active plan pending acceptance. A hard-constraint patch needs explicit confirmation and revalidation. If that invalidates the old plan, label it as the previous plan and explain the new outcome. Only a validated compatible timetable can be shown as active.
@@ -45,15 +45,16 @@ All routes use the approved `/api/v1` prefix. Each mutation of an existing sessi
 | --- | --- |
 | Open or refresh the session, list published terms | `POST /sessions`, `GET /sessions/{session_id}`, `GET /terms` |
 | Send a message and confirm the edited profile | `POST /preferences/parse`, `POST /preferences/confirm` |
-| Restore or save personal soft preferences | `POST /preferences/restore`, `POST /preferences/save` |
+| Save or restore soft preferences (API only) | `POST /preferences/restore`, `POST /preferences/save` |
+| Confirm a complete proposal after a shortfall | `POST /schedules/shortfall/confirm` |
 | Generate or revise a timetable | `POST /schedules/recommend` |
 | Inspect from either course surface | `GET /courses/{course_id}` with session context |
 | Drag or click to preview an addition or swap | `POST /schedules/edits/preview` |
 | Confirm or cancel the current proposal | `POST /schedules/changes/{preview_id}/confirm` or `POST /schedules/changes/{preview_id}/cancel` |
 
-Before hosted inference the interface identifies the provider and what planning information will be sent. Uploaded PDFs and raw extracted text remain within the local import step. An explicit offline mode should identify which roster and model sources were used.
+Show the selected inference provider and distinguish an unavailable model from a failed roster request. Enter completed IDs manually. Synthetic fixtures never replace a failed live roster request.
 
-## Classroom acceptance sequence
+## Developer regression sequence with a synthetic session
 
 1. In the synthetic term, request 12–15 credits, pin DEMO 101, and ask for Fridays free. Answer the hard-versus-soft clarification, inspect the profile and confirm.
 2. Verify the prefilled 12-credit week contains DEMO 101, 210 and 240, shows every meeting and leaves Friday empty. Select DEMO 101 from the timetable and DEMO 315 from the alternatives to check that each opens its own details.

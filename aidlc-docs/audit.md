@@ -784,3 +784,37 @@ The student requested control over course numbers in chat and the preferences pa
 **User Input**: "可以，你可以开始进行修改，然后push到GitHub上还是。当然需要完成你的测试"
 **AI Response**: "Implemented the approved shortfall draft and explicit completion preview. Verified a synthetic 9-to-12-credit addition, stale request rejection, a draft without a viable addition, and a live Cornell GPT-4o History walkthrough in Windows Edge. All 348 tests passed."
 **Context**: "Existing U01 follow-up. The minimum remains binding for active schedules, and a draft or proposal does not create an active schedule. User authorized GitHub publication."
+
+---
+## U01 final review and revision scope
+
+**Recorded at** 2026-12-17T02:13:29Z (resuming the same workflow at e8de901)
+
+**User input** (review request, link formatting omitted)
+
+> 你觉得视频有剪辑优化的空间吗，没有的话，就暂时先这样
+>
+> 你可以对照项目要求，整体检查一下我们目前完成的东西，看是否满足要求
+>
+> 下面这个链接是我们的小组项目仓库
+> https://github.com/ZengziXU-design/INFO5940-project
+>
+> 如果可以，就整理为最终提交的版本
+>
+> 如果不行，给出你的优化方案，我同意后，你可以执行方案进行优化
+
+**Review.** The clean checkout passed 348 tests, but with a confirmed 3-credit ceiling and chip design as a topic, Spring 2027 ECE 4740 (4 credits) was returned as feasible. The independent validator also accepted it. The current UI no longer imports transcripts or saves preferences. Earlier stories still described both controls. The code review and integrated test decisions remain distinct. Recommended repairing the bounds through the design first, reconciling the baseline and README, then reviewing the code and retesting. Leave the combined video unchanged.
+
+**User input**
+
+> 行，那就按你的方案进行优化吧，视频就暂时不动了。把仓库整理成最终提交的版本，需要我确认或者审批的地方再跟我说。
+>
+> 完成最终可提交版本
+
+**Decision.** Proceed with the targeted U01 revision. Keep prior design history and the explicit local-hosting infrastructure skip. Partial Hypothesis testing remains enabled. The Security Baseline and Resiliency Baseline extensions remain disabled by the recorded Inception choices. This authorization does not constitute approval of unseen code or results. Requested confirmation of the existing team's review and laptop reproduction separately.
+
+## U01 targeted plan review
+
+**Timestamp** 2026-12-17T02:14:24Z
+
+**Prompt.** Review the six-step [Dec 16 amendment](construction/plans/u01-code-generation-plan.md#dec-16-revision-during-u01-review) and [credit rules](construction/u01/functional-design/business-rules.md#credit-shortfalls-and-topic-matches). Approve the affected-file sequence or request changes before generation. The final code and Build and Test decisions will be requested separately.

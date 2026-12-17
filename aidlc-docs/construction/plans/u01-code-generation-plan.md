@@ -52,3 +52,14 @@ Load published semesters in the term picker and apply roster changes to the curr
 
 - [x] Reproduce the Spring 2027 ECE request, verify any reported credit ceiling against all other confirmed constraints, and distinguish uncertainty from a proven result.
 - [x] Show eligibility evidence and preserve the student's credit target and blocked time while they decide what to change.
+
+## Dec 16 revision during U01 review
+
+The initial eight steps above describe the original build. Later approved changes supersede the original UI scope. The [current rules](../u01/functional-design/business-rules.md) govern this correction to US-07, US-08, US-11 and US-12. Preserve existing interfaces and the recorded approvals.
+
+1. [x] Reproduce the defect on e8de901. A 3-credit ceiling admitted ECE 4740 at 4 credits with a chip design request. Review the corresponding predicate in both the solver and validator.
+2. [ ] Add regressions in `tests/test_engine.py` and `tests/test_api.py`. Check a maximum alone, exact and fractional bounds, combinations, edits, changed preferences and confirmation of draft completions. Replace the outdated expectation permitting an over-limit topic match. Preserve the Hypothesis round trip.
+3. [ ] Regenerate affected logic in `src/coursecompass/optimizer/engine.py`. Use both bounds for all active plans. Relax only the minimum in the diagnostic search. Exclude oversized packages from eligibility suggestions. Remove ranking and edit exceptions for exceeding the maximum.
+4. [ ] Update `src/coursecompass/ui/app.py` and `src/coursecompass/ui/locales/{es,zh}.json` where applicable. Replace the obsolete override message with an actionable no-fit explanation. Keep the existing results, swap and shortfall flows.
+5. [ ] Run the affected and full suites, verify both the ECE case and normal recommendations, and check the local launch path. Use the seeded command in the test instructions. Bump the service and launcher project version together in `src/coursecompass/api/main.py`, `pyproject.toml` and `uv.lock` to 0.10.2 so the launcher does not reuse a running 0.10.1 instance. Update the U01 code summary, README, design and traceability documents. Reconcile requirements, stories and team inputs with the delivered scope.
+6. [ ] Present the reviewed revision for the team's second Code Generation decision (original step 8). Then run formal Build and Test, report real results and request approval to stop at Construction.
