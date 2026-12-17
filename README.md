@@ -34,6 +34,8 @@ uv run --locked ruff check src scripts tests
 uv run --locked pytest -q --hypothesis-seed=20261207
 ```
 
+With Make installed, `make ci` runs the locked install, lint and full seeded test suite in one command.
+
 After the app opens, [connect your own model credential](#connecting-a-teammate) before trying the chat walkthrough.
 
 ### Try a real Cornell swap

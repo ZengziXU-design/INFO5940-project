@@ -118,7 +118,7 @@ The response contains one active week and individual alternatives when a valid r
 | Safety tests | pytest | Malformed responses, key handling and rejected sensitive inputs |
 | Manual checks | README walkthrough | Inspect a connected request and a valid swap. Check cancellation, revisions and failure outcomes separately. |
 
-The [Build and Test summary](../aidlc-docs/construction/build-and-test/build-and-test-summary.md) records actual verification. Use `uv run --locked pytest -q` and `uv run --locked ruff check src scripts tests` for the automated checks. These checks do not certify live credentials or an independent laptop setup.
+The [Build and Test summary](../aidlc-docs/construction/build-and-test/build-and-test-summary.md) records actual verification. Run `make ci` or the equivalent locked commands in the [README](../README.md). The local pipeline runs Ruff and the entire pytest suite with Hypothesis seed 20261207. These checks do not certify live credentials or an independent laptop setup.
 
 ## 10. Example endpoint
 

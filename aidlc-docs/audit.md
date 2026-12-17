@@ -856,3 +856,23 @@ The student requested control over course numbers in chat and the preferences pa
 > 团队已审阅并运行，批准 U01 Code Generation，进入 Build and Test
 
 **Decision.** The team representative confirmed review and execution of [b70da79](https://github.com/ZengziXU-design/INFO5940-project/commit/b70da79). The second Code Generation decision closes the only unit. Proceed with Build and Test using the approved code. No Operations work is requested.
+
+## Build and Test execution plan
+
+**Timestamp** 2026-12-17T02:22:36Z
+
+Use a fresh public clone containing the approved 0.10.2 source. Verify the lock, lint, seeded suite, coverage, startup, HTTP timing, real cached roster and edit flows. Review scope against the 13 stories and update the five Build and Test documents. Preserve historical live model evidence separately.
+
+For partial PBT-08, include all generated cases and log the fixed seed. GitHub declined creation of the hosted workflow (403). No permissions were changed. Provide an equivalent portable integration target in the root Makefile, use it as the local release check, and document its use in the README and technical environment. This change concerns build orchestration only. U01 product sources, tests and locked dependencies stay at b70da79.
+
+## Build and Test Stage
+
+**Timestamp** 2026-12-17T02:24:18Z
+
+**Build status.** Success. The public repository cloned into an independent directory at 05b0422. Product files matched the approved b70da79 revision. The isolated locked environment launched both services and responded to local health checks in 3.08 s.
+
+**Test status.** Pass. Ruff and all 352 tests passed with seed 20261207. Separate coverage reached 90% with two import deprecation warnings. The integration subset passed 52 tests, and the search subset passed five. Five warmed HTTP checks had maximum recommendation and preview times of 1.96 ms and 1.25 ms respectively. The documented timing example also passed in a second session. The cached SP27 checks rejected the former ECE overrun and confirmed both swaps. Historical live inference remains separately dated. The local Make target passed. Hosted CI was not available with the existing permissions.
+
+**Updated artifacts.** [Build](construction/build-and-test/build-instructions.md), [unit tests](construction/build-and-test/unit-test-instructions.md), [integration](construction/build-and-test/integration-test-instructions.md), [performance](construction/build-and-test/performance-test-instructions.md) and [summary](construction/build-and-test/build-and-test-summary.md). Reviewed the final story map against the delivered features and confirmed coverage of all 13 stories, ten functional and six quality requirements in the map.
+
+**Approval prompt.** Review the integrated results and limitations. Approve Build and Test and stop after Construction, or request a correction. No Operations work or external submission is included.
