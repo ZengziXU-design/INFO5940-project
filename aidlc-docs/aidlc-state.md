@@ -4,7 +4,7 @@
 - Project: CourseCompass, INFO 5940 Team 15
 - Project Type: Greenfield
 - Start Date: 2026-11-19T19:02:28Z
-- Current Stage: CONSTRUCTION — U01 0.10.2 ready for team code review.
+- Current Stage: CONSTRUCTION — U01 Code Generation approved. Build and Test in progress.
 - AI-DLC version: 1.0.1
 - Base commit after requested pull: ba84f141a04f46003ff1725993ce8e9f71b1dcf5
 - Inception milestone: Units Generation complete. Final project boundary: Build and Test, December 16, 2026.
@@ -82,7 +82,7 @@
 - [x] NFR Design approved at `7a3b89e`. Separate Infrastructure Design skipped for local-only hosting.
 - [x] Code Generation plan approved at `cc41a44`; generated and exercised the local application. See the [code summary](construction/u01/code/code-summary.md).
 - [x] Team reviewed the e8de901 baseline, reported teammate runs including a fresh README install, and approved the [revision plan](construction/plans/u01-code-generation-plan.md#dec-16-revision-during-u01-review) at 1b0a31d.
-- [ ] Team to read and run the generated application and record its Code Generation decision.
+- [x] Code Generation — team reviewed and ran 0.10.2 at `b70da79`, approved the code and authorized Build and Test.
 - [ ] Build and Test. Record the integrated results and clean-checkout reproduction.
 
 ## Extension Configuration
@@ -103,4 +103,4 @@ The full PBT extension rule was read for Partial mode. PBT-02, PBT-03, PBT-07, P
 
 U01 is the only unit. The [implementation history](construction/u01/code/code-summary.md) documents local and hosted checks separately. The [revision plan](construction/plans/u01-code-generation-plan.md#dec-16-revision-during-u01-review) supersedes the initial topic-first credit behavior. Both credit limits now apply to recommendations, validated edits and completed drafts. The [README](../README.md) covers setup, the published Cornell roster walkthrough and current limitations.
 
-Resume at the team's decision on the generated 0.10.2 code. On approval, build and test a clean checkout, present the integrated results and stop after their approval. Operations is outside the project.
+Resume at Build and Test. Verify a clean checkout of the approved source, present the integrated results and stop after their approval. Operations is outside the project.

@@ -846,3 +846,13 @@ The student requested control over course numbers in chat and the preferences pa
 **Execution.** After the approved plan and upstream reconciliation, tests reproduced over-limit schedules at the solver and API. Regenerated the scoped engine, interface strings and version metadata. Added a search-budget regression. All 352 tests passed with seed 20261207, Ruff passed, and the local launcher started. Rechecked the real cached SP27 ECE example at 3 and 4 credits and performed cancel/confirm swaps in ECE and INFO. See [the implementation record](construction/u01/code/code-summary.md) and [updated story map](inception/application-design/unit-of-work-story-map.md).
 
 **Review prompt.** Read the revised code and summary and run 0.10.2. Approve Code Generation for U01 and proceed to the formal integrated build, or request changes. This prompt does not approve Build and Test.
+
+## U01 Code Generation approval
+
+**Timestamp** 2026-12-17T02:20:02Z
+
+**User input**
+
+> 团队已审阅并运行，批准 U01 Code Generation，进入 Build and Test
+
+**Decision.** The team representative confirmed review and execution of [b70da79](https://github.com/ZengziXU-design/INFO5940-project/commit/b70da79). The second Code Generation decision closes the only unit. Proceed with Build and Test using the approved code. No Operations work is requested.
