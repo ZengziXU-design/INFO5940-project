@@ -116,10 +116,10 @@ If GitHub stopped the Codespace, reopen it, run the remote `python3 "$HOME/.loca
 | --- | --- |
 | Gangming Zhang | gz285 |
 | Junxiang Gong | jg2582 |
-| Shiyu Cheng | sc3559 |
+| Shiyun Cheng | sc3559 |
 | Zengzi Xu | zx377 |
 
-We worked in one shared AI-DLC workflow, with one driver at a time. Gangming Zhang built the initial application and coordinated integration. Zengzi Xu refined the timetable summary and credit shortfall flow. Junxiang Gong prepared the product presentation and AI-DLC reflection. Shiyu Cheng recorded the product walkthrough. We used class meetings and group chat to review the student scenarios and resolve design questions.
+We worked in one shared AI-DLC workflow, with one driver at a time. Gangming Zhang built the initial application and coordinated integration. Zengzi Xu refined the timetable summary and credit shortfall flow. Junxiang Gong prepared the product presentation and AI-DLC reflection. Shiyun Cheng recorded the product walkthrough. We used class meetings and group chat to review the student scenarios and resolve design questions.
 
 ## How the project fits together
 
