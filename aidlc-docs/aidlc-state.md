@@ -4,7 +4,7 @@
 - Project: CourseCompass, INFO 5940 Team 15
 - Project Type: Greenfield
 - Start Date: 2026-11-19T19:02:28Z
-- Current Stage: CONSTRUCTION — U01 Code Generation approved. Build and Test executed, awaiting the team decision.
+- Current Stage: CONSTRUCTION COMPLETE — Build and Test approved. Stopped before Operations.
 - AI-DLC version: 1.0.1
 - Base commit after requested pull: ba84f141a04f46003ff1725993ce8e9f71b1dcf5
 - Inception milestone: Units Generation complete. Final project boundary: Build and Test, December 16, 2026.
@@ -26,7 +26,7 @@
 - [x] Workflow Planning — revised execution plan and timetable interaction amendment approved at 2026-11-20T06:48:14Z.
 - [x] Application Design — design presented and continuation authorized by the team representative at 2026-11-20T06:57:43Z.
 - [x] Units Generation — team approval confirmed by the team representative for revision 6676822. Confirmation recorded at 2026-11-24T01:18:04Z.
-- [ ] Construction — U01 implemented. The team's generated-code and integrated result decisions are tracked below.
+- [x] Construction — U01 and Build and Test approved on December 16, 2026.
 - [ ] Operations — not required; not started.
 
 ## Requirements Analysis Progress
@@ -84,7 +84,7 @@
 - [x] Team reviewed the e8de901 baseline, reported teammate runs including a fresh README install, and approved the [revision plan](construction/plans/u01-code-generation-plan.md#dec-16-revision-during-u01-review) at 1b0a31d.
 - [x] Code Generation — team reviewed and ran 0.10.2 at `b70da79`, approved the code and authorized Build and Test.
 - [x] Build and Test execution — [clean checkout and results](construction/build-and-test/build-and-test-summary.md), locked build, 352 tests, Ruff, local timing and published Cornell checks.
-- [ ] Team approval of Build and Test and stop before Operations.
+- [x] Build and Test approved at `804acdf` after team review. Stop at Construction.
 
 ## Extension Configuration
 | Extension | Enabled | Decided At |
@@ -104,4 +104,4 @@ The full PBT extension rule was read for Partial mode. PBT-02, PBT-03, PBT-07, P
 
 U01 is the only unit. The [implementation history](construction/u01/code/code-summary.md) documents local and hosted checks separately. The [revision plan](construction/plans/u01-code-generation-plan.md#dec-16-revision-during-u01-review) supersedes the initial topic-first credit behavior. Both credit limits now apply to recommendations, validated edits and completed drafts. The [README](../README.md) covers setup, the published Cornell roster walkthrough and current limitations.
 
-Resume at the team decision on [Build and Test](construction/build-and-test/build-and-test-summary.md). Approval closes Construction. Operations is outside the project.
+The team approved the [Build and Test results](construction/build-and-test/build-and-test-summary.md). The [final audit entry](audit.md#final-construction-decision) records the decision to stop here. No Construction work is pending. Operations has not started.

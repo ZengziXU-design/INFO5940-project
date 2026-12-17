@@ -1,5 +1,7 @@
 # CourseCompass 0.10.2 — Build and Test
 
+**Team decision.** The team approved this report at `804acdf` and stopped after Construction. See the [approval record](../../audit.md#final-construction-decision).
+
 **Result on December 16, 2026.** The approved application built and all 352 tests passed. The only unit is U01. The [application revision](https://github.com/ZengziXU-design/INFO5940-project/commit/b70da79) and the fresh public checkout at `05b0422` have identical application code, scripts, fixtures, tests and locked dependencies. The latter also contains the team's code approval. The [workflow state](../../aidlc-state.md) records the separate decision on this report.
 
 ## Reproduction and checks

@@ -876,3 +876,15 @@ For partial PBT-08, include all generated cases and log the fixed seed. GitHub d
 **Updated artifacts.** [Build](construction/build-and-test/build-instructions.md), [unit tests](construction/build-and-test/unit-test-instructions.md), [integration](construction/build-and-test/integration-test-instructions.md), [performance](construction/build-and-test/performance-test-instructions.md) and [summary](construction/build-and-test/build-and-test-summary.md). Reviewed the final story map against the delivered features and confirmed coverage of all 13 stories, ten functional and six quality requirements in the map.
 
 **Approval prompt.** Review the integrated results and limitations. Approve Build and Test and stop after Construction, or request a correction. No Operations work or external submission is included.
+
+## Final Construction decision
+
+**Timestamp** 2026-12-17T02:26:17Z
+
+**User input**
+
+> 团队已审阅，批准 Build and Test，完成 Construction，不进入 Operations
+
+**Decision.** The team approved the [Build and Test report at 804acdf](https://github.com/ZengziXU-design/INFO5940-project/blob/804acdf/aidlc-docs/construction/build-and-test/build-and-test-summary.md). U01 and Build and Test are complete. Stop at Construction. Operations has not started.
+
+**Repository verification.** The public repository returned HTTP 200 without credentials. The separately cloned checkout also passed `make ci` at 804acdf. Product code remains at the approved b70da79 content. No video changes, submission to Canvas or individual peer evaluation are part of this decision.
